@@ -306,7 +306,6 @@ img{max-width:100%;display:block}
 .order-id-copy:hover{background:var(--brass2)}
 .order-id-copy.copied{background:var(--ok);border-color:var(--ok);color:#fff}
 .success-total{font-weight:800;color:var(--ink);font-size:15px;margin:6px auto 18px}
-.order-card-head .oid-label{display:block;font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px}
 .order-card-head h3{font-size:21px;font-weight:900;letter-spacing:1.6px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
 .order-id-copy.light{background:transparent;border-color:#c9c4b6;color:var(--ink);padding:13px 24px}
 .order-id-copy.light:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -333,12 +332,22 @@ img{max-width:100%;display:block}
 .orders-msg.err{color:var(--bad)}
 .orders-refresh-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
 .orders-refresh-row span{font-size:12.5px;color:var(--muted)}
-.orders-list{display:grid;gap:18px}
-.order-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
-.order-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.orders-list{display:grid;gap:14px}
+.order-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 22px}
+.order-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px 14px;flex-wrap:wrap}
 .order-card-head h3{margin:0}
-.order-card-head .when{display:block;margin-top:5px;font-size:12.5px;color:var(--muted)}
+.order-placed{margin:16px 0 0;font-size:12.5px;color:var(--muted)}
 .order-card .order-status{margin:0}
+.order-id-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.order-details-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:9px 16px;border:1px solid #090909;border-radius:999px;background:#090909;color:#fff;font-size:10px;letter-spacing:1.6px;font-weight:700;text-transform:uppercase;transition:background .2s,color .2s}
+.order-details-btn:hover{background:#fff;color:#090909}
+.order-details-btn .chev{width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translateY(-1px);transition:transform .25s var(--ease);flex:none}
+.order-details-btn[aria-expanded="true"]{background:#fff;color:#090909}
+.order-details-btn[aria-expanded="true"] .chev{transform:rotate(225deg) translateY(-1px)}
+.order-summary-line{margin:14px 0 0;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:#4c4a43;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+.order-summary-line b{color:#090909;font-size:16px}
+.order-details{margin-top:6px}
+.order-details[hidden],.order-summary-line[hidden]{display:none}
 .order-status-note{margin:14px 0 0;font-size:13.5px;line-height:1.75;color:#4c4a43}
 .status-steps{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 6px;position:relative}
 .status-steps:before{content:"";position:absolute;left:12.5%;right:12.5%;top:7px;height:2px;background:var(--line)}
@@ -1287,7 +1296,7 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
         <div><span class="eyebrow">Track your order</span><h1 class="page-title">Orders<span class="count" id="ordersHeadCount">0</span></h1></div>
         <a class="subtle-link" href="#/shop">Continue shopping</a>
       </div>
-      <p class="page-intro" style="margin:-12px 0 30px">See the current status of your orders — Pending, Confirmed, Shipped or Delivered. This page refreshes on its own while you watch it.</p>
+      <p class="page-intro" style="margin:-12px 0 30px">See the current status of your orders — Pending, Confirmed, Shipped or Delivered. Tap <b>Details</b> beside an Order ID for the full order information and status tracker. This page refreshes on its own while you watch it.</p>
       <div id="ordersBody"></div>
     </section>
   </div>
@@ -3395,6 +3404,7 @@ var ordersRemoteState='';     /* '' | 'loading' | 'loaded' | 'error' */
 var ordersFetching=false;
 var ordersUpdatedAt=0;
 var ordersLookupId='', ordersLookupPhone='', ordersLookupMsg='', ordersLookupErr=false, ordersLookingUp=false;
+var ordersExpanded={};        /* order id -> true while its Details panel is open (survives status refreshes) */
 function fsAuthToken(){
   return (typeof firebaseAuth!=='undefined'&&firebaseAuth&&firebaseAuth.currentUser)
     ? firebaseAuth.currentUser.getIdToken().catch(function(){ return null; })
@@ -3569,6 +3579,7 @@ function lookupOrder(){
       var existing=(state.orders||[]).find(function(x){ return x.id===o.id; });
       if(existing) existing.status=orderStatus(o);
       else state.orders.unshift(o); /* keep it trackable on this device */
+      ordersExpanded[o.id]=true; /* open the found order's details + status tracker */
       saveState();
       ordersLookupErr=false;
       ordersLookupMsg='Order '+o.id+' found — current status: '+orderStatus(o)+'. It is now in your orders below.';
@@ -3628,17 +3639,32 @@ function orderCardHTML(o){
         ?'<div class="sum-row"><span><b>Due on delivery</b></span><span><b>'+tk(due)+'</b></span></div>':'')
     +'</div>';
   var deliveryBits=[];
-  if(c.name||c.address){
+  if(c.name||c.address||c.phone||c.email){
     if(c.name) deliveryBits.push('<b>'+esc(c.name)+'</b>');
     if(c.phone) deliveryBits.push(esc(c.phone));
     if(c.address) deliveryBits.push(esc(c.address)+(c.zoneName?' ('+esc(c.zoneName)+')':''));
+    else if(c.zoneName) deliveryBits.push(esc(c.zoneName));
+    if(c.email) deliveryBits.push(esc(c.email));
   }
   var wa='https://wa.me/'+waNumber()+'?text='
     +encodeURIComponent('Hello SARN., I want to ask about my order '+o.id+' (status: '+status+').');
-  return '<article class="order-card">'
-    +'<div class="order-card-head"><div><span class="oid-label">Order ID</span><h3>'+esc(o.id)+'</h3>'
-    +(orderDateText(o)?'<span class="when">Placed '+esc(orderDateText(o))+'</span>':'')
-    +'</div><span class="order-status '+status.toLowerCase()+'">'+esc(status)+'</span></div>'
+  var expanded=!!ordersExpanded[o.id];
+  var panelId='order-details-'+String(o.id).replace(/[^A-Za-z0-9_-]/g,'-');
+  /* Minimal card: only Order ID, Details, status and total.
+     Everything else (date, items, payment, address…) lives in Details. */
+  var summary='<p class="order-summary-line" data-order-summary'+(expanded?' hidden':'')+'>'
+    +'<span>Total</span><b>'+tk(o.total)+'</b></p>';
+  return '<article class="order-card'+(expanded?' expanded':'')+'">'
+    +'<div class="order-card-head">'
+    +'<div class="order-id-row"><h3>'+esc(o.id)+'</h3>'
+    +'<button type="button" class="order-details-btn" data-order-details="'+esc(o.id)+'"'
+    +' aria-expanded="'+(expanded?'true':'false')+'" aria-controls="'+panelId+'"'
+    +' aria-label="'+(expanded?'Hide':'Show')+' details for order '+esc(o.id)+'">'
+    +'<span data-details-label>'+(expanded?'Hide details':'Details')+'</span><span class="chev" aria-hidden="true"></span></button></div>'
+    +'<span class="order-status '+status.toLowerCase()+'">'+esc(status)+'</span></div>'
+    +summary
+    +'<div class="order-details" id="'+panelId+'"'+(expanded?'':' hidden')+'>'
+    +(orderDateText(o)?'<p class="order-placed">Placed '+esc(orderDateText(o))+'</p>':'')
     +stepsHTML
     +'<p class="order-status-note">'+esc(orderStatusNote(o))+'</p>'
     +(items?'<div class="order-items">'+items+'</div>':'')
@@ -3649,6 +3675,7 @@ function orderCardHTML(o){
     +(deliveryBits.length?'<p class="order-delivery">Deliver to: '+deliveryBits.join(' · ')+'</p>':'')
     +'<div class="order-card-actions"><button type="button" class="order-id-copy light" data-copy-order-id="'+esc(o.id)+'">Copy Order ID</button>'
     +'<a class="btn outline" href="'+wa+'" target="_blank" rel="noopener">Ask on WhatsApp</a></div>'
+    +'</div>'
     +'</article>';
 }
 function renderOrders(){
@@ -3714,6 +3741,25 @@ function renderOrders(){
   if(refreshBtn) refreshBtn.onclick=function(){ refreshOrdersPage(true); };
   box.querySelectorAll('[data-copy-order-id]').forEach(function(btn){
     btn.onclick=function(){ copyOrderId(btn,btn.getAttribute('data-copy-order-id')); };
+  });
+  box.querySelectorAll('[data-order-details]').forEach(function(btn){
+    btn.onclick=function(){
+      var id=btn.getAttribute('data-order-details');
+      var open=btn.getAttribute('aria-expanded')!=='true';
+      ordersExpanded[id]=open;
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      btn.setAttribute('aria-label',(open?'Hide':'Show')+' details for order '+id);
+      var label=btn.querySelector('[data-details-label]');
+      if(label) label.textContent=open?'Hide details':'Details';
+      var panel=document.getElementById(btn.getAttribute('aria-controls'));
+      if(panel) panel.hidden=!open;
+      var card=btn.closest('.order-card');
+      if(card){
+        card.classList.toggle('expanded',open);
+        var summary=card.querySelector('[data-order-summary]');
+        if(summary) summary.hidden=open;
+      }
+    };
   });
 }
 /* While the customer watches the Orders page, keep the statuses live. */
