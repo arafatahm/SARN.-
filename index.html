@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#090909">
 <meta name="description" content="SARN. — Independent fashion, considered essentials and selected labels, delivered across Bangladesh.">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="img-3dea95daf7.webp" fetchpriority="high">
-<link rel="preload" as="image" href="img-bf2ab34947.webp">
-<link rel="preload" as="image" href="img-c8f84dca61.webp">
-<link rel="preload" as="image" href="img-d0729f23e3.webp">
-<link rel="preload" as="image" href="img-8eee7e6d00.webp">
-<link rel="preload" as="image" href="img-311ad5d0f3.webp">
-<link rel="preload" as="image" href="img-cb734ae6f1.webp">
+<link rel="preload" as="image" href="img-77c1539445.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img-5106f858c0.webp">
+<link rel="preload" as="image" href="img-a55c1d4a94.webp">
+<link rel="preload" as="image" href="img-9873d76ec3.webp">
+<link rel="preload" as="image" href="img-d393372d0c.webp">
+<link rel="preload" as="image" href="img-4c8bed4f50.webp">
+<link rel="preload" as="image" href="img-3f7fa104cf.webp">
 <title>SARN. — Curated Fashion</title>
 <style>
 :root{
@@ -296,6 +296,70 @@ img{max-width:100%;display:block}
 .success-box h3{font-size:28px;margin:0 0 10px;letter-spacing:-.6px}
 .success-box p{color:var(--muted);font-size:14px;line-height:1.85;max-width:460px;margin:0 auto 8px}
 .order-id{display:inline-block;background:var(--paper2);border-radius:999px;padding:10px 20px;font-weight:800;letter-spacing:1.5px;margin:14px 0 22px}
+/* Order ID: shown big and clear right after the order is placed, and
+   again once it is confirmed, so the customer can save / copy it. */
+.order-id-card{background:var(--ink);color:#fff;border-radius:var(--r);padding:24px 22px 20px;margin:20px auto 14px;max-width:460px;text-align:center}
+.order-id-card small{display:block;color:#bdb8ac;font-size:10px;letter-spacing:2.6px;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.order-id-value{display:block;font-size:clamp(26px,7vw,36px);font-weight:900;letter-spacing:2.5px;line-height:1.15;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.order-id-card p{color:#bdb8ac;font-size:12.5px;line-height:1.7;margin:12px auto 16px;max-width:380px}
+.order-id-copy{border:1px solid #5a574f;background:#fff;color:var(--ink);border-radius:999px;padding:13px 30px;font-size:11px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase;transition:background .2s,color .2s}
+.order-id-copy:hover{background:var(--brass2)}
+.order-id-copy.copied{background:var(--ok);border-color:var(--ok);color:#fff}
+.success-total{font-weight:800;color:var(--ink);font-size:15px;margin:6px auto 18px}
+.order-card-head .oid-label{display:block;font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px}
+.order-card-head h3{font-size:21px;font-weight:900;letter-spacing:1.6px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.order-id-copy.light{background:transparent;border-color:#c9c4b6;color:var(--ink);padding:13px 24px}
+.order-id-copy.light:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.order-id-copy.light.copied{background:var(--ok);border-color:var(--ok);color:#fff}
+/* Order status: Pending until the admin confirms it (Firestore status) */
+.success-mark.pending{background:#8a5a00}
+.success-mark.cancelled{background:var(--bad)}
+.order-status{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 18px;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;margin:4px 0 6px}
+.order-status:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.order-status.pending{background:#fdf3e0;color:#7a5a12;border:1px solid #ecd9ae}
+.order-status.confirmed,.order-status.shipped,.order-status.delivered{background:#e7f4ec;color:var(--ok);border:1px solid #bfe0cd}
+.order-status.cancelled{background:#fbeae9;color:var(--bad);border:1px solid #f0c6c3}
+/* Orders page: the current status of the customer's orders */
+.orders-tools{display:grid;gap:14px;margin:6px 0 30px}
+.orders-account{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.orders-account p{margin:0;font-size:13.5px;line-height:1.7;color:#4c4a43;max-width:560px}
+.orders-account p b{color:#090909}
+.orders-lookup{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.orders-lookup h3{margin:0 0 6px;font-size:15px;letter-spacing:-.2px}
+.orders-lookup>p{margin:0 0 14px;font-size:13px;line-height:1.7;color:var(--muted)}
+.orders-lookup-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.orders-lookup .field{margin:0}
+.orders-msg{margin:14px 0 0;font-size:13px;font-weight:600;line-height:1.6}
+.orders-msg.err{color:var(--bad)}
+.orders-refresh-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.orders-refresh-row span{font-size:12.5px;color:var(--muted)}
+.orders-list{display:grid;gap:18px}
+.order-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.order-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.order-card-head h3{margin:0}
+.order-card-head .when{display:block;margin-top:5px;font-size:12.5px;color:var(--muted)}
+.order-card .order-status{margin:0}
+.order-status-note{margin:14px 0 0;font-size:13.5px;line-height:1.75;color:#4c4a43}
+.status-steps{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 6px;position:relative}
+.status-steps:before{content:"";position:absolute;left:12.5%;right:12.5%;top:7px;height:2px;background:var(--line)}
+.status-step{position:relative;text-align:center;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);padding-top:24px}
+.status-step:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #c9c4b6;z-index:1}
+.status-step.done{color:#090909;font-weight:700}
+.status-step.done:before{background:#090909;border-color:#090909}
+.status-step.now{color:#090909;font-weight:800}
+.status-step.now:before{background:#fff;border-color:#090909;box-shadow:inset 0 0 0 3px #090909}
+.order-items{margin:16px 0 4px;border-top:1px dashed var(--line)}
+.order-item{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.55}
+.order-item small{display:block;color:var(--muted)}
+.order-totals{margin-top:8px}
+.order-totals .sum-row:last-child{border-bottom:0}
+.order-totals .grand{font-size:15px;font-weight:800}
+.order-delivery{margin:14px 0 0;font-size:13px;line-height:1.8;color:#4c4a43;overflow-wrap:anywhere}
+.order-delivery b{color:#090909}
+.order-card-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:700px){.orders-lookup-row{grid-template-columns:1fr}.order-card{padding:18px}.status-step{font-size:9px;letter-spacing:.8px}}
+.advance-required-note{font-size:13px;line-height:1.8;color:#4c4a43;margin:0 0 14px;overflow-wrap:anywhere}
+.advance-required-note b{color:#090909}
 .success-actions{display:grid;gap:11px;max-width:420px;margin:0 auto}
 .btn.wa{background:transparent;color:#090909;border-color:#090909}
 .btn.wa:hover{background:#090909;color:#fff;border-color:#090909}
@@ -682,10 +746,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0!import
   overflow:hidden;background:#111;color:#fff;text-align:left;isolation:isolate;width:100%}
 /* Default artwork is keyed by category name, never by card position —
    the admin list order can change without swapping the pictures. */
-.category[data-category="T-Shirts"]{background:#1a1a1a url(img-bf2ab34947.webp) center 46%/cover no-repeat}
-.category[data-category="Shirts"]{background:#1a1a1a url(img-c8f84dca61.webp) center 38%/cover no-repeat}
-.category[data-category="Bottoms"]{background:#1a1a1a url(img-d0729f23e3.webp) center 44%/cover no-repeat}
-.category[data-category="Perfume"]{background:#1a1a1a url(img-cb734ae6f1.webp) center 40%/cover no-repeat}
+.category[data-category="T-Shirts"]{background:#1a1a1a url(img-5106f858c0.webp) center 46%/cover no-repeat}
+.category[data-category="Shirts"]{background:#1a1a1a url(img-a55c1d4a94.webp) center 38%/cover no-repeat}
+.category[data-category="Bottoms"]{background:#1a1a1a url(img-9873d76ec3.webp) center 44%/cover no-repeat}
+.category[data-category="Perfume"]{background:#1a1a1a url(img-3f7fa104cf.webp) center 40%/cover no-repeat}
 .category.has-custom{background:#1a1a1a}
 .category:before{display:none!important}
 .category:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border:0;
@@ -851,8 +915,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0!import
 .hero-hotspot:focus-visible{outline:2px dashed rgba(255,255,255,.9)!important;outline-offset:-3px}
 /* Six categories now: 3 x 2 on desktop, 2 x 3 on phones */
 .categories{grid-template-columns:repeat(3,1fr)}
-.category[data-category="Shoes"]{background:#1a1a1a url(img-8eee7e6d00.webp) center 48%/cover no-repeat}
-.category[data-category="Accessories"]{background:#1a1a1a url(img-311ad5d0f3.webp) center 45%/cover no-repeat}
+.category[data-category="Shoes"]{background:#1a1a1a url(img-d393372d0c.webp) center 48%/cover no-repeat}
+.category[data-category="Accessories"]{background:#1a1a1a url(img-4c8bed4f50.webp) center 45%/cover no-repeat}
 .category[data-category="Shoes"] .cat-img{object-position:center 48%}
 .category[data-category="Accessories"] .cat-img{object-position:center 45%}
 @media(max-width:860px){.categories{grid-template-columns:1fr 1fr}}
@@ -1049,7 +1113,7 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
     <a href="#/shop?cat=Accessories" data-shop-cat="Accessories">Accessories</a>
     <a href="#/shop?cat=Perfume" data-shop-cat="Perfume">Perfume</a>
   </div>
-  <a href="#/wishlist" data-route="wishlist">Wishlist</a><a href="#/bag" data-route="bag">Bag</a><a href="#/size-guide" data-route="size-guide">Size guide</a><a href="#/about" data-nav="2" data-route="about">About</a><a href="#/contact" data-nav="3" data-route="contact">Contact</a><a href="#/faq" data-nav="4" data-route="faq">FAQ</a>
+  <a href="#/wishlist" data-route="wishlist">Wishlist</a><a href="#/bag" data-route="bag">Bag</a><a href="#/orders" data-route="orders">Orders</a><a href="#/size-guide" data-route="size-guide">Size guide</a><a href="#/about" data-nav="2" data-route="about">About</a><a href="#/contact" data-nav="3" data-route="contact">Contact</a><a href="#/faq" data-nav="4" data-route="faq">FAQ</a>
   <div class="menu-account" id="menuAccount"><button class="menu-login" id="menuGoogleLogin" type="button">Login with Google</button></div>
 </div>
 <main id="main">
@@ -1062,7 +1126,7 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
         <p id="heroSubtext">Original SARN. essentials and a considered edit of independent labels. One destination, more ways to express yourself.</p>
         <a class="cta" id="heroButton" href="#/shop"><span id="heroButtonText">Explore the edit</span></a>
       </div>
-      <div class="hero-art has-img" id="heroArt"><img class="hero-img" id="heroImg" src="img-3dea95daf7.webp" alt="Black-and-white pencil-sketch portrait of the SARN. founder leaning against a horizontal wooden panel wall, in a buttoned shirt and light trousers, holding sunglasses, with a perfume bottle on a floating wooden shelf in the middle of the wooden panel wall beside him, inside an arched frame" fetchpriority="high"><div class="liquid"></div><div class="silhouette"><span class="silhouette-label" id="silhouetteLabel">SARN.</span></div><div class="hero-hotspots" id="heroHotspots" aria-label="Shop the look">
+      <div class="hero-art has-img" id="heroArt"><img class="hero-img" id="heroImg" src="img-77c1539445.webp" alt="Black-and-white pencil-sketch portrait of the SARN. founder leaning against a horizontal wooden panel wall, in a buttoned shirt and light trousers, holding sunglasses, with a perfume bottle on a floating wooden shelf in the middle of the wooden panel wall beside him, inside an arched frame" fetchpriority="high"><div class="liquid"></div><div class="silhouette"><span class="silhouette-label" id="silhouetteLabel">SARN.</span></div><div class="hero-hotspots" id="heroHotspots" aria-label="Shop the look">
         <button class="hero-hotspot" type="button" data-category="Perfume" aria-label="Shop Perfume" style="left:65%;top:52.5%;width:13.5%;height:11%"></button>
         <button class="hero-hotspot" type="button" data-category="Shirts,T-Shirts" aria-label="Shop Shirts and T-Shirts" style="left:34%;top:28.5%;width:32%;height:31%"></button>
         <button class="hero-hotspot" type="button" data-category="Bottoms" aria-label="Shop Bottoms" style="left:39%;top:59.5%;width:22%;height:28.5%"></button>
@@ -1079,27 +1143,27 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
       </div>
       <div class="categories" id="categories">
         <button class="category has-img" type="button" data-category="T-Shirts" data-cat-index="0" aria-label="Shop T-Shirts">
-          <img class="cat-img" src="img-bf2ab34947.webp" alt="" fetchpriority="high">
+          <img class="cat-img" src="img-5106f858c0.webp" alt="" fetchpriority="high">
           <span class="cat-meta"><strong class="cat-label">T-Shirts</strong><span class="cat-sub"><span>Shop now</span></span></span>
         </button>
         <button class="category has-img" type="button" data-category="Shirts" data-cat-index="1" aria-label="Shop Shirts">
-          <img class="cat-img" src="img-c8f84dca61.webp" alt="" fetchpriority="high">
+          <img class="cat-img" src="img-a55c1d4a94.webp" alt="" fetchpriority="high">
           <span class="cat-meta"><strong class="cat-label">Shirts</strong><span class="cat-sub"><span>Shop now</span></span></span>
         </button>
         <button class="category has-img" type="button" data-category="Bottoms" data-cat-index="2" aria-label="Shop Bottoms">
-          <img class="cat-img" src="img-d0729f23e3.webp" alt="" fetchpriority="high">
+          <img class="cat-img" src="img-9873d76ec3.webp" alt="" fetchpriority="high">
           <span class="cat-meta"><strong class="cat-label">Bottoms</strong><span class="cat-sub"><span>Shop now</span></span></span>
         </button>
         <button class="category has-img" type="button" data-category="Shoes" data-cat-index="3" aria-label="Shop Shoes">
-          <img class="cat-img" src="img-8eee7e6d00.webp" alt="">
+          <img class="cat-img" src="img-d393372d0c.webp" alt="">
           <span class="cat-meta"><strong class="cat-label">Shoes</strong><span class="cat-sub"><span>Shop now</span></span></span>
         </button>
         <button class="category has-img" type="button" data-category="Accessories" data-cat-index="4" aria-label="Shop Accessories">
-          <img class="cat-img" src="img-311ad5d0f3.webp" alt="">
+          <img class="cat-img" src="img-4c8bed4f50.webp" alt="">
           <span class="cat-meta"><strong class="cat-label">Accessories</strong><span class="cat-sub"><span>Shop now</span></span></span>
         </button>
         <button class="category has-img" type="button" data-category="Perfume" data-cat-index="5" aria-label="Shop Perfume">
-          <img class="cat-img" src="img-cb734ae6f1.webp" alt="" fetchpriority="high">
+          <img class="cat-img" src="img-3f7fa104cf.webp" alt="" fetchpriority="high">
           <span class="cat-meta"><strong class="cat-label">Perfume</strong><span class="cat-sub"><span>Shop now</span></span></span>
         </button>
       </div>
@@ -1213,6 +1277,18 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
   <div class="page" id="page-order">
     <section class="section page-section">
       <div class="order-page" id="orderPlacedBody"></div>
+    </section>
+  </div>
+
+  <!-- ================= ORDERS PAGE ================= -->
+  <div class="page" id="page-orders">
+    <section class="section page-section">
+      <div class="section-head">
+        <div><span class="eyebrow">Track your order</span><h1 class="page-title">Orders<span class="count" id="ordersHeadCount">0</span></h1></div>
+        <a class="subtle-link" href="#/shop">Continue shopping</a>
+      </div>
+      <p class="page-intro" style="margin:-12px 0 30px">See the current status of your orders — Pending, Confirmed, Shipped or Delivered. This page refreshes on its own while you watch it.</p>
+      <div id="ordersBody"></div>
     </section>
   </div>
 
@@ -1428,7 +1504,7 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
     </div>
     <div class="footer-links">
       <div><strong id="footDiscoverHead">DISCOVER</strong><a id="footLinkHome" href="#/">Home</a><a id="footLinkShop" href="#/shop">Shop</a><a id="footLinkWishlist" href="#/wishlist">Wishlist</a><a id="footLinkBag" href="#/bag">Bag</a></div>
-      <div><strong id="footSupportHead">SUPPORT</strong><a id="footLinkAbout" href="#/about">About SARN.</a><a id="footLinkContact" href="#/contact">Contact</a><a id="footLinkFaq" href="#/faq">FAQ · Delivery &amp; returns</a><a id="footLinkSizeGuide" href="#/size-guide">Size guide</a><a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp order</a><a id="footerMail" href="#">Contact by email</a></div>
+      <div><strong id="footSupportHead">SUPPORT</strong><a id="footLinkAbout" href="#/about">About SARN.</a><a id="footLinkContact" href="#/contact">Contact</a><a id="footLinkFaq" href="#/faq">FAQ · Delivery &amp; returns</a><a id="footLinkSizeGuide" href="#/size-guide">Size guide</a><a id="footLinkOrders" href="#/orders">Track your order</a><a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp order</a><a id="footerMail" href="#">Contact by email</a></div>
       <div><strong id="footFollowHead">FOLLOW</strong><a id="socialFb" href="#" target="_blank" rel="noopener">Facebook</a><a id="socialIg" href="#" target="_blank" rel="noopener">Instagram</a><a id="socialTt" href="#" target="_blank" rel="noopener">TikTok</a></div>
     </div>
   </div>
@@ -1573,7 +1649,7 @@ function seedState(){
       customZones:[],
       deliveryNote:'Please check your parcel in front of the delivery person and tell us on WhatsApp the same day if anything is wrong.',
       advanceDeliveryChargeRequired:'off', advanceChargeRule:'none', advanceChargeAmount:0,
-      advanceDeliveryText:'Please send the delivery charge in advance (bKash / Nagad / Rocket / QR) to confirm your order. Pay the rest when you receive the product.',
+      advanceDeliveryText:'Please send the delivery charge in advance (bKash / Nagad / Rocket / QR), then enter the Transaction ID and your sender number. Pay the rest when you receive the product.',
       payCodOn:'show', payBkashOn:'show', payNagadOn:'show', payRocketOn:'show', payCardOn:'show',
       payBkashQr:'', payNagadQr:'', payRocketQr:'', payCardQr:'',
       bkashQr:'', nagadQr:'', rocketQr:'', cardQr:'',
@@ -1975,6 +2051,7 @@ function ensureFirebaseAuth(force){
           if(user){ firebaseAuthError=''; pendingGoogleSignIn=false; }
           if(!user && pendingGoogleSignIn){ pendingGoogleSignIn=false; signInWithGoogle(); return; }
           renderMenuAccount();
+          if(typeof onOrdersAuthChanged==='function') onOrdersAuthChanged();
           /* Refresh checkout either way: signed in, the form replaces
              the gate (name/email prefilled, typed fields kept);
              signed out, the gate replaces the form. A returning
@@ -2014,6 +2091,7 @@ function signOutGoogle(){
   if(firebaseAuth) firebaseAuth.signOut().catch(function(){});
   currentUser=null; pendingGoogleSignIn=false; firebaseAuthError=''; authResolved=true;
   refreshAuthUI(); /* checkout falls back to the sign-in gate */
+  if(typeof onOrdersAuthChanged==='function') onOrdersAuthChanged();
 }
 /* Re-render checkout after sign-in/out without losing typed fields.
    keepEmpty=false lets the signed-in name/email prefill replace
@@ -2966,10 +3044,24 @@ function payDetailHTML(m){
   var total=orderTotal(), advance=advanceAmount();
   if(m.id==='cod'){
     if(advance>0){
+      /* Advance delivery charge is required (admin switch): the
+         customer must send it now and give the Transaction ID +
+         sender number before the order can be placed — the fields
+         always show and are always required, even if no payment
+         number/QR has been added in the admin panel yet. */
+      var note=String(sPick('advanceDeliveryText')||'').trim()
+        || 'Please send the delivery charge in advance (bKash / Nagad / Rocket / QR). Pay the rest when you receive the product.';
+      var channel=advanceChannelAvailable()
+        ? advanceChannelHTML(advance)
+        : '<p class="advance-required-note">No payment number is shown here yet — please message us on WhatsApp ('
+          +esc(state.settings.whatsapp||'')+') for the number, send <b>'+tk(advance)+'</b>, then enter the details below.</p>';
       return '<div class="advance-box"><div class="advance-split">'
-        +'<div><span>Pay now</span><strong>'+tk(advance)+'</strong></div>'
+        +'<div><span>Pay now (delivery charge)</span><strong>'+tk(advance)+'</strong></div>'
         +'<div><span>On delivery</span><strong>'+tk(total-advance)+'</strong></div></div></div>'
-        +(advanceChannelAvailable()?advanceChannelHTML(advance)+trxFieldsHTML('payment',false):'');
+        +'<p class="advance-required-note"><b>Advance delivery charge required.</b> '+esc(note)
+        +' Send <b>'+tk(advance)+'</b> now, then enter the Transaction ID and the number you sent from below — '
+        +'your order cannot be placed without them. The order stays <b>Pending</b> until we verify the payment and confirm it.</p>'
+        +channel+trxFieldsHTML('payment',false);
     }
     return '';
   }
@@ -3101,29 +3193,45 @@ function placeOrder(e){
   normalizeCheckout();
   var trx='',sender='', advance=advanceAmount();
   var isCustomPay=checkout.pay.indexOf('custom-')===0;
+  /* COD with an advance delivery charge required: TrxID + sender
+     number are mandatory — no order without the payment details. */
+  var advanceDetailsRequired=(checkout.pay==='cod'&&advance>0);
   var needsTrx=['bkash','nagad','rocket','qr'].indexOf(checkout.pay)>-1||isCustomPay
-    || (checkout.pay==='cod'&&advance>0&&advanceChannelAvailable());
+    || advanceDetailsRequired;
+  var advanceDetailsBad=false;
   if(needsTrx){
     trx=($('coTrx')?$('coTrx').value.trim():''); sender=($('coSender')?$('coSender').value.replace(/[\s-]/g,''):'');
-    ok=fieldError('f-trxid',trx.length<6)&&ok;
+    var trxBad=trx.length<6;
+    ok=fieldError('f-trxid',trxBad)&&ok;
     /* QR / custom-method sender is optional (banking apps and bank
        accounts may not have an 11-digit sender number) */
-    ok=fieldError('f-sender',isCustomPay
+    var senderBad=isCustomPay
       ? false
       : checkout.pay==='qr'
         ? (sender!==''&&!/^01[3-9]\d{8}$/.test(sender))
-        : !/^01[3-9]\d{8}$/.test(sender))&&ok;
+        : !/^01[3-9]\d{8}$/.test(sender);
+    ok=fieldError('f-sender',senderBad)&&ok;
+    advanceDetailsBad=advanceDetailsRequired&&(trxBad||senderBad);
   }
   if(checkout.couponCode&&!appliedCoupon()){
     couponMsg=couponCheck(checkout.couponCode).msg;
     toast(couponMsg); return;
   }
-  if(!ok){ toast('Please complete the highlighted fields'); return; }
+  if(!ok){
+    toast(advanceDetailsBad
+      ? 'Please send the '+tk(advance)+' delivery charge first, then enter the Transaction ID and your sender number.'
+      : 'Please complete the highlighted fields');
+    var firstErr=document.querySelector('#checkoutForm .field.err input, #checkoutForm .field.err textarea');
+    if(firstErr){ firstErr.scrollIntoView({behavior:'smooth',block:'center'}); firstErr.focus({preventScroll:true}); }
+    return;
+  }
   var items=state.cart.map(function(x){ var p=productById(x.id);
     return {id:x.id,name:p.name,brand:p.brand,size:x.size,colour:x.colour,qty:x.qty,
             price:effectivePrice(p),originalPrice:p.price,discountPercent:discountPercent(p)}; });
   var order={
     id:'SARN-'+Date.now().toString(36).toUpperCase().slice(-6),
+    /* Placed, not confirmed: stays Pending until the admin
+       confirms it (status field in Firestore / admin panel). */
     date:new Date().toISOString(), status:'Pending',
     customer:{name:name,phone:phone,email:email,address:address,zone:effectiveZone().id,
               zoneName:effectiveZone().name,zoneTime:effectiveZone().time,note:note},
@@ -3132,7 +3240,8 @@ function placeOrder(e){
     items:items, subtotal:cartSubtotal(), coupon:checkout.couponCode||'', discount:couponDiscount(),
     delivery:deliveryCharge(), total:orderTotal(),
     payment:{method:checkout.pay,methodName:payMethodById(checkout.pay).name,trxId:trx,sender:sender,
-             advance:advance,dueOnDelivery:checkout.pay==='cod'?orderTotal()-advance:0}
+             advance:advance,advanceRequired:advance>0,
+             dueOnDelivery:checkout.pay==='cod'?orderTotal()-advance:0}
   };
   items.forEach(function(it){ var p=productById(it.id); if(p) p.stock=Math.max(0,p.stock-it.qty); });
   state.orders.unshift(order);
@@ -3156,28 +3265,464 @@ function orderSummaryText(o){
   if(o.discount>0) lines.push('Coupon: '+o.coupon+' (-Tk '+o.discount+')');
   lines.push('Delivery: '+(o.delivery===0?'FREE':'Tk '+o.delivery),'Total: Tk '+o.total,
     'Payment: '+payName);
-  if(o.payment.advance>0) lines.push('Advance paid: Tk '+o.payment.advance,'Due on delivery: Tk '+o.payment.dueOnDelivery);
+  if(o.payment.advance>0) lines.push('Advance delivery charge sent: Tk '+o.payment.advance,'Due on delivery: Tk '+o.payment.dueOnDelivery);
   if(o.payment.trxId) lines.push('TrxID: '+o.payment.trxId);
   if(o.payment.sender) lines.push('Sender number: '+o.payment.sender);
   if(o.customer.note) lines.push('Note: '+o.customer.note);
-  lines.push('','Please confirm my order. Thank you!');
+  lines.push('Status: '+(o.status||'Pending')+((o.status||'Pending')==='Pending'?' (waiting for your confirmation)':''));
+  lines.push('',o.payment.advance>0
+    ? 'Please verify my advance payment and confirm my order. Thank you!'
+    : 'Please confirm my order. Thank you!');
   return lines.join('\n');
+}
+/* Order status shown on the website: Pending from placement until
+   the admin confirms it. The admin's decision lives in the order's
+   Firestore `status` field (Pending / Confirmed / Shipped /
+   Delivered / Cancelled); this page reads it back so the customer
+   sees Pending turn into Confirmed once the admin confirms. */
+var ORDER_STATUSES=['Pending','Confirmed','Shipped','Delivered','Cancelled'];
+function orderStatus(o){
+  var s=String((o&&o.status)||'Pending').trim();
+  var hit=ORDER_STATUSES.find(function(x){ return x.toLowerCase()===s.toLowerCase(); });
+  return hit||'Pending';
+}
+var orderStatusFetching=false;
+function refreshOrderStatus(o){
+  var cfg=firebaseConfig();
+  if(!cfg||!o||!o.id||typeof fetch!=='function'||orderStatusFetching) return;
+  orderStatusFetching=true;
+  var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)
+    +'/databases/(default)/documents/'+encodeURIComponent(cfg.ordersCollection)+'/'
+    +encodeURIComponent(o.id)+'?key='+encodeURIComponent(cfg.apiKey)
+    +'&mask.fieldPaths=status'; /* status only — no personal details */
+  function send(token){
+    var headers={};
+    if(token) headers.Authorization='Bearer '+token;
+    return fetch(url,{headers:headers});
+  }
+  var tokenPromise=(typeof firebaseAuth!=='undefined'&&firebaseAuth&&firebaseAuth.currentUser)
+    ? firebaseAuth.currentUser.getIdToken().catch(function(){ return null; })
+    : Promise.resolve(null);
+  tokenPromise.then(send)
+    .then(function(r){ if(!r.ok) throw new Error('Firestore '+r.status); return r.json(); })
+    .then(function(doc){
+      var fields=(doc&&doc.fields)||{};
+      var remote=fields.status&&fields.status.stringValue;
+      if(remote&&orderStatus({status:remote})!==orderStatus(o)){
+        o.status=orderStatus({status:remote});
+        saveState();
+        if(currentRoute==='order'&&lastOrder===o) showOrderSuccess(o);
+      }
+    })
+    .catch(function(){ /* offline / rules: keep showing the last known status */ })
+    .then(function(){ orderStatusFetching=false; });
+}
+/* While the customer watches the order page, keep checking whether
+   the admin has confirmed it yet. */
+setInterval(function(){
+  if(document.hidden||currentRoute!=='order'||!lastOrder) return;
+  if(orderStatus(lastOrder)==='Pending'||orderStatus(lastOrder)==='Confirmed')
+    refreshOrderStatus(lastOrder);
+},30000);
+/* Copy an Order ID, with feedback on the button itself + a toast. */
+function copyOrderId(btn,id){
+  copyText(id,'Order ID copied: '+id);
+  if(!btn) return;
+  var original=btn.getAttribute('data-label')||btn.textContent;
+  btn.setAttribute('data-label',original);
+  btn.textContent='Copied ✓'; btn.classList.add('copied');
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer=setTimeout(function(){ btn.textContent=original; btn.classList.remove('copied'); },2000);
 }
 function showOrderSuccess(o){
   var payName=o.payment.methodName||payMethodById(o.payment.method).name;
+  var status=orderStatus(o);
   var wa='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(orderSummaryText(o));
-  $('orderPlacedBody').innerHTML='<div class="success-box"><div class="success-mark">✓</div>'
-    +'<h3>Thank you, '+esc(o.customer.name.split(' ')[0])+'.</h3>'
-    +'<p>Your order is saved. Send it to our WhatsApp ('+esc(state.settings.whatsapp)+') so we can confirm stock and delivery right away.</p>'
-    +'<div class="order-id">'+esc(o.id)+' · '+tk(o.total)+' · '+esc(payName)+'</div>'
-    +(o.payment.advance>0?'<p>Advance paid: <b>'+tk(o.payment.advance)+'</b> · Due on delivery: <b>'+tk(o.payment.dueOnDelivery)+'</b></p>':'')
+  var mark=status==='Pending'?'◷':(status==='Cancelled'?'×':'✓');
+  var heading, intro;
+  if(status==='Pending'){
+    heading='Order placed — pending confirmation';
+    intro='Thank you, '+esc(o.customer.name.split(' ')[0])+'. Your order is placed but <b>not confirmed yet</b>. '
+      +(o.payment.advance>0
+        ? 'We will verify your advance delivery charge of <b>'+tk(o.payment.advance)+'</b> (TrxID '+esc(o.payment.trxId||'')+') and confirm your order from our side. '
+        : 'We will check stock and confirm your order from our side. ')
+      +'Until then, your order status stays <b>Pending</b> — this page updates to Confirmed once we confirm it. '
+      +'You can also send the order to our WhatsApp ('+esc(state.settings.whatsapp)+') for a faster confirmation.';
+  } else if(status==='Cancelled'){
+    heading='Order cancelled';
+    intro='This order has been cancelled. If this is a mistake, please message us on WhatsApp ('+esc(state.settings.whatsapp)+').';
+  } else {
+    heading='Order '+status.toLowerCase();
+    intro='Thank you, '+esc(o.customer.name.split(' ')[0])+'. Your order is <b>'+esc(status)+'</b>. '
+      +'We will call '+esc(o.customer.phone)+' before dispatch.';
+  }
+  $('orderPlacedBody').innerHTML='<div class="success-box"><div class="success-mark '+status.toLowerCase()+'">'+mark+'</div>'
+    +'<h3>'+heading+'</h3>'
+    +'<div><span class="order-status '+status.toLowerCase()+'">Status: '+esc(status)+'</span></div>'
+    +'<p>'+intro+'</p>'
+    +'<div class="order-id-card"><small>Your Order ID</small>'
+    +'<span class="order-id-value">'+esc(o.id)+'</span>'
+    +'<p>Save this Order ID. Use it on the Orders page to see your order status, or share it on WhatsApp if you need help.</p>'
+    +'<button type="button" class="order-id-copy" id="copyOrderId">Copy Order ID</button></div>'
+    +'<p class="success-total">Total: '+tk(o.total)+' · '+esc(payName)+'</p>'
+    +(o.payment.advance>0?'<p>Advance delivery charge sent: <b>'+tk(o.payment.advance)+'</b>'
+        +(o.payment.trxId?' · TrxID: <b>'+esc(o.payment.trxId)+'</b>':'')
+        +(o.payment.sender?' · From: <b>'+esc(o.payment.sender)+'</b>':'')
+        +' · Due on delivery: <b>'+tk(o.payment.dueOnDelivery)+'</b></p>':'')
     +'<div class="success-actions">'
     +'<a class="btn wa wide" href="'+wa+'" target="_blank" rel="noopener">Send order on WhatsApp</a>'
+    +'<a class="btn outline wide" href="#/orders">View my orders</a>'
     +'<button type="button" class="btn outline wide" id="copyOrder">Copy order summary</button>'
     +'<a class="btn wide" href="#/shop">Continue shopping</a>'
-    +'</div><p style="margin-top:20px">We will call '+esc(o.customer.phone)+' to confirm before dispatch.</p></div>';
+    +'</div>'
+    +(status==='Pending'?'<p style="margin-top:20px">We will call '+esc(o.customer.phone)+' to confirm before dispatch.</p>':'')
+    +'</div>';
   $('copyOrder').onclick=function(){ copyText(orderSummaryText(o),'Order summary copied'); };
+  $('copyOrderId').onclick=function(){ copyOrderId(this,o.id); };
+  refreshOrderStatus(o); /* pick up the admin's confirmation, if any */
 }
+/* ---------- Orders page: current status of the customer's orders ----------
+   Shows orders saved on this device plus, when signed in with Google,
+   every order in Firestore under the signed-in email — so orders
+   placed on another device show up too. Anyone can also track one
+   order with its Order ID + the phone number used at checkout.
+   Statuses come from the order's Firestore `status` field, which the
+   admin panel sets (Pending / Confirmed / Shipped / Delivered /
+   Cancelled); the page re-checks every 30 seconds while open. */
+var ordersRemote=[];          /* orders fetched from Firestore by email */
+var ordersRemoteFor='';       /* email ordersRemote was loaded for */
+var ordersRemoteState='';     /* '' | 'loading' | 'loaded' | 'error' */
+var ordersFetching=false;
+var ordersUpdatedAt=0;
+var ordersLookupId='', ordersLookupPhone='', ordersLookupMsg='', ordersLookupErr=false, ordersLookingUp=false;
+function fsAuthToken(){
+  return (typeof firebaseAuth!=='undefined'&&firebaseAuth&&firebaseAuth.currentUser)
+    ? firebaseAuth.currentUser.getIdToken().catch(function(){ return null; })
+    : Promise.resolve(null);
+}
+function fsFetch(url,opts){
+  opts=opts||{};
+  return fsAuthToken().then(function(token){
+    var headers=opts.headers||{};
+    if(token) headers.Authorization='Bearer '+token;
+    opts.headers=headers;
+    return fetch(url,opts);
+  });
+}
+function normalizeRemoteOrder(doc){
+  if(!doc||!doc.fields) return null;
+  var o=fsFields(doc.fields);
+  if(!o.id&&doc.name) o.id=String(doc.name).split('/').pop();
+  if(!o.id) return null;
+  o.customer=o.customer||{}; o.payment=o.payment||{}; o.account=o.account||{};
+  o.items=Array.isArray(o.items)?o.items:[];
+  o.date=o.date||o.createdAt||'';
+  o.status=orderStatus(o);
+  return o;
+}
+/* Fetch one order document, asking Firestore for only the named
+   fields (mask) so personal details we do not need — name, address,
+   TrxID, sender number — never reach this page. */
+function fetchOrderDoc(id,maskFields){
+  var cfg=firebaseConfig();
+  if(!cfg||typeof fetch!=='function') return Promise.reject(new Error('offline'));
+  var mask=(maskFields||[]).map(function(f){
+    return '&mask.fieldPaths='+encodeURIComponent(f);
+  }).join('');
+  var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)
+    +'/databases/(default)/documents/'+encodeURIComponent(cfg.ordersCollection)+'/'
+    +encodeURIComponent(id)+'?key='+encodeURIComponent(cfg.apiKey)+mask;
+  return fsFetch(url).then(function(r){
+    if(r.status===404) return null;
+    if(!r.ok) throw new Error('Firestore '+r.status);
+    return r.json();
+  }).then(function(doc){ return doc?normalizeRemoteOrder(doc):null; });
+}
+function fetchOrdersByField(fieldPath,email){
+  var cfg=firebaseConfig();
+  var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)
+    +'/databases/(default)/documents:runQuery?key='+encodeURIComponent(cfg.apiKey);
+  var body={structuredQuery:{
+    from:[{collectionId:cfg.ordersCollection}],
+    where:{fieldFilter:{field:{fieldPath:fieldPath},op:'EQUAL',value:{stringValue:email}}},
+    limit:50
+  }};
+  return fsFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('Firestore '+r.status); return r.json(); })
+    .then(function(rows){
+      return (Array.isArray(rows)?rows:[]).map(function(row){ return normalizeRemoteOrder(row.document); })
+        .filter(Boolean);
+    });
+}
+/* Local orders merged with the Firestore copies (Firestore wins for
+   status and totals; local detail fills any gaps), newest first. */
+function mergedOrders(){
+  var byId={}, list=[];
+  (state.orders||[]).forEach(function(o){ if(o&&o.id) byId[o.id]=o; });
+  ordersRemote.forEach(function(o){
+    var local=byId[o.id];
+    if(!local){ byId[o.id]=o; return; }
+    var merged={};
+    Object.keys(local).forEach(function(k){ merged[k]=local[k]; });
+    Object.keys(o).forEach(function(k){
+      var v=o[k];
+      if(v===''||v===null||v===undefined||(Array.isArray(v)&&!v.length)) return;
+      if(v&&typeof v==='object'&&!Array.isArray(v)
+         &&merged[k]&&typeof merged[k]==='object'&&!Array.isArray(merged[k])){
+        /* customer / payment / account: merge field by field so a
+           partial remote copy never wipes local detail. */
+        var sub={};
+        Object.keys(merged[k]).forEach(function(sk){ sub[sk]=merged[k][sk]; });
+        Object.keys(v).forEach(function(sk){
+          if(v[sk]!==''&&v[sk]!==null&&v[sk]!==undefined) sub[sk]=v[sk];
+        });
+        merged[k]=sub;
+      }else merged[k]=v;
+    });
+    byId[o.id]=merged;
+    local.status=orderStatus(o); /* keep the on-device copy in step */
+  });
+  Object.keys(byId).forEach(function(id){ list.push(byId[id]); });
+  list.sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
+  return list;
+}
+function refreshOrdersPage(force){
+  var cfg=firebaseConfig();
+  if(!cfg||typeof fetch!=='function'||ordersFetching) return;
+  if(!force&&ordersUpdatedAt&&Date.now()-ordersUpdatedAt<8000) return;
+  var email=(currentUser&&currentUser.email)?currentUser.email:'';
+  var jobs=[];
+  if(email){
+    if(ordersRemoteFor!==email) ordersRemoteState='loading';
+    jobs.push(Promise.all([
+      fetchOrdersByField('account.email',email).catch(function(){ return null; }),
+      fetchOrdersByField('customer.email',email).catch(function(){ return null; })
+    ]).then(function(res){
+      if(res[0]===null&&res[1]===null) throw new Error('Firestore');
+      var byId={};
+      res.forEach(function(list){ (list||[]).forEach(function(o){ byId[o.id]=o; }); });
+      ordersRemote=Object.keys(byId).map(function(id){ return byId[id]; });
+      ordersRemoteFor=email; ordersRemoteState='loaded';
+    }));
+  }
+  /* Orders saved on this device that the email lookup may not cover
+     (guest orders, another account): refresh each status by ID. */
+  (state.orders||[]).slice(0,20).forEach(function(o){
+    if(!o||!o.id) return;
+    if(orderStatus(o)==='Delivered'||orderStatus(o)==='Cancelled') return;
+    jobs.push(fetchOrderDoc(o.id,['status']).then(function(remote){
+      if(remote) o.status=orderStatus(remote);
+    }).catch(function(){ /* keep the last known status */ }));
+  });
+  if(!jobs.length) return;
+  ordersFetching=true;
+  if(currentRoute==='orders') renderOrders();
+  Promise.all(jobs).then(function(){
+    ordersUpdatedAt=Date.now(); saveState();
+  }).catch(function(){
+    if(email) ordersRemoteState='error';
+  }).then(function(){
+    ordersFetching=false;
+    if(currentRoute==='orders') renderOrders();
+  });
+}
+/* Sign-in/out while watching the Orders page: reload the list. */
+function onOrdersAuthChanged(){
+  if(!currentUser){ ordersRemote=[]; ordersRemoteFor=''; ordersRemoteState=''; }
+  if(currentRoute==='orders'){ renderOrders(); refreshOrdersPage(true); }
+}
+function phoneDigits(p){ return String(p||'').replace(/\D/g,'').slice(-11); }
+function lookupOrder(){
+  var idEl=$('ordersLookupId'), phEl=$('ordersLookupPhone');
+  var id=(idEl?idEl.value:'').trim().toUpperCase();
+  var phone=(phEl?phEl.value:'').replace(/[\s-]/g,'');
+  ordersLookupId=id; ordersLookupPhone=phone;
+  if(!id){
+    ordersLookupMsg='Enter your Order ID — it looks like SARN-XXXXXX.';
+    ordersLookupErr=true; renderOrders(); return;
+  }
+  if(!/^01[3-9]\d{8}$/.test(phone)){
+    ordersLookupMsg='Enter the 11-digit phone number you used for the order.';
+    ordersLookupErr=true; renderOrders(); return;
+  }
+  if(ordersLookingUp) return;
+  ordersLookingUp=true; ordersLookupErr=false; ordersLookupMsg='Looking up your order…';
+  renderOrders();
+  var tries=[id];
+  if(id.indexOf('SARN-')!==0) tries.push('SARN-'+id);
+  /* Only what the status card needs, plus the phone to verify the
+     order belongs to the person asking. Name, address, TrxID and
+     sender number are never requested. */
+  var fields=['status','date','items','subtotal','discount','coupon','delivery','total',
+              'payment.method','payment.methodName','payment.advance','payment.dueOnDelivery',
+              'customer.phone','customer.zoneName'];
+  function attempt(i){
+    if(i>=tries.length) return Promise.resolve(null);
+    return fetchOrderDoc(tries[i],fields).then(function(o){ return o||attempt(i+1); });
+  }
+  attempt(0).then(function(o){
+    ordersLookingUp=false;
+    if(!o||phoneDigits(o.customer&&o.customer.phone)!==phoneDigits(phone)){
+      ordersLookupErr=true;
+      ordersLookupMsg='No order found with that Order ID and phone number. Please check both and try again.';
+    }else{
+      var existing=(state.orders||[]).find(function(x){ return x.id===o.id; });
+      if(existing) existing.status=orderStatus(o);
+      else state.orders.unshift(o); /* keep it trackable on this device */
+      saveState();
+      ordersLookupErr=false;
+      ordersLookupMsg='Order '+o.id+' found — current status: '+orderStatus(o)+'. It is now in your orders below.';
+    }
+    renderOrders();
+  }).catch(function(){
+    ordersLookingUp=false; ordersLookupErr=true;
+    ordersLookupMsg='We could not load your order right now. Check your connection and try again.';
+    renderOrders();
+  });
+}
+function orderDateText(o){
+  var d=new Date(o.date||'');
+  if(isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+    +' · '+d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'});
+}
+function orderDue(o){
+  var p=o.payment||{};
+  if(typeof p.dueOnDelivery==='number') return p.dueOnDelivery;
+  if(p.method==='cod') return Math.max(0,(Number(o.total)||0)-(Number(p.advance)||0));
+  return 0;
+}
+function orderStatusNote(o){
+  var status=orderStatus(o), p=o.payment||{};
+  if(status==='Pending') return p.advance>0
+    ? 'Your order is placed but not confirmed yet. We will verify your advance delivery charge of '+tk(p.advance)+' and confirm your order — until then the status stays Pending.'
+    : 'Your order is placed but not confirmed yet. We will check stock and confirm it — until then the status stays Pending.';
+  if(status==='Confirmed') return 'Your order is confirmed and being prepared. We will call you before dispatch.';
+  if(status==='Shipped') return 'Your order is on its way. Please keep your phone nearby — the delivery rider will call you.';
+  if(status==='Delivered') return 'Delivered. Thank you for shopping with SARN.';
+  return 'This order has been cancelled. If this is a mistake, message us on WhatsApp.';
+}
+function orderCardHTML(o){
+  var status=orderStatus(o), p=o.payment||{}, c=o.customer||{};
+  var payName=p.methodName||(p.method?payMethodById(p.method).name:'');
+  var steps=['Pending','Confirmed','Shipped','Delivered'];
+  var stepIdx=steps.indexOf(status);
+  var stepsHTML=status==='Cancelled'?''
+    :'<div class="status-steps" aria-label="Order progress: '+esc(status)+'">'
+      +steps.map(function(s,i){
+        return '<div class="status-step'+(i<stepIdx?' done':(i===stepIdx?' now':''))+'">'+s+'</div>';
+      }).join('')+'</div>';
+  var items=(o.items||[]).map(function(it){
+    var meta=[it.size?'Size '+it.size:'',it.colour||'','Qty '+(it.qty||1)].filter(Boolean).join(' · ');
+    return '<div class="order-item"><div>'+esc(it.name||'Item')+'<small>'+esc(meta)+'</small></div>'
+      +'<b>'+tk((Number(it.price)||0)*(Number(it.qty)||1))+'</b></div>';
+  }).join('');
+  var due=orderDue(o);
+  var totals='<div class="order-totals">'
+    +(o.subtotal?'<div class="sum-row"><span>Subtotal</span><span>'+tk(o.subtotal)+'</span></div>':'')
+    +(o.discount>0?'<div class="sum-row"><span>Coupon'+(o.coupon?' ('+esc(o.coupon)+')':'')+'</span><span>−'+tk(o.discount)+'</span></div>':'')
+    +'<div class="sum-row"><span>Delivery</span><span>'+(Number(o.delivery)===0?'FREE':tk(o.delivery))+'</span></div>'
+    +'<div class="sum-row grand"><span>Total</span><span>'+tk(o.total)+'</span></div>'
+    +(p.advance>0?'<div class="sum-row"><span>Advance delivery charge sent</span><span>'+tk(p.advance)+'</span></div>':'')
+    +(due>0&&status!=='Delivered'&&status!=='Cancelled'
+        ?'<div class="sum-row"><span><b>Due on delivery</b></span><span><b>'+tk(due)+'</b></span></div>':'')
+    +'</div>';
+  var deliveryBits=[];
+  if(c.name||c.address){
+    if(c.name) deliveryBits.push('<b>'+esc(c.name)+'</b>');
+    if(c.phone) deliveryBits.push(esc(c.phone));
+    if(c.address) deliveryBits.push(esc(c.address)+(c.zoneName?' ('+esc(c.zoneName)+')':''));
+  }
+  var wa='https://wa.me/'+waNumber()+'?text='
+    +encodeURIComponent('Hello SARN., I want to ask about my order '+o.id+' (status: '+status+').');
+  return '<article class="order-card">'
+    +'<div class="order-card-head"><div><span class="oid-label">Order ID</span><h3>'+esc(o.id)+'</h3>'
+    +(orderDateText(o)?'<span class="when">Placed '+esc(orderDateText(o))+'</span>':'')
+    +'</div><span class="order-status '+status.toLowerCase()+'">'+esc(status)+'</span></div>'
+    +stepsHTML
+    +'<p class="order-status-note">'+esc(orderStatusNote(o))+'</p>'
+    +(items?'<div class="order-items">'+items+'</div>':'')
+    +totals
+    +(payName?'<p class="order-delivery">Payment: <b>'+esc(payName)+'</b>'
+        +(p.trxId?' · TrxID: <b>'+esc(p.trxId)+'</b>':'')
+        +(p.sender?' · From: <b>'+esc(p.sender)+'</b>':'')+'</p>':'')
+    +(deliveryBits.length?'<p class="order-delivery">Deliver to: '+deliveryBits.join(' · ')+'</p>':'')
+    +'<div class="order-card-actions"><button type="button" class="order-id-copy light" data-copy-order-id="'+esc(o.id)+'">Copy Order ID</button>'
+    +'<a class="btn outline" href="'+wa+'" target="_blank" rel="noopener">Ask on WhatsApp</a></div>'
+    +'</article>';
+}
+function renderOrders(){
+  var box=$('ordersBody'); if(!box) return;
+  var list=mergedOrders();
+  var head=$('ordersHeadCount'); if(head) head.textContent=list.length;
+  var accountHTML;
+  if(currentUser){
+    accountHTML='<div class="orders-account"><p>Signed in as <b>'
+      +esc(currentUser.email||currentUser.name||'your Google account')
+      +'</b> — orders placed with this account appear below, on any device.</p></div>';
+  }else if(!authResolved&&firebaseConfig()){
+    accountHTML='<div class="orders-account"><p>Checking your sign-in…</p></div>';
+  }else{
+    accountHTML='<div class="orders-account"><p><b>Sign in with Google</b> to see every order placed with your account, even from another device. Orders placed on this device are shown below either way.</p>'
+      +'<button type="button" class="btn" id="ordersGoogleLogin">Login with Google</button></div>';
+  }
+  var lookupHTML='<form class="orders-lookup" id="ordersLookupForm">'
+    +'<h3>Track an order</h3>'
+    +'<p>Ordered as a guest, or on another device? Enter your Order ID and the phone number you used at checkout.</p>'
+    +'<div class="orders-lookup-row">'
+    +'<div class="field"><label for="ordersLookupId">Order ID</label>'
+    +'<input id="ordersLookupId" type="text" placeholder="SARN-XXXXXX" autocomplete="off" value="'+esc(ordersLookupId)+'"></div>'
+    +'<div class="field"><label for="ordersLookupPhone">Phone number</label>'
+    +'<input id="ordersLookupPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" value="'+esc(ordersLookupPhone)+'"></div>'
+    +'<button type="submit" class="btn" id="ordersLookupBtn"'+(ordersLookingUp?' disabled':'')+'>'
+    +(ordersLookingUp?'Checking…':'Track order')+'</button>'
+    +'</div>'
+    +(ordersLookupMsg?'<p class="orders-msg'+(ordersLookupErr?' err':'')+'" role="status">'+esc(ordersLookupMsg)+'</p>':'')
+    +'</form>';
+  var listHTML;
+  if(list.length){
+    listHTML='<div class="orders-refresh-row"><span>'
+      +(ordersFetching?'Updating status…'
+        :ordersUpdatedAt?'Status updated '+new Date(ordersUpdatedAt).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})
+        :'Status refreshes automatically.')
+      +'</span><button type="button" class="btn outline" id="ordersRefreshBtn">Refresh status</button></div>'
+      +'<div class="orders-list">'+list.map(orderCardHTML).join('')+'</div>';
+  }else if(ordersRemoteState==='loading'||(!authResolved&&firebaseConfig())){
+    listHTML='<div class="empty-state"><h3>Loading your orders…</h3><p>One moment while we fetch the latest status.</p></div>';
+  }else if(ordersRemoteState==='error'){
+    listHTML='<div class="empty-state"><h3>Could not load your orders</h3><p>Please check your connection and try again.</p>'
+      +'<button type="button" class="btn outline" id="ordersRefreshBtn">Try again</button></div>';
+  }else{
+    listHTML='<div class="empty-state"><h3>No orders yet</h3><p>When you place an order, its current status will appear here.</p>'
+      +'<a class="btn outline" href="#/shop">Shop all pieces</a></div>';
+  }
+  var errorHTML=(ordersRemoteState==='error'&&list.length)
+    ?'<p class="orders-msg err" style="margin:0 0 18px">We could not load the orders for your account right now. Orders saved on this device are shown below — please tap Refresh status in a moment.</p>'
+    :'';
+  box.innerHTML='<div class="orders-tools">'+accountHTML+lookupHTML+'</div>'+errorHTML+listHTML;
+  var loginBtn=$('ordersGoogleLogin');
+  if(loginBtn) loginBtn.onclick=function(){ signInWithGoogle(); };
+  var form=$('ordersLookupForm');
+  if(form) form.addEventListener('submit',function(e){ e.preventDefault(); lookupOrder(); });
+  ['ordersLookupId','ordersLookupPhone'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.addEventListener('input',function(){
+      if(id==='ordersLookupId') ordersLookupId=el.value; else ordersLookupPhone=el.value;
+    });
+  });
+  var refreshBtn=$('ordersRefreshBtn');
+  if(refreshBtn) refreshBtn.onclick=function(){ refreshOrdersPage(true); };
+  box.querySelectorAll('[data-copy-order-id]').forEach(function(btn){
+    btn.onclick=function(){ copyOrderId(btn,btn.getAttribute('data-copy-order-id')); };
+  });
+}
+/* While the customer watches the Orders page, keep the statuses live. */
+setInterval(function(){
+  if(document.hidden||currentRoute!=='orders'||ordersLookingUp) return;
+  var a=document.activeElement;
+  if(a&&(a.id==='ordersLookupId'||a.id==='ordersLookupPhone')) return; /* don't interrupt typing */
+  refreshOrdersPage(true);
+},30000);
 function copyText(text,msg){
   function done(){ toast(msg||'Copied'); }
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,function(){fallback();}); }
@@ -3251,7 +3796,7 @@ function applyContent(){
   setText('heroIndex',c.heroIndex);
   setText('silhouetteLabel',c.heroArtLabel);
   /* Admin hero image wins; Default (empty) shows the pencil-sketch founder art. */
-  setArtwork('heroArt','heroImg',c.heroImage||'img-3dea95daf7.webp');
+  setArtwork('heroArt','heroImg',c.heroImage||'img-77c1539445.webp');
   positionHeroHotspots();
   setText('catEyebrow',c.catEyebrow);
   setText('catHeading',c.catHeading);
@@ -3264,7 +3809,7 @@ function applyContent(){
      reordering or renaming in the admin panel must never put the shirts
      picture on Bottoms (or the trousers on Shirts). Default artwork is
      likewise chosen by category name. */
-  var catDefaultImages={'t-shirts':'img-bf2ab34947.webp','shirts':'img-c8f84dca61.webp','bottoms':'img-d0729f23e3.webp','shoes':'img-8eee7e6d00.webp','accessories':'img-311ad5d0f3.webp','perfume':'img-cb734ae6f1.webp'};
+  var catDefaultImages={'t-shirts':'img-5106f858c0.webp','shirts':'img-a55c1d4a94.webp','bottoms':'img-9873d76ec3.webp','shoes':'img-d393372d0c.webp','accessories':'img-4c8bed4f50.webp','perfume':'img-3f7fa104cf.webp'};
   function catKey(name){
     var n=String(name||'').toLowerCase()
       .replace(/^\d+\s*[\/.)-]\s*/,'')
@@ -3756,7 +4301,7 @@ $('contactForm').addEventListener('submit',function(e){
 
 /* ---------- router: separate pages via hash routes ---------- */
 var PAGE_TITLES={home:'',shop:'Shop',product:'',wishlist:'Wishlist',bag:'Your bag',
-  checkout:'Checkout',order:'Order placed',about:'About',contact:'Contact',faq:'FAQ',
+  checkout:'Checkout',order:'Order placed',orders:'Orders',about:'About',contact:'Contact',faq:'FAQ',
   'size-guide':'Size guide',notfound:'Page not found'};
 function parseRoute(){
   var h=location.hash||'#/';
@@ -3771,7 +4316,7 @@ function parseRoute(){
   if(parts[0]==='product'&&parts[1]) return {name:'product',param:parts[1],query:query};
   if(parts[0]==='cart') return {name:'bag',param:'',query:query};
   if(parts[0]==='order-placed') return {name:'order',param:'',query:query};
-  if(['shop','wishlist','bag','checkout','about','contact','faq','size-guide'].indexOf(parts[0])>-1)
+  if(['shop','wishlist','bag','checkout','orders','about','contact','faq','size-guide'].indexOf(parts[0])>-1)
     return {name:parts[0],param:'',query:query};
   return {name:'notfound',param:'',query:query};
 }
@@ -3809,12 +4354,20 @@ function route(keepScroll){
   else if(name==='wishlist') renderWishlist();
   else if(name==='bag') renderCart();
   else if(name==='checkout') renderCheckout();
+  else if(name==='orders'){
+    ensureFirebaseAuth(); /* restore the Google session so account orders load */
+    renderOrders();
+    refreshOrdersPage(false);
+  }
   else if(name==='about') renderAbout();
   else if(name==='contact') renderContact();
   else if(name==='faq') renderFaq();
   else if(name==='order'){
+    /* After a reload, the customer's latest order on this device
+       still shows here with its status (Pending until confirmed). */
+    if(!lastOrder&&state.orders&&state.orders.length) lastOrder=state.orders[0];
     if(lastOrder) showOrderSuccess(lastOrder);
-    else $('orderPlacedBody').innerHTML='<div class="empty-state"><h3>No recent order</h3><p>Place an order and its confirmation will appear here.</p><a class="btn outline" href="#/shop">Shop all pieces</a></div>';
+    else $('orderPlacedBody').innerHTML='<div class="empty-state"><h3>No recent order</h3><p>Place an order and its status will appear here.</p><a class="btn outline" href="#/shop">Shop all pieces</a></div>';
   }
   if(!keepScroll) window.scrollTo(0,0);
 }
