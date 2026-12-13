@@ -200,10 +200,63 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
 .pinfo .meta{font-size:11.5px;color:var(--muted);line-height:1.8}
 .pinfo .price{font-size:14px;font-weight:700;margin-top:6px}
 .pactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.ocard{background:var(--card);border:1px solid rgba(10,10,10,.05);border-radius:18px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.ocard{background:var(--card);border:1px solid rgba(10,10,10,.05);border-radius:18px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:border-color .15s,box-shadow .15s}
 .ohead{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
 .ohead h4{font-size:15px}
 .ohead .meta{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.7}
+/* Order ID with its Details button right beside it. */
+.oid-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oid-row h4{letter-spacing:.2px;overflow-wrap:anywhere}
+.details-btn{min-height:34px}
+.oname{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+/* Minimal order card: ID + Details + status, then name and total
+   on one line. Date, phone, email, address, items, subtotal and
+   payment live only in the Details sheet. */
+.omini{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-top:9px}
+.ototal{font-size:15px;font-weight:800;white-space:nowrap;margin-left:auto}
+.oactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:13px}
+/* Long-press selection: no per-order Delete button. A long press
+   enters selection mode (check circles appear, tapping a card
+   toggles it), and the fixed bar at the bottom deletes the chosen
+   orders together. */
+.sel-check{display:none;position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:2px solid #c9c9bf;background:#fff;color:#fff;place-items:center;font-size:15px;font-weight:800;line-height:1;z-index:2;pointer-events:none}
+#orderList.selecting .ocard{cursor:pointer;padding-right:52px}
+#orderList.selecting .sel-check{display:grid}
+#orderList.selecting .ocard.selected{border-color:#0a0a0a;box-shadow:0 0 0 1.5px #0a0a0a,var(--shadow)}
+#orderList.selecting .ocard.selected .sel-check{background:#0a0a0a;border-color:#0a0a0a}
+#orderList.selecting .ocard a,#orderList.selecting .ocard button,
+#orderList.selecting .ocard select{pointer-events:none}
+.order-select-bar{position:fixed;left:50%;transform:translate(-50%,140%);visibility:hidden;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:65;width:min(680px,calc(100vw - 24px));background:#0a0a0a;color:#fff;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 24px 48px -18px rgba(10,10,10,.55);transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .28s}
+.order-select-bar.show{transform:translate(-50%,0);visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
+body.order-selecting .toast{bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.order-select-bar .osb-count{font-size:13.5px;font-weight:800;margin-right:auto;padding-left:4px}
+.order-select-bar .btn{min-height:44px}
+.order-select-bar .btn.ghost{background:#1c1c1a;color:#fff;border-color:#3a3a36}
+.order-select-bar .btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}
+.order-select-bar .btn[disabled]{opacity:.5}
+body.order-selecting main{padding-bottom:150px}
+@media(max-width:560px){
+ .order-select-bar .osb-count{flex:1 1 100%;margin-right:0}
+ .order-select-bar .btn{flex:1;padding:10px 8px}
+}
+/* Order details sheet: every saved field of one order. */
+.od-status-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.od-sec{background:var(--card);border:1px solid rgba(10,10,10,.05);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.od-sec h4{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.od-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.6}
+.od-row:last-child{border-bottom:0}
+.od-row .k{color:var(--muted);flex:0 0 auto}
+.od-row .v{text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.od-row .v a{text-decoration:underline;text-underline-offset:3px}
+.od-row.grand{font-size:16px;font-weight:800}
+.od-row.due{font-size:15px;font-weight:800}
+.od-item{padding:9px 0;border-bottom:1px solid var(--line)}
+.od-item:last-child{border-bottom:0}
+.od-item .od-item-top{display:flex;justify-content:space-between;gap:16px;font-size:14px;font-weight:700;line-height:1.5}
+.od-item small{display:block;color:var(--muted);font-size:11.5px;line-height:1.7;margin-top:2px;font-weight:400}
+.od-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.od-actions .btn{flex:1;min-height:48px;min-width:140px}
+.od-copy{border:1px solid #d8d8cf;background:#fff;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:700;margin-left:8px;min-height:28px;vertical-align:middle}
 /* Chosen delivery area on the admin order card (shown only when
    two or more delivery options are ON) — admin-only, never on
    the receipt. */
@@ -241,7 +294,8 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
 .receipt-png-fallback{margin-top:0}
 .receipt-png-fallback[hidden],.receipt-png-fallback .btn[hidden],
 #receiptPngActions[hidden],#receiptPreview[hidden],
-#receiptPngImg[hidden],.receipt-png-loading[hidden]{display:none!important}
+#receiptPngImg[hidden],.receipt-png-loading[hidden],
+#receiptRetryBtn[hidden]{display:none!important}
 .receipt-png-help{font-size:12.5px;line-height:1.7;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:0 0 10px}
 /* Wide placeholder while the image is drawn, so the landscape
    receipt shape is there from the moment the sheet opens. */
@@ -253,6 +307,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
    The columns stay side by side even on a phone (tighter type
    below) instead of stacking into a tall portrait sheet. */
 .rc-cols{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.7fr);gap:24px;align-items:start}
+.rc-cols>*{min-width:0}
 .rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:3px solid #0a0a0a;padding-bottom:12px}
 .rc-logo{font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:31px;font-weight:800;letter-spacing:4px;line-height:1.1}
 .rc-logo-img{height:44px;max-width:220px;object-fit:contain;display:block}
@@ -261,12 +316,12 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
 .rc-title h4{font-size:20px;font-weight:800;letter-spacing:-.3px;line-height:1.15}
 .rc-meta{font-size:13.5px;color:#33332f;line-height:1.65;margin-top:6px}
 .rc-meta b{font-size:15px;font-weight:700}
-.rc-status{display:inline-block;border:1.5px solid #0a0a0a;border-radius:999px;padding:0 11px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
-.rc-customer{background:#f4f4f0;border-radius:12px;padding:13px 16px;margin:12px 0 0}
+.rc-customer{background:#f4f4f0;border-radius:12px;padding:13px 16px;margin:12px 0 0;overflow-wrap:anywhere}
 .rc-customer .rc-k{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#767670}
 .rc-customer .rc-name{font-size:22px;font-weight:700;line-height:1.25;margin-top:3px}
-.rc-customer .rc-phone{font-size:23px;font-weight:700;letter-spacing:.5px;line-height:1.25;margin-top:1px}
-.rc-customer .rc-addr{font-size:15px;line-height:1.65;margin-top:5px;color:#26261f}
+.rc-customer .rc-phone{font-size:23px;font-weight:700;letter-spacing:.5px;line-height:1.25;margin-top:1px;overflow-wrap:anywhere}
+.rc-customer .rc-addr{font-size:15px;line-height:1.65;margin-top:5px;color:#26261f;overflow-wrap:anywhere}
+.rc-customer .rc-email{font-size:13.5px;line-height:1.55;margin-top:3px;color:#26261f;overflow-wrap:anywhere}
 .rc-customer .rc-note{font-size:13.5px;line-height:1.6;margin-top:6px;color:#55554e}
 .rc-table{width:100%;border-collapse:collapse;margin-top:6px}
 .rc-table th{font-size:12px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;text-align:left;padding:7px 6px;border-bottom:2px solid #0a0a0a}
@@ -281,8 +336,8 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
 .rc-totals .rc-row span:last-child{font-weight:700;white-space:nowrap}
 .rc-totals .rc-grand{border-top:2px solid #0a0a0a;margin-top:5px;padding-top:7px;font-size:18px;font-weight:700}
 .rc-totals .rc-grand span:last-child{font-weight:700}
-.rc-payinfo{font-size:13.5px;color:#55554e;line-height:1.65;margin-top:11px}
-.rc-payinfo .mono{font-family:inherit;font-weight:600;letter-spacing:.3px;word-break:break-all}
+.rc-payinfo{font-size:13.5px;color:#55554e;line-height:1.65;margin-top:11px;overflow-wrap:anywhere}
+.rc-payinfo .mono{font-family:inherit;font-weight:600;letter-spacing:.3px;overflow-wrap:anywhere}
 .rc-due{background:#0a0a0a;color:#fff;border-radius:14px;padding:12px 20px;margin-top:13px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .rc-due .rc-due-label{font-size:17px;font-weight:700;line-height:1.4}
 .rc-due .rc-due-sub{font-size:12px;color:#b9b9b0;letter-spacing:.8px;text-transform:uppercase;margin-top:2px}
@@ -294,7 +349,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
 @media(max-width:680px){
  .sheet.receipt-sheet{padding:16px 12px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .receipt-paper{padding:15px 15px 13px;font-size:12.5px}
- .rc-cols{grid-template-columns:minmax(112px,.82fr) minmax(0,1.55fr);gap:14px}
+ .rc-cols{grid-template-columns:minmax(0,.92fr) minmax(0,1.45fr);gap:12px}
  .rc-head{padding-bottom:9px;gap:10px}
  .rc-logo{font-size:22px;letter-spacing:2.5px}
  .rc-logo-img{height:34px;max-width:150px}
@@ -302,12 +357,12 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
  .rc-title h4{font-size:16px}
  .rc-meta{font-size:11.5px;margin-top:4px;line-height:1.55}
  .rc-meta b{font-size:12.5px}
- .rc-status{font-size:10.5px;padding:0 9px}
- .rc-customer{padding:10px 11px;margin-top:9px;border-radius:10px}
+ .rc-customer{padding:10px;margin-top:9px;border-radius:10px}
  .rc-customer .rc-k{font-size:9.5px}
  .rc-customer .rc-name{font-size:16px}
- .rc-customer .rc-phone{font-size:16.5px;letter-spacing:0;word-break:break-all}
+ .rc-customer .rc-phone{font-size:14.5px;letter-spacing:0}
  .rc-customer .rc-addr{font-size:12.5px;line-height:1.55;margin-top:4px}
+ .rc-customer .rc-email{font-size:11.5px;margin-top:2px}
  .rc-customer .rc-note{font-size:11.5px;margin-top:5px}
  .rc-table{margin-top:3px}
  .rc-table th{font-size:10px;padding:6px 3px;letter-spacing:.6px}
@@ -319,6 +374,9 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
  .rc-totals .rc-row{font-size:12.5px;padding:2.5px 3px;gap:10px}
  .rc-totals .rc-grand{font-size:15.5px;padding-top:6px}
  .rc-payinfo{font-size:11.5px;margin-top:9px}
+ /* TrxID / sender number on its own line under its label, so a
+    phone number stays whole instead of stranding its last digits */
+ .rc-payinfo .mono{display:block}
  .rc-due{padding:10px 14px;margin-top:11px;border-radius:12px}
  .rc-due .rc-due-label{font-size:15px}
  .rc-due .rc-due-sub{font-size:10.5px}
@@ -362,10 +420,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
 .order-toast .ot-title{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px}
 .order-toast .ot-sub{display:block;font-size:11.5px;color:#b9b9b0;margin-top:3px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .order-toast .ot-close{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #33332f;background:#161614;color:#fff;font-size:16px;line-height:1;padding:0}
-.alert-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btn[hidden]{display:none!important}
-.alert-status{font-size:12.5px;line-height:1.8;color:#33332f;margin:0}
-.alert-status strong{color:var(--ink)}
 @media(max-width:560px){
  .topbar-actions{gap:6px}
  .bell-btn{width:38px;height:38px}
@@ -558,16 +613,6 @@ input:disabled{opacity:.45;background:#f0f0ea}
   <main>
     <section class="view active" id="view-dashboard">
       <div class="view-head"><div><span class="eyebrow">SARN. control</span><h2>Dashboard</h2></div></div>
-      <div class="panel" id="orderAlertPanel">
-        <h3>অর্ডারের খবর</h3>
-        <p class="alert-status" id="orderAlertStatus">নতুন অর্ডার এলে শব্দ, ব্যাজ আর এখানে খবর দেখাবে।</p>
-        <div class="alert-row">
-          <button class="btn" id="orderNotifyBtn" type="button">নোটিফিকেশন চালু করুন</button>
-          <button class="btn ghost" id="orderAlertViewBtn" type="button" hidden>নতুন অর্ডার দেখুন</button>
-          <button class="btn ghost" id="orderSoundBtn" type="button">শব্দ শুনুন</button>
-        </div>
-        <p class="help" style="margin:12px 0 0">পেজ খোলা থাকলেই খবর আসবে — প্রায় ৩০ সেকেন্ডে একবার চেক হয়, Firebase Admin login করা থাকতে হবে। পেজ বন্ধ থাকলে নোটিফিকেশন আসবে না; আবার খুললেই নতুন অর্ডার লাল ব্যাজে দেখাবে।</p>
-      </div>
       <div class="stats" id="statCards"></div>
       <div class="cols">
         <div class="panel"><h3>Stock alerts</h3><div id="stockAlerts"></div></div>
@@ -600,6 +645,12 @@ input:disabled{opacity:.45;background:#f0f0ea}
         </select>
       </div>
       <div id="orderList"></div>
+      <div class="order-select-bar" id="orderSelectBar" role="toolbar" aria-label="বেছে নেওয়া অর্ডার" aria-hidden="true">
+        <span class="osb-count" id="orderSelectCount">০টা বেছে নেওয়া হয়েছে</span>
+        <button class="btn ghost small" id="orderSelectAllBtn" type="button">সব বেছে নিন</button>
+        <button class="btn ghost small" id="orderSelectCancelBtn" type="button">বাতিল</button>
+        <button class="btn danger small" id="orderSelectDeleteBtn" type="button">Delete</button>
+      </div>
     </section>
 
     <section class="view" id="view-subscribers">
@@ -782,6 +833,16 @@ input:disabled{opacity:.45;background:#f0f0ea}
   </section>
 </div>
 
+<div class="backdrop" id="orderDetailsBackdrop" aria-hidden="true">
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="orderDetailsTitle">
+    <div class="sheet-head">
+      <div><span class="eyebrow">Order details</span><h3 id="orderDetailsTitle">অর্ডারের বিবরণ</h3></div>
+      <button class="close" id="closeOrderDetails" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="orderDetailsBody"></div>
+  </section>
+</div>
+
 <div class="backdrop" id="receiptBackdrop" aria-hidden="true">
   <section class="sheet receipt-sheet" role="dialog" aria-modal="true" aria-labelledby="receiptSheetTitle">
     <div class="sheet-head">
@@ -794,21 +855,21 @@ input:disabled{opacity:.45;background:#f0f0ea}
          the Muse app browser). The HTML paper after it shows
          only if the image cannot be generated. -->
     <div id="receiptPngFallback" class="receipt-png-fallback">
-      <p class="receipt-png-help"><b>রিসিটের ছবি সেভ করুন:</b> নিচের ছবিটাতে <b>চেপে ধরে রাখুন (long-press)</b>, তারপর <b>Save image / Download image</b> বেছে নিন — ছবিটা গ্যালারিতে সেভ হয়ে যাবে। Download বোতামে কাজ না হলে এভাবেই সেভ করুন, অথবা <b>Share</b> দিয়ে WhatsApp / Files-এ পাঠিয়ে দিন।</p>
+      <p class="receipt-png-help" id="receiptSaveNote"><b>রিসিট সেভ করুন:</b> নিচের ছবিটাতে <b>চেপে ধরে রাখুন (long-press)</b> → <b>Save image / Download image</b> — ছবিটা গ্যালারিতে সেভ হবে। অথবা <b>Share</b> চেপে WhatsApp / Files-এ পাঠান বা সেভ করুন। <b>Download</b> বোতামও আছে — কোনো অ্যাপের ভেতরে Download কাজ না করলে long-press / Share-ই ভরসা।</p>
       <p class="receipt-png-loading" id="receiptPngLoading">রিসিটের ছবি তৈরি হচ্ছে…</p>
       <img id="receiptPngImg" alt="ডেলিভারি রিসিটের ছবি — চেপে ধরে সেভ করুন" hidden>
       <div class="receipt-actions" id="receiptPngActions" hidden>
-        <a class="btn" id="receiptPngDownloadLink" href="#" download>Download করুন (PNG)</a>
-        <button class="btn ghost" id="receiptPngShareBtn" type="button" hidden>Share করে পাঠান / সেভ করুন</button>
+        <button class="btn" id="receiptPngShareBtn" type="button" hidden>Share করে সেভ / পাঠান</button>
+        <a class="btn ghost" id="receiptPngDownloadLink" href="#" download>Download করুন (PNG)</a>
         <a class="btn ghost" id="receiptPngOpenLink" href="#" target="_blank" rel="noopener">ছবিটা আলাদা করে খুলুন</a>
       </div>
     </div>
     <div id="receiptPreview" hidden></div>
     <div class="receipt-actions">
-      <button class="btn" id="receiptDownloadBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>রিসিট Download করুন (PNG)</button>
-      <button class="btn ghost" id="receiptPrintBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print করুন</button>
+      <button class="btn ghost" id="receiptRetryBtn" type="button" hidden>রিসিটের ছবি আবার তৈরি করুন</button>
+      <button class="btn" id="receiptPrintBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>রিসিট ছাপুন</button>
     </div>
-    <p class="help" style="margin:12px 0 0">সেভ করা ছবিটা ছাপিয়ে প্যাকেটে লাগান, অথবা ডেলিভারির লোককে / কাস্টমারকে WhatsApp-এ পাঠিয়ে দিন। <b>Print</b> বোতামে চাপলে শুধু রিসিটটাই A5 landscape (চওড়া) সাইজে ছাপা হবে — Muse অ্যাপের ভেতরে প্রিন্ট না খুললে ছবিটা সেভ করে গ্যালারি থেকে ছাপান, অথবা কম্পিউটারের ব্রাউজারে খুলে Print করুন।</p>
+    <p class="help" style="margin:12px 0 0"><b>রিসিট ছাপুন</b> চাপলে শুধু রিসিটের ছবিটাই A5 landscape (চওড়া) সাইজে ছাপা হবে — সাধারণ ব্রাউজারে (Chrome / কম্পিউটার) এটা কাজ করবে। Muse অ্যাপের ভেতরে ছাপার অপশন না খুললে উপরের ছবিটা <b>long-press করে সেভ</b> করে গ্যালারি থেকে ছাপান। সেভ করা ছবি প্যাকেটে লাগান, অথবা ডেলিভারির লোককে / কাস্টমারকে WhatsApp-এ পাঠিয়ে দিন।</p>
   </section>
 </div>
 <div id="receiptPrint" aria-hidden="true"></div>
@@ -1324,7 +1385,7 @@ function toast(msg){
 var ORDER_ALERT_KEY = 'sarn_order_alerts_v1';
 var orderKnownIds = {}, orderSeenIds = {}, sessionNewOrderIds = {};
 var orderAlertBaselinePending = false, orderAlertUnlocked = false;
-var orderAlertLastCheck = 0, orderToastTimer = null, orderAudioCtx = null;
+var orderToastTimer = null, orderAudioCtx = null;
 (function loadOrderAlertState(){
   var saved = null;
   try{ saved = JSON.parse(localStorage.getItem(ORDER_ALERT_KEY) || 'null'); }catch(e){}
@@ -1373,30 +1434,6 @@ function renderOrderAlerts(){
     unseen ? unseen + 'টা নতুন অর্ডার দেখুন' : 'নতুন অর্ডার দেখুন');
   document.title = (orderAlertUnlocked && unseen)
     ? '(' + unseen + ') SARN. Admin' : 'SARN. Admin';
-  var status = $('orderAlertStatus'), btn = $('orderNotifyBtn'), viewBtn = $('orderAlertViewBtn');
-  if(viewBtn){
-    viewBtn.hidden = unseen === 0;
-    viewBtn.textContent = 'নতুন অর্ডার দেখুন (' + unseen + ')';
-  }
-  if(btn){
-    var perm = notificationPermission();
-    btn.textContent = perm === 'granted' ? 'নোটিফিকেশন চালু আছে ✓'
-      : perm === 'denied' ? 'নোটিফিকেশন বন্ধ আছে'
-      : perm === 'unsupported' ? 'এই ব্রাউজারে নোটিফিকেশন নেই'
-      : 'নোটিফিকেশন চালু করুন';
-  }
-  if(status){
-    var fbLogged = typeof fbHasSession === 'function' && fbHasSession();
-    var html = unseen
-      ? '<strong>' + unseen + 'টা নতুন অর্ডার</strong> দেখা বাকি — লাল ব্যাজে সংখ্যাটা দেখাচ্ছে।'
-      : 'নতুন অর্ডার এলে <strong>শব্দ + লাল ব্যাজ</strong> দিয়ে খবর পাবেন।';
-    if(!fbLogged)
-      html += ' এখন Firebase Admin login করা নেই — login না করলে অর্ডারের খবর আসবে না।';
-    else if(orderAlertLastCheck)
-      html += ' শেষ চেক: ' + new Date(orderAlertLastCheck)
-        .toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'}) + '।';
-    status.innerHTML = html;
-  }
 }
 /* Opening Orders marks everything seen (badge clears); the orders
    that were new keep their "নতুন" pill for this visit so they are
@@ -1486,7 +1523,6 @@ function announceNewOrders(list){
 /* Called by the Firestore orders fetch with every fetched id and the
    orders that were not in local state yet. */
 function registerFetchedOrders(allIds, addedOrders){
-  orderAlertLastCheck = Date.now();
   if(orderAlertBaselinePending){
     orderAlertBaselinePending = false;
     allIds.forEach(function(id){ orderKnownIds[String(id)] = 1; });
@@ -1547,14 +1583,10 @@ function requestOrderNotifications(){
 }
 $('orderBellBtn').addEventListener('click', function(){
   primeOrderSound();
-  hideOrderToast();
-  showView('orders');
-});
-$('orderNotifyBtn').addEventListener('click', requestOrderNotifications);
-$('orderSoundBtn').addEventListener('click', function(){
-  playOrderSound(); vibrateOrder();
-});
-$('orderAlertViewBtn').addEventListener('click', function(){
+  /* No dashboard panel any more: the bell tap is also the moment to
+     ask for browser-notification permission, but only while it has
+     never been answered — no repeat prompts or toasts after that. */
+  if(notificationPermission() === 'default') requestOrderNotifications();
   hideOrderToast();
   showView('orders');
 });
@@ -1799,7 +1831,10 @@ function showView(name){
     markOrdersSeen(); /* badge clears, "নতুন" pills stay this visit */
     if(typeof renderOrders === 'function') renderOrders();
   }
-  else if(currentView === 'orders') clearSessionNewOrders();
+  else if(currentView === 'orders'){
+    clearSessionNewOrders();
+    if(typeof exitOrderSelectMode === 'function') exitOrderSelectMode();
+  }
   currentView = name;
   document.querySelectorAll('.menu-item').forEach(function(t){
     t.classList.toggle('active', t.dataset.view === name);
@@ -1880,6 +1915,7 @@ function renderDashboard(){
     return '<div class="rowline"><div>'+esc(o.id)+' — '+esc(o.customer && o.customer.name)
       + '<small>'+fmtDate(o.date)+' · '+tk(o.total)+'</small></div>'
       + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+statusPill(o.status)
+      + '<button class="btn ghost mini" type="button" data-details-order="'+esc(o.id)+'">Details</button>'
       + '<button class="btn ghost mini" type="button" data-receipt-order="'+esc(o.id)+'">রিসিট</button></div></div>';
   }).join('') : '<p class="empty">No orders yet.</p>';
 
@@ -2264,55 +2300,102 @@ function orderZoneName(o){
      (zone + timestamp) of a since-deleted area says nothing. */
   return /^zone\d+$/i.test(id) ? '' : id;
 }
+/* Long-press multi-select for deleting orders. There is no
+   per-order Delete button: a long press on a card enters
+   selection mode with that order chosen, tapping cards toggles
+   them, and the fixed bottom bar deletes the chosen orders
+   together (from Firestore too, so they do not come back on the
+   next poll). */
+var orderSelectMode = false;
+var selectedOrderIds = {};
+var orderDeleteArmed = false, orderDeleteArmTimer = null, orderDeleting = false;
+function selectedOrderCount(){ return Object.keys(selectedOrderIds).length; }
+function visibleOrders(){
+  var f = $('orderFilter').value;
+  return state.orders.filter(function(o){ return f === 'All' || orderStatus(o) === f; });
+}
+function renderOrderSelectBar(){
+  var bar = $('orderSelectBar');
+  if(!bar) return;
+  var n = selectedOrderCount();
+  var show = orderSelectMode && n > 0;
+  bar.classList.toggle('show', show);
+  bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+  document.body.classList.toggle('order-selecting', show);
+  $('orderList').classList.toggle('selecting', orderSelectMode);
+  $('orderSelectCount').textContent = n + 'টা অর্ডার বেছে নেওয়া হয়েছে';
+  var vis = visibleOrders();
+  var allVis = vis.length > 0 && vis.every(function(o){ return selectedOrderIds[String(o.id)]; });
+  $('orderSelectAllBtn').textContent = allVis ? 'সব বাদ দিন' : 'সব বেছে নিন';
+  var delBtn = $('orderSelectDeleteBtn');
+  delBtn.textContent = orderDeleting ? 'মোছা হচ্ছে…'
+    : orderDeleteArmed ? 'নিশ্চিত? ' + n + 'টা মুছুন' : 'Delete (' + n + ')';
+  [$('orderSelectAllBtn'), $('orderSelectCancelBtn'), delBtn].forEach(function(b){
+    b.disabled = orderDeleting;
+  });
+}
+function exitOrderSelectMode(){
+  orderSelectMode = false;
+  selectedOrderIds = {};
+  orderDeleteArmed = false;
+  clearTimeout(orderDeleteArmTimer);
+  renderOrders();
+}
 function renderOrders(){
   var f = $('orderFilter').value;
-  var showZone = enabledDeliveryZoneCount() >= 2;
+  /* Drop selections whose order is gone (deleted / refreshed away);
+     an empty selection leaves selection mode by itself. */
+  Object.keys(selectedOrderIds).forEach(function(id){
+    if(!state.orders.some(function(o){ return String(o.id) === id; }))
+      delete selectedOrderIds[id];
+  });
+  if(orderSelectMode && !selectedOrderCount()) orderSelectMode = false;
   var list = state.orders.filter(function(o){ return f === 'All' || orderStatus(o) === f; });
   if(!state.orders.length){
     $('orderList').innerHTML = '<div class="panel"><p class="empty">No orders yet.</p></div>';
+    renderOrderSelectBar();
     return;
   }
+  /* Minimal card only — Order ID, Details, status, customer name
+     and total. Everything else (date, phone, email, address,
+     items, subtotal, delivery, payment / TrxID) is in Details. */
   $('orderList').innerHTML = list.length ? list.map(function(o){
     var c = o.customer || {};
-    var pay = o.payment || {};
-    var items = (o.items||[]).map(function(it){
-      return '<div class="rowline"><div>'+esc(it.name)+'<small>Size '+esc(it.size||'—')+' · '+esc(it.colour||'—')+' · Qty '+esc(it.qty)+'</small></div><div>'+tk(Number(it.price)*Number(it.qty))+'</div></div>';
-    }).join('');
     var phoneDigits = String(c.phone||'').replace(/\D/g,'');
     var wa = phoneDigits ? 'https://wa.me/' + (phoneDigits.charAt(0)==='0' ? '88'+phoneDigits : phoneDigits) : '';
     var status = orderStatus(o);
     var opts = STATUSES.map(function(st){
       return '<option'+(st===status?' selected':'')+'>'+st+'</option>';
     }).join('');
-    return '<article class="ocard">'
-      + '<div class="ohead"><div><h4>'+esc(o.id)+' — '+esc(c.name||'')+'</h4>'
-      + '<div class="meta">'+fmtDate(o.date)+'<br>'+esc(c.phone||'')+(c.email ? ' · '+esc(c.email) : '')
-      + '<br>'+esc(c.address||'')
-      + (showZone
-          ? '<br><span class="zone-tag">ডেলিভারি এলাকা: <b>'
-            + esc(orderZoneName(o) || 'দেওয়া হয়নি') + '</b></span>' : '')
-      + (c.note ? '<br>Note: '+esc(c.note) : '')+'</div></div>'
+    var isSelected = !!selectedOrderIds[String(o.id)];
+    return '<article class="ocard'+(isSelected ? ' selected' : '')+'" data-order-card="'+esc(o.id)+'">'
+      + '<span class="sel-check" aria-hidden="true">'+(isSelected ? '✓' : '')+'</span>'
+      + '<div class="ohead"><div class="oid-row"><h4>'+esc(o.id)+'</h4>'
+      + '<button class="btn ghost mini details-btn" type="button" data-details-order="'+esc(o.id)+'">Details</button></div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
       + (isSessionNewOrder(o) ? '<span class="pill new-pill">নতুন</span>' : '')
       + statusPill(status)+'</div></div>'
-      + '<div class="oitems">'+items+'</div>'
-      + advancePayHTML(o)
-      + '<div class="ofoot"><div><div class="total">Total '+tk(o.total)+'</div>'
-      + '<div class="pay">Subtotal '+tk(o.subtotal)+' · Delivery '+(Number(o.delivery)===0?'FREE':tk(o.delivery))
-      + '<br>Payment: '+esc(pay.methodName || payMethodName(pay.method))+'</div></div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+      + '<div class="omini">'
+      + (c.name ? '<div class="oname">'+esc(c.name)+'</div>' : '')
+      + '<div class="ototal">Total '+tk(o.total)+'</div></div>'
+      + '<div class="oactions">'
       + (status === 'Pending'
-          ? '<button class="btn confirm-btn" type="button" data-confirm-order="'+esc(o.id)+'">Confirm করুন</button>' : '')
+          ? '<button class="btn confirm-btn" type="button" data-confirm-order="'+esc(o.id)+'">Confirm</button>' : '')
       + '<button class="btn ghost small receipt-btn" type="button" data-receipt-order="'+esc(o.id)+'">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>'
       + 'রিসিট / Receipt</button>'
       + (wa ? '<a class="btn ghost small" href="'+wa+'" target="_blank" rel="noopener">WhatsApp customer</a>' : '')
       + '<select class="status-sel" data-status="'+esc(o.id)+'" aria-label="Order status">'+opts+'</select>'
-      + '<button class="btn danger small" type="button" data-del-order="'+esc(o.id)+'">Delete</button>'
-      + '</div></div></article>';
+      + '</div></article>';
   }).join('') : '<p class="empty">No orders with this status.</p>';
+  renderOrderSelectBar();
 }
-$('orderFilter').addEventListener('change', renderOrders);
+$('orderFilter').addEventListener('change', function(){
+  /* A new filter starts clean — selections from another status
+     list would be invisible and easy to delete by mistake. */
+  orderSelectMode = false; selectedOrderIds = {}; orderDeleteArmed = false;
+  renderOrders();
+});
 /* An order stays Pending until the admin confirms it here. The new
    status is written to that order's Firestore document (orders/{id},
    the document the customer website created), so the customer site
@@ -2328,7 +2411,8 @@ function setOrderStatus(o, next, btn){
      order is still Pending here and on the customer website. */
   if(btn){
     btn.disabled = true;
-    if(btn.dataset && btn.dataset.confirmOrder) btn.textContent = 'Confirm হচ্ছে…';
+    if(btn.dataset && (btn.dataset.confirmOrder || btn.dataset.detailsConfirm))
+      btn.textContent = 'Confirm হচ্ছে…';
   }
   pushOrderStatusToFirebase(o, next).then(function(ok){
     delete orderStatusSyncing[o.id];
@@ -2336,11 +2420,13 @@ function setOrderStatus(o, next, btn){
       o.status = next;
       fbSuppress = true; saveState(); fbSuppress = false;
       renderAll();
+      if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
       toast(next === 'Confirmed'
         ? '✓ '+o.id+' Confirmed — কাস্টমার ওয়েবসাইটেও Confirmed দেখাবে'
         : o.id+' → '+next+' — ওয়েবসাইটেও আপডেট হয়েছে');
     } else {
       renderAll();
+      if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
       toast('Firestore-এ পাঠানো যায়নি — অর্ডার এখনো '+prev+'। Admin login / ইন্টারনেট দেখে আবার চেষ্টা করুন');
     }
   });
@@ -2367,16 +2453,345 @@ $('orderList').addEventListener('click', function(e){
   var o = state.orders.find(function(x){ return x.id === btn.dataset.confirmOrder; });
   if(o) setOrderStatus(o, 'Confirmed', btn);
 });
-$('orderList').addEventListener('click', function(e){
-  var del = e.target.closest('[data-del-order]');
-  if(!del) return;
-  if(del.dataset.armed){
-    state.orders = state.orders.filter(function(x){ return x.id !== del.dataset.delOrder; });
-    saveState(); renderAll(); toast('Order deleted');
-  } else {
-    del.dataset.armed = '1'; del.textContent = 'Tap again to delete';
-    setTimeout(function(){ delete del.dataset.armed; del.textContent = 'Delete'; }, 3000);
+/* ---------- long-press select + delete selected orders ---------- */
+var orderPressTimer = null, orderPressStart = null, orderSuppressClickUntil = 0;
+function disarmOrderDelete(){
+  orderDeleteArmed = false;
+  clearTimeout(orderDeleteArmTimer);
+}
+function toggleOrderSelected(id){
+  id = String(id);
+  if(selectedOrderIds[id]) delete selectedOrderIds[id];
+  else selectedOrderIds[id] = 1;
+  disarmOrderDelete();
+  if(!selectedOrderCount()) orderSelectMode = false;
+  renderOrders();
+}
+$('orderList').addEventListener('pointerdown', function(e){
+  if(orderSelectMode || orderDeleting) return;
+  if(e.button != null && e.button > 0) return;
+  var card = e.target.closest('[data-order-card]');
+  if(!card) return;
+  /* Long-pressing a button / link / status menu must not select —
+     only the card body starts selection. */
+  if(e.target.closest('button,a,select,input,label')) return;
+  orderPressStart = {x:e.clientX, y:e.clientY, id:card.dataset.orderCard};
+  clearTimeout(orderPressTimer);
+  orderPressTimer = setTimeout(function(){
+    orderPressTimer = null;
+    if(!orderPressStart) return;
+    orderSelectMode = true;
+    selectedOrderIds[String(orderPressStart.id)] = 1;
+    disarmOrderDelete();
+    orderSuppressClickUntil = Date.now() + 800;
+    try{ if(navigator.vibrate) navigator.vibrate(35); }catch(err){}
+    renderOrders();
+    toast('বেছে নেওয়া হয়েছে — আরও অর্ডারে চাপ দিয়ে বেছে নিন, তারপর নিচে Delete চাপুন');
+  }, 550);
+});
+$('orderList').addEventListener('pointermove', function(e){
+  if(!orderPressStart || !orderPressTimer) return;
+  if(Math.abs(e.clientX - orderPressStart.x) > 12
+     || Math.abs(e.clientY - orderPressStart.y) > 12){
+    clearTimeout(orderPressTimer); orderPressTimer = null; orderPressStart = null;
   }
+});
+['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+  $('orderList').addEventListener(ev, function(){
+    clearTimeout(orderPressTimer); orderPressTimer = null; orderPressStart = null;
+  });
+});
+/* The browser's own long-press menu / text callout would fight
+   with selection on the cards. */
+$('orderList').addEventListener('contextmenu', function(e){
+  if(e.target.closest('[data-order-card]')) e.preventDefault();
+});
+/* Capture phase: swallow the click that ends a long press, and in
+   selection mode every card tap toggles instead of pressing the
+   buttons inside the card. */
+$('orderList').addEventListener('click', function(e){
+  if(Date.now() < orderSuppressClickUntil){
+    e.preventDefault(); e.stopPropagation(); return;
+  }
+  if(!orderSelectMode) return;
+  var card = e.target.closest('[data-order-card]');
+  if(!card) return;
+  e.preventDefault(); e.stopPropagation();
+  toggleOrderSelected(card.dataset.orderCard);
+}, true);
+$('orderSelectCancelBtn').addEventListener('click', exitOrderSelectMode);
+$('orderSelectAllBtn').addEventListener('click', function(){
+  var vis = visibleOrders();
+  var allVis = vis.length > 0 && vis.every(function(o){ return selectedOrderIds[String(o.id)]; });
+  vis.forEach(function(o){
+    if(allVis) delete selectedOrderIds[String(o.id)];
+    else selectedOrderIds[String(o.id)] = 1;
+  });
+  disarmOrderDelete();
+  if(!selectedOrderCount()) orderSelectMode = false;
+  renderOrders();
+});
+/* Delete one order document from Firestore (orders/{id} — the
+   document the customer website created). Resolves the HTTP
+   status, or 0 when the network failed. Without this the order
+   would simply be fetched back on the next poll. */
+function deleteOrderFromFirebase(id){
+  function send(retried){
+    return ensureFbAuth().then(function(){
+      return fetch('https://firestore.googleapis.com/v1/projects/'
+        + encodeURIComponent(state.settings.firebaseProjectId.trim())
+        + '/databases/(default)/documents/orders/' + encodeURIComponent(id)
+        + '?key=' + encodeURIComponent(state.settings.firebaseApiKey.trim()),
+        {method:'DELETE', headers:fbAuthHeaders()});
+    }).then(function(r){
+      if(r.status === 401 && fbRefreshToken && !retried){
+        fbIdToken = ''; fbTokenExpiry = 0;
+        return send(true);
+      }
+      return r.status;
+    });
+  }
+  return send(false).catch(function(){ return 0; });
+}
+function removeOrdersLocally(ids){
+  var gone = {};
+  ids.forEach(function(id){
+    gone[String(id)] = 1;
+    orderKnownIds[String(id)] = 1;
+    orderSeenIds[String(id)] = 1;
+    delete sessionNewOrderIds[String(id)];
+  });
+  state.orders = state.orders.filter(function(o){ return !gone[String(o.id)]; });
+  saveOrderAlertState();
+  fbSuppress = true; saveState(); fbSuppress = false;
+}
+$('orderSelectDeleteBtn').addEventListener('click', function(){
+  var ids = Object.keys(selectedOrderIds);
+  if(!ids.length || orderDeleting) return;
+  if(!orderDeleteArmed){
+    orderDeleteArmed = true;
+    renderOrderSelectBar();
+    clearTimeout(orderDeleteArmTimer);
+    orderDeleteArmTimer = setTimeout(function(){
+      orderDeleteArmed = false; renderOrderSelectBar();
+    }, 4000);
+    return;
+  }
+  disarmOrderDelete();
+  /* No Firebase session: only this device's copy can go, and the
+     order may be fetched back after the next login — say so. */
+  if(!(typeof fbHasSession === 'function' && fbHasSession())){
+    removeOrdersLocally(ids);
+    orderSelectMode = false; selectedOrderIds = {};
+    renderAll();
+    if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
+    toast(ids.length + 'টা অর্ডার এই ডিভাইস থেকে মুছেছে — Firebase login না থাকলে অর্ডার আবার আসতে পারে');
+    return;
+  }
+  orderDeleting = true;
+  renderOrderSelectBar();
+  var deleted = [], failed = [], failStatus = 0;
+  ids.reduce(function(chain, id){
+    return chain.then(function(){
+      return deleteOrderFromFirebase(id).then(function(status){
+        if(status >= 200 && status < 300 || status === 404) deleted.push(id);
+        else { failed.push(id); failStatus = status; }
+      });
+    });
+  }, Promise.resolve()).then(function(){
+    orderDeleting = false;
+    if(deleted.length) removeOrdersLocally(deleted);
+    selectedOrderIds = {};
+    failed.forEach(function(id){ selectedOrderIds[id] = 1; });
+    if(!failed.length) orderSelectMode = false;
+    renderAll();
+    if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
+    if(!failed.length)
+      toast('✓ ' + deleted.length + 'টা অর্ডার মুছে ফেলা হয়েছে');
+    else if(deleted.length)
+      toast(deleted.length + 'টা মুছেছে, ' + failed.length + 'টা মোছা যায়নি — আবার চেষ্টা করুন');
+    else
+      toast(failStatus === 403
+        ? 'মোছা যায়নি — Firebase Rules-এ orders মোছার অনুমতি (allow delete: if request.auth != null) লাগবে'
+        : 'মোছা যায়নি — Admin login / ইন্টারনেট দেখে আবার চেষ্টা করুন');
+  });
+});
+
+/* ---------- order details sheet ----------
+   The Details button beside the Order ID opens everything saved
+   with the order: status, customer, items, money, payment and
+   any extra field the customer website stored. */
+var detailsOrderId = null;
+function odRow(k, v, cls){
+  return '<div class="od-row'+(cls ? ' '+cls : '')+'"><span class="k">'+esc(k)
+    + '</span><span class="v">'+v+'</span></div>';
+}
+function odCopyBtn(value, label){
+  return '<button class="od-copy" type="button" data-od-copy="'+esc(value)
+    + '" data-od-copy-label="'+esc(label)+'">Copy</button>';
+}
+function odExtraRows(obj, known, prefix){
+  if(!obj || typeof obj !== 'object') return '';
+  return Object.keys(obj).filter(function(k){
+    return known.indexOf(k) === -1 && obj[k] !== '' && obj[k] != null;
+  }).map(function(k){
+    var v = obj[k];
+    var text = typeof v === 'boolean' ? (v ? 'Yes' : 'No')
+      : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    var keyLabel = k.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
+    keyLabel = keyLabel.charAt(0).toUpperCase() + keyLabel.slice(1);
+    var label = (prefix ? prefix + ' · ' : '') + keyLabel;
+    return odRow(label, esc(text));
+  }).join('');
+}
+function orderDetailsHTML(o){
+  var c = o.customer || {}, pay = o.payment || {};
+  var r = receiptData(o);
+  var status = orderStatus(o);
+  var zone = orderZoneName(o);
+  var phoneDigits = String(c.phone || '').replace(/\D/g, '');
+  var wa = phoneDigits ? 'https://wa.me/'
+    + (phoneDigits.charAt(0) === '0' ? '88' + phoneDigits : phoneDigits) : '';
+  var opts = STATUSES.map(function(st){
+    return '<option'+(st === status ? ' selected' : '')+'>'+st+'</option>';
+  }).join('');
+  var items = (o.items || []).map(function(it){
+    var qty = Number(it.qty) || 0, price = Number(it.price) || 0;
+    var meta = [it.size ? 'Size ' + it.size : '', it.colour || it.color || '',
+      'Qty ' + qty, tk(price) + ' করে'].filter(Boolean).join(' · ');
+    var extra = odExtraRows(it,
+      ['name','size','colour','color','qty','price','id','productId'], '');
+    return '<div class="od-item"><div class="od-item-top"><span>'+esc(it.name || '—')
+      + '</span><span>'+tk(price * qty)+'</span></div>'
+      + '<small>'+esc(meta)+'</small>'
+      + (extra ? '<div style="margin-top:4px">'+extra+'</div>' : '')
+      + '</div>';
+  }).join('');
+  var extraAll = odExtraRows(o,
+      ['id','date','status','statusUpdatedAt','customer','payment','items',
+       'subtotal','discount','discountAmount','couponDiscount','coupon',
+       'couponCode','delivery','total'], '')
+    + odExtraRows(c, ['name','phone','email','address','note','zone','zoneName'], 'Customer')
+    + odExtraRows(pay, ['method','methodName','advance','advanceAmount',
+       'dueOnDelivery','trxId','trx','transactionId','sender','senderNumber'], 'Payment');
+  return '<div class="od-status-row">'+statusPill(status)
+    + (isSessionNewOrder(o) ? '<span class="pill new-pill">নতুন</span>' : '')
+    + '<span style="font-size:12.5px;color:var(--muted)">'
+    + esc(fmtDate(o.date) || 'তারিখ নেই')+'</span></div>'
+    + '<div class="od-sec"><h4>Order</h4>'
+    + odRow('Order ID', esc(o.id) + odCopyBtn(o.id, 'Order ID'))
+    + odRow('Status', esc(status))
+    + (o.date ? odRow('অর্ডারের তারিখ', esc(fmtDate(o.date))) : '')
+    + (o.statusUpdatedAt ? odRow('Status বদলেছে', esc(fmtDate(o.statusUpdatedAt))) : '')
+    + '</div>'
+    + '<div class="od-sec"><h4>Customer — কাস্টমার</h4>'
+    + odRow('নাম', esc(c.name || '—'))
+    + odRow('ফোন', c.phone
+        ? '<a href="tel:'+esc(phoneDigits)+'">'+esc(c.phone)+'</a>' + odCopyBtn(c.phone, 'ফোন নম্বর')
+        : '—')
+    + (c.email ? odRow('Email', '<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>') : '')
+    + odRow('ঠিকানা', esc(c.address || '—'))
+    + (zone ? odRow('ডেলিভারি এলাকা', esc(zone)) : '')
+    + (c.note ? odRow('Note', esc(c.note)) : '')
+    + '</div>'
+    + '<div class="od-sec"><h4>Items — পণ্য</h4>'
+    + (items || '<p class="empty" style="padding:4px 0">কোনো পণ্য নেই।</p>') + '</div>'
+    + '<div class="od-sec"><h4>টাকার হিসাব</h4>'
+    + odRow('Subtotal', tk(r.subtotal))
+    + (r.discount > 0 ? odRow('Discount' + (r.coupon ? ' (' + esc(r.coupon) + ')' : ''),
+        '−' + tk(r.discount)) : '')
+    + odRow('Delivery charge', r.delivery === 0 ? 'FREE' : tk(r.delivery))
+    + odRow('Total', tk(r.total), 'grand')
+    + (r.advance > 0 ? odRow('অগ্রিম পাঠানো হয়েছে', '−' + tk(r.advance)) : '')
+    + odRow('ডেলিভারিতে বাকি', tk(r.due), 'due')
+    + '</div>'
+    + '<div class="od-sec"><h4>Payment — পেমেন্ট</h4>'
+    + odRow('পেমেন্ট মেথড', esc(r.method))
+    + odRow('TrxID', r.trx ? esc(r.trx) + odCopyBtn(r.trx, 'TrxID')
+        : '<span style="color:#b3261e">দেওয়া হয়নি</span>')
+    + odRow('Sender নম্বর', r.sender ? esc(r.sender) : 'দেওয়া হয়নি')
+    + (r.advance > 0 ? odRow('অগ্রিমের পরিমাণ', tk(r.advance)) : '')
+    + '</div>'
+    + (extraAll ? '<div class="od-sec"><h4>আরও তথ্য</h4>' + extraAll + '</div>' : '')
+    + '<div class="od-sec"><h4>Status বদলান</h4>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+    + (status === 'Pending'
+        ? '<button class="btn confirm-btn" type="button" data-details-confirm="'+esc(o.id)+'">Confirm</button>' : '')
+    + '<select class="status-sel" data-details-status="'+esc(o.id)+'" aria-label="Order status">'+opts+'</select>'
+    + '</div>'
+    + (status === 'Pending'
+        ? '<p class="help" style="margin:10px 0 0">TrxID যাচাই করে Confirm করুন — ততক্ষণ কাস্টমার ওয়েবসাইটে Pending দেখাবে।</p>' : '')
+    + '</div>'
+    + '<div class="od-actions">'
+    + '<button class="btn" type="button" data-receipt-order="'+esc(o.id)+'">রিসিট / Receipt</button>'
+    + (wa ? '<a class="btn ghost" href="'+wa+'" target="_blank" rel="noopener">WhatsApp customer</a>' : '')
+    + '</div>';
+}
+function openOrderDetails(o){
+  detailsOrderId = String(o.id);
+  $('orderDetailsTitle').textContent = o.id;
+  $('orderDetailsBody').innerHTML = orderDetailsHTML(o);
+  var bd = $('orderDetailsBackdrop');
+  bd.classList.add('open'); bd.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  bd.querySelector('.sheet').scrollTop = 0;
+}
+function closeOrderDetails(){
+  var bd = $('orderDetailsBackdrop');
+  bd.classList.remove('open'); bd.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  detailsOrderId = null;
+}
+function refreshOrderDetails(){
+  if(!detailsOrderId) return;
+  var o = state.orders.find(function(x){ return String(x.id) === detailsOrderId; });
+  if(!o){ closeOrderDetails(); return; }
+  $('orderDetailsTitle').textContent = o.id;
+  $('orderDetailsBody').innerHTML = orderDetailsHTML(o);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-details-order]');
+  if(!btn) return;
+  var o = state.orders.find(function(x){
+    return String(x.id) === String(btn.dataset.detailsOrder);
+  });
+  if(o) openOrderDetails(o);
+});
+$('closeOrderDetails').addEventListener('click', closeOrderDetails);
+$('orderDetailsBackdrop').addEventListener('click', function(e){
+  if(e.target === this) closeOrderDetails();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && $('orderDetailsBackdrop').classList.contains('open'))
+    closeOrderDetails();
+});
+$('orderDetailsBody').addEventListener('click', function(e){
+  var copyBtn = e.target.closest('[data-od-copy]');
+  if(copyBtn){
+    var value = copyBtn.dataset.odCopy, label = copyBtn.dataset.odCopyLabel || 'তথ্য';
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(value).then(
+        function(){ toast(label + ' copy হয়েছে: ' + value); },
+        function(){ toast(label + ': ' + value); });
+    else toast(label + ': ' + value);
+    return;
+  }
+  if(e.target.closest('[data-receipt-order]')){ closeOrderDetails(); return; }
+  var confirmBtn = e.target.closest('[data-details-confirm]');
+  if(confirmBtn){
+    var o = state.orders.find(function(x){
+      return String(x.id) === String(confirmBtn.dataset.detailsConfirm);
+    });
+    if(o) setOrderStatus(o, 'Confirmed', confirmBtn);
+  }
+});
+$('orderDetailsBody').addEventListener('change', function(e){
+  var sel = e.target.closest('[data-details-status]');
+  if(!sel) return;
+  var o = state.orders.find(function(x){
+    return String(x.id) === String(sel.dataset.detailsStatus);
+  });
+  if(o) setOrderStatus(o, sel.value, sel);
 });
 
 /* ---------- delivery receipt ----------
@@ -2392,12 +2807,67 @@ $('orderList').addEventListener('click', function(e){
    payment.advance, payment.dueOnDelivery); older orders missing a
    field fall back to the item lines. */
 var receiptOrder = null;
-/* Generated receipt PNG: kept as a blob object URL so the fallback
-   image, its Download link and the Share button all use the same
-   file. Some phone webviews silently ignore programmatic downloads
-   (and blob URLs), so the image is always shown in the sheet to
-   long-press and save — that path works even when Download doesn't. */
-var receiptPngUrl = null, receiptPngFile = null;
+/* Generated receipt PNG, three ways at once because no single
+   save path works everywhere:
+   - the in-sheet <img> uses a data URL, so it can always be
+     long-pressed and saved (the Muse app browser path);
+   - Download / open-in-new-tab use a blob object URL, which
+     normal browsers (Chrome, desktop) download with the right
+     filename — a data-URL download is ignored or misnamed there;
+   - Share uses a real File, ready immediately (built from the
+     data URL, not waiting on canvas.toBlob). */
+var receiptPngUrl = null, receiptPngBlobUrl = null, receiptPngFile = null;
+var receiptPngFilename = 'SARN-receipt.png', receiptPngBlob = null;
+function receiptDataUrlToBlob(dataUrl){
+  try{
+    var parts = String(dataUrl).split(',');
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+    var bin = atob(parts[1] || '');
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], {type:mime});
+  }catch(e){ return null; }
+}
+function receiptSaveEnv(){
+  var cap = window.Capacitor, plugins = (cap && cap.Plugins) || {};
+  var inFrame = false;
+  try{ inFrame = window.self !== window.top; }catch(e){ inFrame = true; }
+  return {
+    /* Native APK (Capacitor): Filesystem + Share plugins open the
+       real Android share sheet even though the WebView has no
+       download manager / long-press menu / print. */
+    native: !!(plugins.Filesystem && plugins.Share),
+    webShare: !!(receiptPngFile && navigator.share && navigator.canShare
+      && navigator.canShare({files:[receiptPngFile]})),
+    clipboard: !!(navigator.clipboard && navigator.clipboard.write
+      && typeof ClipboardItem !== 'undefined'),
+    inFrame: inFrame,
+    webView: /; wv\)/.test(navigator.userAgent || '')
+  };
+}
+function updateReceiptShareBtn(){
+  /* The save/share button is ALWAYS shown once the PNG exists.
+     Hiding it when canShare({files}) is false (the Muse app view
+     and the APK WebView) left only Download / long-press / print
+     on screen -- the three paths those containers silently block,
+     which is why the receipt would not download at all. Pressing
+     it now walks every save path this device actually allows. */
+  var btn = $('receiptPngShareBtn');
+  if(!receiptPngUrl){ btn.hidden = true; return; }
+  var env = receiptSaveEnv();
+  btn.hidden = false;
+  btn.textContent = (env.native || env.webShare)
+    ? 'Share করে সেভ / পাঠান' : 'রিসিট সেভ করুন';
+  var note = $('receiptSaveNote');
+  if(note){
+    if(env.native || env.webShare)
+      note.innerHTML = '<b>রিসিট সেভ করুন:</b> <b>Share</b> চেপে Files / Gallery-তে সেভ করুন, অথবা WhatsApp-এ পাঠান। এই অ্যাপের ভেতরে Download বোতাম আর ছবিতে long-press কাজ করে না — Share-ই এখানকার সেভের পথ।';
+    else if(env.inFrame || env.webView)
+      note.innerHTML = '<b>কেন Download হচ্ছে না:</b> এই অ্যাপের ভেতরের পেজকে ব্রাউজারের Download, long-press Save আর Print — কোনোটাই দেওয়া হয় না, তাই ওই বোতামগুলো চাপলে চুপচাপ কিছুই হয় না। <b>রিসিট সেভ করুন</b> চাপুন; তাতেও না হলে এই অ্যাডমিন প্যানেল সাধারণ ব্রাউজারে (Chrome) খুলে রিসিট Download করুন।';
+    else
+      note.innerHTML = '<b>রিসিট সেভ করুন:</b> <b>Download</b> চাপলেই PNG সেভ হবে। চাইলে ছবিটাতে <b>চেপে ধরে (long-press)</b> Save image-ও করা যাবে, অথবা <b>Share</b> করে WhatsApp / Files-এ পাঠানো যাবে।';
+  }
+}
 function resetReceiptPng(){
   /* Loading state, shown the moment the receipt opens: the wide
      placeholder where the image will land, with the HTML paper
@@ -2410,31 +2880,42 @@ function resetReceiptPng(){
   if(actions) actions.hidden = true;
   var preview = $('receiptPreview');
   if(preview) preview.hidden = true;
+  var retry = $('receiptRetryBtn');
+  if(retry) retry.hidden = true;
   var img = $('receiptPngImg');
   if(img){ img.hidden = true; img.removeAttribute('src'); }
-  if(receiptPngUrl && receiptPngUrl.indexOf('blob:') === 0){
-    try{ URL.revokeObjectURL(receiptPngUrl); }catch(e){}
+  if(receiptPngBlobUrl){
+    try{ URL.revokeObjectURL(receiptPngBlobUrl); }catch(e){}
   }
-  receiptPngUrl = null; receiptPngFile = null;
+  receiptPngUrl = null; receiptPngBlobUrl = null; receiptPngFile = null;
+  receiptPngBlob = null;
 }
 /* The image could not be made (e.g. a logo that taints the
    canvas): fall back to the HTML paper so the receipt is still
-   readable and printable, and say so plainly. */
+   readable and printable, with a retry for the image. */
 function failReceiptPng(){
   var box = $('receiptPngFallback');
   if(box) box.hidden = true;
   var preview = $('receiptPreview');
   if(preview) preview.hidden = false;
+  var retry = $('receiptRetryBtn');
+  if(retry) retry.hidden = false;
 }
 function showReceiptPng(url, filename, blob, scroll){
-  if(receiptPngUrl && receiptPngUrl !== url
-     && receiptPngUrl.indexOf('blob:') === 0){
-    try{ URL.revokeObjectURL(receiptPngUrl); }catch(e){}
-  }
   receiptPngUrl = url;
+  receiptPngFilename = filename || receiptPngFilename;
+  if(!blob && url.indexOf('data:') === 0) blob = receiptDataUrlToBlob(url);
   receiptPngFile = null;
+  receiptPngBlob = blob || null;
   if(blob && typeof File !== 'undefined'){
     try{ receiptPngFile = new File([blob], filename, {type:'image/png'}); }catch(e){}
+  }
+  if(receiptPngBlobUrl){
+    try{ URL.revokeObjectURL(receiptPngBlobUrl); }catch(e){}
+    receiptPngBlobUrl = null;
+  }
+  if(blob){
+    try{ receiptPngBlobUrl = URL.createObjectURL(blob); }catch(e){}
   }
   var img = $('receiptPngImg');
   img.src = url; img.hidden = false;
@@ -2446,30 +2927,19 @@ function showReceiptPng(url, filename, blob, scroll){
      the sheet stays short and wide, not a tall stack of both. */
   var preview = $('receiptPreview');
   if(preview) preview.hidden = true;
+  var retry = $('receiptRetryBtn');
+  if(retry) retry.hidden = true;
+  var fileUrl = receiptPngBlobUrl || url;
   var dl = $('receiptPngDownloadLink');
-  dl.href = url; dl.setAttribute('download', filename);
-  $('receiptPngOpenLink').href = url;
-  /* Share (to WhatsApp / Files / gallery) only where the phone
-     actually supports sharing files. */
-  $('receiptPngShareBtn').hidden = !(receiptPngFile && navigator.share
-    && navigator.canShare && navigator.canShare({files:[receiptPngFile]}));
+  dl.href = fileUrl; dl.setAttribute('download', filename);
+  $('receiptPngOpenLink').href = fileUrl;
+  updateReceiptShareBtn();
   var box = $('receiptPngFallback');
   box.hidden = false;
   if(scroll) setTimeout(function(){
     try{ box.scrollIntoView({behavior:'smooth', block:'start'}); }
     catch(e){ box.scrollIntoView(); }
   }, 60);
-}
-function tryReceiptDownload(url, filename){
-  /* Best effort only — see the fallback note above. The object URL
-     is deliberately NOT revoked afterwards: revoking it straight
-     away can kill a slow download on a phone, and the fallback
-     image and its buttons keep using the same URL. */
-  try{
-    var a = document.createElement('a');
-    a.href = url; a.download = filename; a.rel = 'noopener';
-    document.body.appendChild(a); a.click(); a.remove();
-  }catch(e){}
 }
 function receiptData(o){
   var c = o.customer || {}, pay = o.payment || {}, st = state.settings;
@@ -2501,7 +2971,7 @@ function receiptData(o){
   if(st.address && String(st.address).trim().toLowerCase() !== 'bangladesh')
     storeLines.push(st.address);
   return {
-    id:String(o.id || ''), date:o.date, status:orderStatus(o),
+    id:String(o.id || ''), date:o.date,
     name:String(c.name || ''), phone:String(c.phone || ''),
     email:String(c.email || ''), address:String(c.address || ''),
     /* No delivery-area name (Inside / Outside Dhaka) on the
@@ -2556,13 +3026,13 @@ function receiptHTML(o){
     + '</div><div class="rc-title"><h4>Delivery Receipt</h4>'
     + '<div class="rc-meta">Order ID: <b>' + esc(r.id) + '</b>'
     + (r.date ? '<br>' + esc(fmtDate(r.date)) : '')
-    + '<br><span class="rc-status">' + esc(r.status) + '</span></div></div></div>'
+    + '</div></div></div>'
     + '<div class="rc-cols"><div>'
     + '<div class="rc-customer"><div class="rc-k">Customer</div>'
     + '<div class="rc-name">' + esc(r.name || '—') + '</div>'
     + (r.phone ? '<div class="rc-phone">' + esc(r.phone) + '</div>' : '')
-    + '<div class="rc-addr">' + esc(r.address || '—')
-    + (r.email ? '<br>' + esc(r.email) : '') + '</div>'
+    + '<div class="rc-addr">' + esc(r.address || '—') + '</div>'
+    + (r.email ? '<div class="rc-email">' + esc(r.email) + '</div>' : '')
     + (r.note ? '<div class="rc-note">Note: ' + esc(r.note) + '</div>' : '')
     + '</div>'
     + '<div class="rc-payinfo">' + payInfo + '</div>'
@@ -2615,16 +3085,73 @@ $('receiptBackdrop').addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape' && $('receiptBackdrop').classList.contains('open')) closeReceipt();
 });
-/* Print button: prints only the receipt (#receiptPrint, A5
-   landscape — see the print CSS), never the whole admin page.
-   Inside the Muse app view print may not open at all; then the
-   saved PNG above is the way to print from a phone. */
+/* Receipt-print button: prints only the receipt image, A5
+   landscape, from a hidden frame holding just that image — in a
+   normal browser (Chrome / desktop) this opens the print dialog
+   with the receipt alone, never the whole admin page. Inside
+   the Muse app view printing may not open at all; then the
+   long-press-saved PNG above is the way to print from a phone,
+   and the toast says so. The HTML receipt also stays in
+   #receiptPrint with print CSS, so a browser's own print
+   command prints the receipt alone too. */
+function printReceiptImage(url){
+  var old = document.getElementById('receiptPrintFrame');
+  if(old) old.remove();
+  var frame = document.createElement('iframe');
+  frame.id = 'receiptPrintFrame';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(frame);
+  var printed = false;
+  function doPrint(){
+    if(printed) return;
+    printed = true;
+    try{
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      toast('ছাপার অপশন না খুললে উপরের ছবিটা চেপে ধরে সেভ করে গ্যালারি থেকে ছাপান');
+    }catch(e){
+      toast('এখান থেকে প্রিন্ট খুলল না — উপরের ছবিটা চেপে ধরে সেভ করে ছাপান');
+    }
+    setTimeout(function(){ if(frame.parentNode) frame.remove(); }, 60000);
+  }
+  try{
+    var doc = frame.contentWindow.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html><head><meta charset="utf-8">'
+      + '<title>SARN. Delivery Receipt</title><style>'
+      + '@page{size:A5 landscape;margin:8mm}'
+      + 'html,body{margin:0;padding:0;background:#fff}'
+      + 'img{width:100%;height:auto;display:block}'
+      + '</style></head><body><img id="r" alt=""></body></html>');
+    doc.close();
+    var img = doc.getElementById('r');
+    img.onload = function(){ setTimeout(doPrint, 60); };
+    img.onerror = doPrint;
+    img.src = url;
+    setTimeout(doPrint, 1200); /* data URL already loaded / onload missed */
+  }catch(e){
+    if(frame.parentNode) frame.remove();
+    toast('এখান থেকে ছাপা খুলল না — উপরের ছবিটা চেপে ধরে সেভ করে ছাপান');
+  }
+}
 $('receiptPrintBtn').addEventListener('click', function(){
   if(!receiptOrder) return;
-  $('receiptPrint').innerHTML = receiptHTML(receiptOrder);
+  var order = receiptOrder;
+  $('receiptPrint').innerHTML = receiptHTML(order);
   document.body.classList.add('receipt-printing');
-  try{ window.print(); }
-  catch(e){ toast('এখান থেকে প্রিন্ট খুলল না — উপরের ছবিটা সেভ করে ছাপান'); }
+  if(receiptPngUrl){ printReceiptImage(receiptPngUrl); return; }
+  /* Image not ready yet (or failed before): make it, then print
+     it; if it cannot be made, the HTML receipt below can still
+     be printed with the browser's own print command. */
+  var btn = this;
+  btn.disabled = true;
+  generateReceiptPng(order, false, function(url){
+    btn.disabled = false;
+    if(receiptOrder !== order) return;
+    if(url) printReceiptImage(url);
+    else toast('রিসিটের ছবি তৈরি হয়নি — আবার তৈরি করুন চাপুন, অথবা ব্রাউজারের ছাপার অপশন ব্যবহার করুন');
+  });
 });
 
 /* Receipt as a PNG, drawn on canvas at print width so it can be
@@ -2651,6 +3178,16 @@ function rcWrap(ctx, text, maxW){
   });
   if(line) lines.push(line);
   return lines.length ? lines : [''];
+}
+/* Shrink a single unbreakable value (phone number) until it fits
+   its column whole, instead of letting it run into the next one. */
+function rcFitSize(ctx, text, weight, startSize, maxW, minSize){
+  var size = startSize;
+  ctx.font = rcFont(weight, size);
+  while(size > minSize && ctx.measureText(text).width > maxW){
+    size -= 2; ctx.font = rcFont(weight, size);
+  }
+  return size;
 }
 function rcRoundRect(ctx, x, y, w, h, r){
   ctx.beginPath();
@@ -2689,9 +3226,7 @@ function drawReceiptPNG(o, logoImg){
   ctx.font = rcFont(600, 30);
   ctx.fillText('Order ID: ' + r.id, W - PAD, 100);
   if(r.date){ ctx.font = rcFont(400, 28); ctx.fillText(fmtDate(r.date), W - PAD, 140); }
-  ctx.font = rcFont(800, 26);
-  ctx.fillText(r.status.toUpperCase(), W - PAD, r.date ? 178 : 140);
-  y = Math.max(y, 196);
+  y = Math.max(y, 176);
   ctx.fillRect(PAD, y, CW, 6); y += 30;
   var topY = y;
   /* ---- left column: customer box + payment ---- */
@@ -2702,8 +3237,13 @@ function drawReceiptPNG(o, logoImg){
   var addrLines = rcWrap(ctx, r.address || '—', LW - 56);
   ctx.font = rcFont(400, 30);
   var noteLines = r.note ? rcWrap(ctx, 'Note: ' + r.note, LW - 56) : [];
+  /* Phone shrinks to stay whole; a long email wraps inside the
+     customer box instead of running over the items column. */
+  var phoneSize = r.phone ? rcFitSize(ctx, r.phone, 800, 42, LW - 56, 28) : 42;
+  ctx.font = rcFont(400, 29);
+  var emailLines = r.email ? rcWrap(ctx, r.email, LW - 56) : [];
   var boxH = 24 + 36 + nameLines.length * 54 + (r.phone ? 50 : 0)
-    + addrLines.length * 44 + (r.email ? 38 : 0)
+    + addrLines.length * 44 + emailLines.length * 38
     + noteLines.length * 40 + 20;
   ctx.fillStyle = '#f4f4f0'; rcRoundRect(ctx, LX, y, LW, boxH, 24); ctx.fill();
   var cy = y + 24; ctx.textAlign = 'left';
@@ -2711,19 +3251,29 @@ function drawReceiptPNG(o, logoImg){
   ctx.fillText('CUSTOMER', LX + 28, cy); cy += 36;
   ctx.fillStyle = '#0a0a0a'; ctx.font = rcFont(800, 44);
   nameLines.forEach(function(line){ ctx.fillText(line, LX + 28, cy); cy += 54; });
-  if(r.phone){ ctx.font = rcFont(800, 42); ctx.fillText(r.phone, LX + 28, cy); cy += 50; }
+  if(r.phone){ ctx.font = rcFont(800, phoneSize); ctx.fillText(r.phone, LX + 28, cy); cy += 50; }
   ctx.font = rcFont(400, 33);
   addrLines.forEach(function(line){ ctx.fillText(line, LX + 28, cy); cy += 44; });
-  if(r.email){ ctx.font = rcFont(400, 29); ctx.fillText(r.email, LX + 28, cy); cy += 38; }
+  if(emailLines.length){
+    ctx.font = rcFont(400, 29);
+    emailLines.forEach(function(line){ ctx.fillText(line, LX + 28, cy); cy += 38; });
+  }
   if(noteLines.length){
     ctx.font = rcFont(400, 30); ctx.fillStyle = '#55554e';
     noteLines.forEach(function(line){ ctx.fillText(line, LX + 28, cy); cy += 40; });
   }
   var leftY = y + boxH + 24;
   ctx.textAlign = 'left'; ctx.font = rcFont(400, 30); ctx.fillStyle = '#55554e';
-  ctx.fillText('Payment: ' + r.method, LX, leftY); leftY += 40;
-  if(r.trx){ ctx.fillText('TrxID: ' + r.trx, LX, leftY); leftY += 40; }
-  if(r.sender){ ctx.fillText('Sender: ' + r.sender, LX, leftY); leftY += 40; }
+  /* Wrap within the left column: a sender number moves whole to
+     the next line, a long TrxID breaks inside the column. */
+  ['Payment: ' + r.method,
+   r.trx ? 'TrxID: ' + r.trx : '',
+   r.sender ? 'Sender: ' + r.sender : ''].forEach(function(line){
+    if(!line) return;
+    rcWrap(ctx, line, LW).forEach(function(part){
+      ctx.fillText(part, LX, leftY); leftY += 40;
+    });
+  });
   /* ---- right column: items table + totals ---- */
   var RX = PAD + LW + 56, RW = CW - LW - 56;
   var colQty = RX + RW - 460, colPrice = RX + RW - 260, colAmt = RX + RW;
@@ -2802,11 +3352,52 @@ function drawReceiptPNG(o, logoImg){
   out.getContext('2d').drawImage(canvas, 0, 0);
   return out;
 }
-$('receiptPngShareBtn').addEventListener('click', function(){
-  if(!receiptPngFile || !navigator.share) return;
-  navigator.share({files:[receiptPngFile], title:'SARN. ডেলিভারি রিসিট'})
-    .catch(function(){ /* share sheet closed by the user */ });
-});
+/* Save the receipt through whichever path this container allows,
+   in order, with a message at the end either way -- never the old
+   silent nothing. Native APK share first, then web Share, then
+   copy-the-image, then a plain browser download. */
+function saveReceiptPng(){
+  if(!receiptPngUrl){ toast('রিসিটের ছবি এখনো তৈরি হয়নি — একটু অপেক্ষা করুন'); return; }
+  var env = receiptSaveEnv();
+  var plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+  function copyImage(){
+    if(!env.clipboard || !receiptPngBlob){ downloadPng(); return; }
+    navigator.clipboard.write([new ClipboardItem({'image/png':receiptPngBlob})])
+      .then(function(){ toast('রিসিটের ছবি কপি হয়েছে — WhatsApp / Gallery-তে Paste করুন'); })
+      .catch(function(){ downloadPng(); });
+  }
+  function downloadPng(){
+    var a = document.createElement('a');
+    a.href = receiptPngBlobUrl || receiptPngUrl;
+    a.download = receiptPngFilename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); }, 400);
+    if(env.inFrame || env.webView)
+      toast('এই অ্যাপ Download আটকে দেয় — Chrome-এ অ্যাডমিন খুলে Download করুন');
+    else toast('রিসিট Download হচ্ছে — Downloads / Gallery-তে দেখুন');
+  }
+  if(env.native && receiptPngUrl.indexOf('data:') === 0){
+    plugins.Filesystem.writeFile({
+      path: receiptPngFilename,
+      data: receiptPngUrl.split(',')[1] || '',
+      directory: 'CACHE'
+    }).then(function(res){
+      return plugins.Share.share({title:'SARN. ডেলিভারি রিসিট', files:[res.uri]});
+    }).catch(function(){ copyImage(); });
+    return;
+  }
+  if(env.webShare){
+    navigator.share({files:[receiptPngFile], title:'SARN. ডেলিভারি রিসিট'})
+      .catch(function(err){
+        if(err && err.name === 'AbortError') return; /* user closed it */
+        copyImage();
+      });
+    return;
+  }
+  copyImage();
+}
+$('receiptPngShareBtn').addEventListener('click', saveReceiptPng);
 /* Build the receipt PNG and show it inside the sheet. The image is
    shown as a data URL (not a blob URL): in-app browsers like the
    Muse app's often ignore programmatic downloads AND blob images,
@@ -2840,8 +3431,8 @@ function generateReceiptPng(order, scroll, onDone){
             if(typeof File !== 'undefined'){
               try{ receiptPngFile = new File([blob], filename, {type:'image/png'}); }catch(e){}
             }
-            $('receiptPngShareBtn').hidden = !(receiptPngFile && navigator.share
-              && navigator.canShare && navigator.canShare({files:[receiptPngFile]}));
+            receiptPngBlob = blob;
+            updateReceiptShareBtn();
           }, 'image/png'); }catch(e){}
         }
         return;
@@ -2882,32 +3473,22 @@ function generateReceiptPng(order, scroll, onDone){
   img.src = logo;
   setTimeout(function(){ finishLogo(false); }, 1200);
 }
-$('receiptDownloadBtn').addEventListener('click', function(){
+/* Download is a plain link to the blob file (see showReceiptPng):
+   normal browsers save it with the receipt filename. In an
+   in-app browser that ignores downloads, the toast points at the
+   two paths that still work there — long-press and Share. */
+$('receiptPngDownloadLink').addEventListener('click', function(){
+  var env = receiptSaveEnv();
+  if(env.inFrame || env.webView)
+    toast('এই অ্যাপের ভেতরে Download কাজ করে না — উপরের সেভ / Share বোতাম চাপুন');
+  else toast('রিসিট Download হচ্ছে — Downloads / Gallery-তে দেখুন');
+});
+$('receiptRetryBtn').addEventListener('click', function(){
   if(!receiptOrder) return;
-  var order = receiptOrder, btn = this;
-  var filename = 'SARN-receipt-' + String(order.id || 'order') + '.png';
-  /* Image already generated on open: try the automatic download and
-     bring the saveable image into view either way — in the Muse
-     app's browser the download may silently do nothing, and then
-     long-pressing the image is how it saves. */
-  if(receiptPngUrl){
-    tryReceiptDownload(receiptPngUrl, filename);
-    var box = $('receiptPngFallback');
-    box.hidden = false;
-    setTimeout(function(){
-      try{ box.scrollIntoView({behavior:'smooth', block:'start'}); }
-      catch(e){ box.scrollIntoView(); }
-    }, 60);
-    toast('Download না হলে উপরের ছবিতে চেপে ধরে Save করুন');
-    return;
-  }
-  btn.disabled = true;
-  resetReceiptPng(); /* wide loading placeholder at the top again */
-  generateReceiptPng(order, true, function(url, name){
-    btn.disabled = false;
-    if(!url){ toast('রিসিটের ছবি তৈরি হয়নি — আবার চেষ্টা করুন'); return; }
-    tryReceiptDownload(url, name);
-    toast('রিসিটের ছবি তৈরি হয়েছে — উপরে দেখুন, চেপে ধরে Save করুন');
+  var order = receiptOrder;
+  resetReceiptPng();
+  generateReceiptPng(order, true, function(url){
+    if(!url) toast('রিসিটের ছবি তৈরি হয়নি — নিচের রিসিটটা Print করা যাবে');
   });
 });
 </script>
