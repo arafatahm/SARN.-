@@ -96,6 +96,9 @@ img{max-width:100%;display:block}
 
 /* announcement + header */
 .announce{background:var(--ink);color:#e9e4d8;text-align:center;padding:10px 16px;font-size:10px;letter-spacing:2.4px;text-transform:uppercase}
+.announce.has-link{padding:0}
+.announce a{display:block;padding:13px 16px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.announce a:active{background:rgba(255,255,255,.12)}
 .announce b{color:var(--brass2);font-weight:700}
 .nav{height:74px;position:sticky;top:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 5%;
   background:rgba(244,243,239,.82);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
@@ -435,7 +438,6 @@ img{max-width:100%;display:block}
 .success-actions{display:grid;gap:11px;max-width:420px;margin:0 auto}
 .btn.wa{background:transparent;color:#090909;border-color:#090909}
 .btn.wa:hover{background:#090909;color:#fff;border-color:#090909}
-
 .toast{position:fixed;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translate(-50%,18px);opacity:0;z-index:90;background:var(--ink);color:#fff;padding:14px 24px;border-radius:999px;font-size:13px;font-weight:600;transition:.35s var(--ease);pointer-events:none;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .75s,transform .75s var(--ease)}
@@ -502,6 +504,11 @@ body{font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--
 .icon-btn:hover{background:none;opacity:.55}
 .icon-btn svg{width:16px;height:16px}
 .count{background:none;color:#090909;border:1px solid #999;min-width:19px;height:19px;font-size:9px}
+/* bag icon pop when a piece is added to the bag */
+@keyframes bagPop{0%{transform:scale(1)}35%{transform:scale(1.3) rotate(-7deg)}60%{transform:scale(.9) rotate(4deg)}100%{transform:scale(1)}}
+@keyframes bagCountPop{0%{transform:scale(1)}40%{transform:scale(1.5);background:#090909;color:#fff;border-color:#090909}100%{transform:scale(1)}}
+#bagBtn.bag-pop svg{animation:bagPop .55s var(--ease)}
+#bagBtn.bag-pop .count{animation:bagCountPop .55s var(--ease)}
 .mobile-menu{top:76px;background:rgba(245,245,242,.95);backdrop-filter:blur(20px);padding:10px 6% 16px}
 .mobile-menu a{font-size:10px;letter-spacing:1.6px;font-weight:400}
 /* hero */
@@ -620,6 +627,7 @@ button:hover,.cta:hover,.filter:hover,.add:hover,.subscribe button:hover{transfo
 .zone.active,.pay-method.active{border-color:#090909;box-shadow:inset 0 0 0 1px #090909}
 .opt{border:1px solid #bbb;border-radius:999px;font-weight:400}
 .opt.active{background:#090909;border-color:#090909}
+.opt.out,.opt:disabled{background:#f1efe8;border-color:#ddd8ca;color:#aaa;text-decoration:line-through;cursor:not-allowed}
 .toast{background:#090909;font-size:10px;font-weight:400}
 @media(max-width:860px){
   .nav{height:66px;grid-template-columns:auto 1fr auto}
@@ -720,16 +728,15 @@ button:hover,.cta:hover,.filter:hover,.add:hover,.subscribe button:hover{transfo
 .account-banner .who span{font-size:12px;color:#777;overflow-wrap:anywhere}
 .account-banner .tag{font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:#777}
 /* Google sign-in gate shown before checkout when signed out */
-.login-gate{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:34px 30px}
-.login-gate h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.8px;line-height:1.12;margin:10px 0 12px;font-weight:800}
-.login-gate p{color:#555;font-size:14px;line-height:1.85;margin:0 0 22px;max-width:460px}
+.login-gate{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;align-self:start}
+.login-gate .google-btn{width:100%}
 .google-btn{background:#fff;color:#090909;border-color:#c9c4b6;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;padding:16px 24px}
 .google-btn:hover{background:#090909;color:#fff;border-color:#090909}
 .google-btn svg{width:18px;height:18px;flex:none}
 .google-btn:disabled{cursor:wait}
 .login-gate-error{color:var(--bad);font-size:13px;font-weight:600;margin:16px 0 0}
-.login-gate .delivery-note{margin:22px 0 0}
-@media(max-width:560px){.login-gate{padding:26px 20px}.google-btn{width:100%}}
+.login-gate .delivery-note{margin:16px 0 0}
+@media(max-width:560px){.login-gate{padding:18px}.google-btn{width:100%}}
 /* delivery zones, note, advance + QR payment (admin-set) */
 .zone-row{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
 .zone .zone-time{display:block;margin-top:7px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#090909;font-weight:700}
@@ -738,6 +745,24 @@ button:hover,.cta:hover,.filter:hover,.add:hover,.subscribe button:hover{transfo
 .delivery-charge-only{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #c9c4b6;background:#fff;border-radius:14px;padding:16px}
 .delivery-charge-only span{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
 .delivery-charge-only b{font-size:16px;color:#090909}
+/* district select: one small minimal card, charge auto on the right */
+.delivery-card{border:1px solid #deded9;background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.delivery-card .field{margin:0}
+.delivery-card label{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 7px}
+.delivery-card label span{color:var(--bad)}
+.delivery-row{display:flex;align-items:center;gap:12px}
+.delivery-row select{flex:1;min-width:0;width:auto;padding:11px 12px;font-size:14px}
+.delivery-amount{text-align:right;flex:none}
+.delivery-amount b{display:block;font-size:16px;color:#090909;white-space:nowrap}
+.delivery-amount small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.free-progress{margin:10px 0 0}
+.free-progress p{font-size:12px;color:var(--muted);margin:0 0 6px;line-height:1.5}
+.free-progress p b{color:#090909}
+.free-progress .bar,.free-bar .bar,.delivery-note .bar{height:4px;border-radius:999px;background:#eceae2;overflow:hidden}
+.free-progress .bar i,.free-bar .bar i,.delivery-note .bar i{display:block;height:100%;background:#090909;border-radius:999px}
+.delivery-note p{margin:0 0 6px}
+.free-bar .bar{margin:0 0 4px}
+.totals small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
 .pay-note{font-size:13px;line-height:1.85;color:#4c4a43;margin:0 0 14px;overflow-wrap:anywhere}
 .advance-box{background:#090909;color:#fff;border-radius:14px;padding:17px 18px;margin:0 0 16px;font-size:13px;line-height:1.85}
 .advance-box b{font-size:15px}
@@ -968,6 +993,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0!import
   .hero-art .hero-img{height:calc(100% - 140px)}
   .hero-logo{bottom:56px;font-size:37px}
   .hero-art.has-img .hero-index{bottom:24px}
+}
+/* Admin logo image at the top of the website (header brand):
+   settings.logoImage replaces the logo text when uploaded. */
+.brand{display:inline-flex;align-items:center;min-width:0}
+.brand-logo-img{height:46px;width:auto;max-width:190px;object-fit:contain;display:block}
+@media(max-width:860px){
+  .brand-logo-img{height:38px;max-width:150px}
 }
 </style>
 <style id="sarn-hero-hotspots">
@@ -1339,7 +1371,7 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
   <div class="page" id="page-checkout">
     <section class="section page-section">
       <div class="section-head">
-        <div><span class="eyebrow">Almost there</span><h1 class="page-title">Checkout</h1></div>
+        <div><h1 class="page-title">Checkout</h1></div>
         <a class="subtle-link" href="#/bag">Back to bag</a>
       </div>
       <div id="checkoutBody"></div>
@@ -1692,21 +1724,31 @@ function withPermanentCategories(cats){
 function seedState(){
   return {
     products: [
-      {id:1,name:'The Form Tee — Black',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Off White','Graphite'],sizes:['M','L','XL','XXL'],stock:24,tone:'black',img:'',desc:'Our signature heavyweight tee with a clean, structured drape. Pre-shrunk cotton that keeps its form wash after wash.'},
-      {id:2,name:'The Form Tee — Off White',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Off White',colours:['Off White','Black','Graphite'],sizes:['M','L','XL','XXL'],stock:18,tone:'white',img:'',desc:'The Form Tee in a soft off-white. Heavyweight cotton, relaxed shoulders, made to pair with everything.'},
-      {id:3,name:'Relaxed Shirt — Charcoal',brand:'NORTH / 01',category:'Shirts',price:1850,oldPrice:0,tag:'SELECTED LABEL',colour:'Charcoal',colours:['Charcoal','Stone'],sizes:['M','L','XL'],stock:12,tone:'dark',img:'',desc:'A relaxed-fit shirt from NORTH / 01 in deep charcoal. Breathable weave, easy collar, everyday polish.'},
-      {id:4,name:'Everyday Overshirt — Stone',brand:'STUDIO / 02',category:'Shirts',price:2250,oldPrice:0,tag:'SELECTED LABEL',colour:'Stone',colours:['Stone','Charcoal'],sizes:['M','L','XL'],stock:9,tone:'light',img:'',desc:'STUDIO / 02 overshirt in warm stone. Layer it open over a tee or button it up — one piece, many moods.'},
-      {id:5,name:'Relaxed Short — Black',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Stone'],sizes:['30','32','34','36'],stock:20,tone:'black',img:'',desc:'SARN. relaxed short in black with an elastic waist and deep pockets. Built for Dhaka summers.'},
-      {id:6,name:'Straight Trouser — Grey',brand:'NORTH / 01',category:'Bottoms',price:2450,oldPrice:0,tag:'SELECTED LABEL',colour:'Grey',colours:['Grey','Black'],sizes:['30','32','34','36'],stock:7,tone:'grey',img:'',desc:'Straight-leg trouser from NORTH / 01 in mid grey. Clean front, tapered finish, office-to-evening ready.'},
-      {id:7,name:'Essential Tee — Graphite',brand:'STUDIO / 02',category:'T-Shirts',price:1150,oldPrice:0,tag:'SELECTED LABEL',colour:'Graphite',colours:['Graphite','Black','Off White'],sizes:['M','L','XL'],stock:15,tone:'dark',img:'',desc:'STUDIO / 02 essential tee in graphite. Lightweight, breathable and cut for daily rotation.'},
-      {id:8,name:'Relaxed Short — Stone',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Stone',colours:['Stone','Black'],sizes:['30','32','34','36'],stock:4,tone:'stone',img:'',desc:'The SARN. relaxed short in stone — soft twill, easy waist, goes with every tee you own.'}
+      {id:1,name:'The Form Tee — Black',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Off White','Graphite'],sizes:['M','L','XL','XXL'],stock:24,sizeStock:{M:6,L:8,XL:6,XXL:4},tone:'black',img:'',desc:'Our signature heavyweight tee with a clean, structured drape. Pre-shrunk cotton that keeps its form wash after wash.'},
+      {id:2,name:'The Form Tee — Off White',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Off White',colours:['Off White','Black','Graphite'],sizes:['M','L','XL','XXL'],stock:18,sizeStock:{M:5,L:6,XL:4,XXL:3},tone:'white',img:'',desc:'The Form Tee in a soft off-white. Heavyweight cotton, relaxed shoulders, made to pair with everything.'},
+      {id:3,name:'Relaxed Shirt — Charcoal',brand:'NORTH / 01',category:'Shirts',price:1850,oldPrice:0,tag:'SELECTED LABEL',colour:'Charcoal',colours:['Charcoal','Stone'],sizes:['M','L','XL'],stock:12,sizeStock:{M:4,L:5,XL:3},tone:'dark',img:'',desc:'A relaxed-fit shirt from NORTH / 01 in deep charcoal. Breathable weave, easy collar, everyday polish.'},
+      {id:4,name:'Everyday Overshirt — Stone',brand:'STUDIO / 02',category:'Shirts',price:2250,oldPrice:0,tag:'SELECTED LABEL',colour:'Stone',colours:['Stone','Charcoal'],sizes:['M','L','XL'],stock:9,sizeStock:{M:3,L:4,XL:2},tone:'light',img:'',desc:'STUDIO / 02 overshirt in warm stone. Layer it open over a tee or button it up — one piece, many moods.'},
+      {id:5,name:'Relaxed Short — Black',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Stone'],sizes:['30','32','34','36'],stock:20,sizeStock:{'30':5,'32':7,'34':5,'36':3},tone:'black',img:'',desc:'SARN. relaxed short in black with an elastic waist and deep pockets. Built for Dhaka summers.'},
+      {id:6,name:'Straight Trouser — Grey',brand:'NORTH / 01',category:'Bottoms',price:2450,oldPrice:0,tag:'SELECTED LABEL',colour:'Grey',colours:['Grey','Black'],sizes:['30','32','34','36'],stock:7,sizeStock:{'30':2,'32':3,'34':1,'36':1},tone:'grey',img:'',desc:'Straight-leg trouser from NORTH / 01 in mid grey. Clean front, tapered finish, office-to-evening ready.'},
+      {id:7,name:'Essential Tee — Graphite',brand:'STUDIO / 02',category:'T-Shirts',price:1150,oldPrice:0,tag:'SELECTED LABEL',colour:'Graphite',colours:['Graphite','Black','Off White'],sizes:['M','L','XL'],stock:15,sizeStock:{M:5,L:6,XL:4},tone:'dark',img:'',desc:'STUDIO / 02 essential tee in graphite. Lightweight, breathable and cut for daily rotation.'},
+      {id:8,name:'Relaxed Short — Stone',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Stone',colours:['Stone','Black'],sizes:['30','32','34','36'],stock:4,sizeStock:{'30':1,'32':2,'34':1,'36':0},tone:'stone',img:'',desc:'The SARN. relaxed short in stone — soft twill, easy waist, goes with every tee you own.'}
     ],
     settings: {
-      storeName:'SARN.', tagline:'Independent fashion, considered essentials and selected labels — made to be worn your own way.',
-      announcement:'SARN. — Independent style, considered daily',
+      storeName:'SARN.', logoText:'SARN.', logoImage:'',
+      tagline:'Independent fashion, considered essentials and selected labels — made to be worn your own way.',
+      announcement:'SARN. — Independent style, considered daily', announcementLink:'',
       whatsapp:'01560102843', email:'hello@sarn.example', address:'Bangladesh',
       bkash:'01XXXXXXXXX', nagad:'01XXXXXXXXX', rocket:'01XXXXXXXXX',
-      deliveryInside:60, deliveryOutside:120, freeDeliveryOn:false,
+      deliveryInside:60, deliveryOutside:120,
+      /* District-wise delivery: checkout district select reads
+         settings.deliveryDistricts [{id,name,nameBn,charge,eta,on}]
+         from the admin panel; until that syncs, Dhaka = inside
+         charge and every other district = outside charge.
+         Free delivery: freeDeliveryOn 'show' + freeDeliveryMinAmount
+         = free at/above that amount (after coupon); amount 0 =
+         free on every order; 'hide' = no free delivery. */
+      freeDeliveryOn:'show', freeDeliveryMinAmount:2000,
+      deliveryDistricts:[], deliveryDistrictCharges:{}, districtSelectOn:true,
       zoneInsideName:'Inside Dhaka', zoneOutsideName:'Outside Dhaka',
       deliveryInsideTime:'1–2 working days', deliveryOutsideTime:'2–4 working days',
       deliveryZones:[
@@ -1716,8 +1758,7 @@ function seedState(){
       /* Admin delivery switches (absent = defaults): a zone's own
          on/off flag, or insideDhakaOn / outsideDhakaOn, hides that
          zone at checkout; deliveryChargeOnly shows just the delivery
-         charge there; freeDeliveryOn alone controls free delivery —
-         on means free on every order, with no minimum amount. */
+         charge there (no district select). */
       customZones:[],
       deliveryNote:'Please check your parcel in front of the delivery person and tell us on WhatsApp the same day if anything is wrong.',
       advanceDeliveryChargeRequired:'off', advanceChargeRule:'none', advanceChargeAmount:0,
@@ -1924,6 +1965,68 @@ function saveSubscriberToFirestore(email){
     : Promise.resolve(null);
   tokenPromise.then(send).catch(function(){ /* offline / rules not set up yet: local save stands */ });
 }
+
+/* Per-size stock (admin panel): product.sizeStock = {size: qty}.
+   Stock numbers are never shown on the site — a size with no stock
+   left simply cannot be selected, and when every size is out the
+   whole piece shows Sold out. Products saved before per-size stock
+   (only a total `stock`) keep working: every size shares that total. */
+function parseSizeStock(p){
+  if(!p || typeof p !== 'object') return null;
+  var raw = null;
+  ['sizeStock','stockBySize','sizeStocks','stocksBySize','variantStock','size_stock'].forEach(function(k){
+    if(raw===null && p[k]!==undefined && p[k]!==null && p[k]!=='') raw = p[k];
+  });
+  if(raw===null && Array.isArray(p.variants)) raw = p.variants;
+  if(raw===null && Array.isArray(p.sizes) && p.sizes.some(function(x){ return x && typeof x==='object'; })) raw = p.sizes;
+  if(typeof raw === 'string'){ try{ raw = JSON.parse(raw); }catch(e){ return null; } }
+  var map = {};
+  if(Array.isArray(raw)){
+    raw.forEach(function(x){
+      if(!x || typeof x !== 'object') return;
+      var sz = String(x.size!==undefined ? x.size : (x.name!==undefined ? x.name : (x.label!==undefined ? x.label : ''))).trim();
+      if(!sz) return;
+      var q = Number(x.stock!==undefined ? x.stock : (x.qty!==undefined ? x.qty : x.quantity));
+      map[sz] = Math.max(0, isFinite(q) ? q : 0);
+    });
+  }else if(raw && typeof raw === 'object'){
+    Object.keys(raw).forEach(function(k){
+      var v = raw[k];
+      if(v && typeof v === 'object') v = (v.stock!==undefined ? v.stock : (v.qty!==undefined ? v.qty : v.quantity));
+      var q = Number(v);
+      map[String(k)] = Math.max(0, isFinite(q) ? q : 0);
+    });
+  }else return null;
+  return Object.keys(map).length ? map : null;
+}
+function productSizes(p){
+  if(p && Array.isArray(p.sizes) && p.sizes.length)
+    return p.sizes.map(function(x){
+      if(x && typeof x === 'object') return String(x.size!==undefined ? x.size : (x.name!==undefined ? x.name : (x.label||'')));
+      return String(x);
+    }).filter(Boolean);
+  var map=parseSizeStock(p);
+  if(map) return Object.keys(map);
+  return ['M','L','XL'];
+}
+function stockForSize(p,size){
+  var map = parseSizeStock(p);
+  if(!map) return Math.max(0, Number(p && p.stock) || 0);
+  return Object.prototype.hasOwnProperty.call(map,String(size)) ? map[String(size)] : 0;
+}
+function totalStock(p){
+  var map = parseSizeStock(p);
+  if(!map) return Math.max(0, Number(p && p.stock) || 0);
+  return productSizes(p).reduce(function(sum,sz){
+    return sum + (Object.prototype.hasOwnProperty.call(map,sz) ? map[sz] : 0);
+  },0);
+}
+function firstAvailableSize(p,preferred){
+  var sizes = productSizes(p);
+  if(preferred && sizes.indexOf(String(preferred))>-1 && stockForSize(p,preferred)>0) return String(preferred);
+  for(var i=0;i<sizes.length;i++) if(stockForSize(p,sizes[i])>0) return sizes[i];
+  return sizes[Math.min(1,sizes.length-1)] || sizes[0] || 'M';
+}
 function normalizeProduct(p){
   if(!p || typeof p !== 'object') return null;
   var id = p.id;
@@ -1951,8 +2054,9 @@ function normalizeProduct(p){
     discountPercent: (isFinite(pct) && pct>0) ? Math.min(100,pct) : 0,
     tag: String(p.tag || ''), colour: String(p.colour || (Array.isArray(p.colours) ? p.colours[0] : '') || ''),
     colours: Array.isArray(p.colours) && p.colours.length ? p.colours.map(String) : [String(p.colour || '')].filter(Boolean),
-    sizes: Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(String) : ['M','L','XL'],
-    stock: Math.max(0, Number(p.stock) || 0), tone: String(p.tone || 'dark'),
+    sizes: productSizes(p),
+    sizeStock: parseSizeStock(p) || undefined,
+    stock: totalStock(p), tone: String(p.tone || 'dark'),
     img: img, images: images, desc: String(p.desc || p.description || '')
   };
 }
@@ -1979,7 +2083,9 @@ function applyStoreData(data){
   ['delivery','payment','payments','customPayments','deliveryZones','customZones','deliveryNote','qrImage','qrNumber',
    'bkashQr','nagadQr','rocketQr','cardQr','advanceChargeRule','advanceChargeAmount','coupons',
    'allDiscountPercent','categoryDiscounts',
-   'freeDeliveryOn','deliveryChargeOnly','deliveryCharge','deliveryChargeAmount',
+   'freeDeliveryOn','freeDeliveryMinAmount','freeDeliveryAmount','freeAbove',
+   'deliveryDistricts','deliveryDistrictCharges','districtSelectOn',
+   'deliveryChargeOnly','deliveryCharge','deliveryChargeAmount',
    'insideDhakaOn','outsideDhakaOn','deliveryInsideOn','deliveryOutsideOn',
    'deliveryInside','deliveryOutside'].forEach(function(k){
     if(data[k] !== undefined && (!incoming || incoming[k] === undefined)) topExtra[k] = data[k];
@@ -1990,6 +2096,12 @@ function applyStoreData(data){
   if(incoming || content){
     var merged = Object.assign({}, state.settings, incoming || {});
     delete merged.adminPin; /* strip admin-only secrets from synced data */
+    /* Older admin data has the free-delivery switch but no amount:
+       'show' there meant free on every order — keep it that way
+       until the admin sets freeDeliveryMinAmount. */
+    if(incoming && incoming.freeDeliveryOn!==undefined &&
+       ['freeDeliveryMinAmount','freeDeliveryAmount','freeAbove'].every(function(k){ return incoming[k]===undefined; }))
+      merged.freeDeliveryMinAmount = 0;
     merged.content = Object.assign(defaultContent(), (state.settings.content || {}), content || {});
     merged.content.categories = withPermanentCategories(merged.content.categories);
     if(!Array.isArray(merged.content.faqs) || !merged.content.faqs.length)
@@ -2217,9 +2329,6 @@ function loginGateHTML(){
     return '<div class="sum-row"><span>'+esc(p.name)+'<small>Qty '+x.qty+'</small></span><b>'+tk(effectivePrice(p)*x.qty)+'</b></div>';
   }).join('');
   return '<div class="checkout-grid"><div class="login-gate">'
-    +'<span class="eyebrow">Account</span>'
-    +'<h2>Sign in to place your order</h2>'
-    +'<p>Continue with Google to complete checkout. Once you sign in, you stay signed in on this device — you will not need to log in again.</p>'
     +'<button type="button" class="btn google-btn" id="checkoutGoogleLogin"'+((checking||connecting)?' disabled':'')+'>'
     +googleLogoSVG()+label+'</button>'
     +(firebaseAuthError?'<p class="login-gate-error">'+esc(firebaseAuthError)+'</p>':'')
@@ -2235,7 +2344,7 @@ function accountBannerHTML(){
     var initial=esc((currentUser.name||currentUser.email||'G').charAt(0).toUpperCase());
     return '<div class="account-banner">'
       +(currentUser.photo?'<img src="'+esc(currentUser.photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="account-avatar">'+initial+'</span>')
-      +'<div class="who"><span class="tag">Signed in with Google</span><b>'+esc(currentUser.name||'Google account')+'</b><span>'+esc(currentUser.email)+'</span></div>'
+      +'<div class="who"><b>'+esc(currentUser.name||'Google account')+'</b><span>'+esc(currentUser.email)+'</span></div>'
       +'<button type="button" class="btn outline" id="signOutBtn">Sign out</button></div>';
   }
   return '';
@@ -2361,9 +2470,8 @@ function visualHTML(p){
   return '<div class="garment-shape tone-'+esc(p.tone)+' cat-'+esc(p.category)+'"></div>';
 }
 function stockBadge(p){
-  if(p.stock<=0) return '<span class="stock-badge out">Sold out</span>';
-  if(p.stock<=5) return '<span class="stock-badge low">Only '+p.stock+' left</span>';
-  return '<span class="stock-badge">In stock</span>';
+  /* Stock numbers never show on the site — only a full Sold out. */
+  return totalStock(p)<=0 ? '<span class="stock-badge out">Sold out</span>' : '';
 }
 function heartSVG(){ return '<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg>'; }
 
@@ -2411,7 +2519,7 @@ function visibleProducts(){
   if(shopSort==='price-low') list.sort(function(a,b){return effectivePrice(a)-effectivePrice(b);});
   else if(shopSort==='price-high') list.sort(function(a,b){return effectivePrice(b)-effectivePrice(a);});
   else if(shopSort==='name') list.sort(function(a,b){return a.name.localeCompare(b.name);});
-  else if(shopSort==='stock') list.sort(function(a,b){return (b.stock>0)-(a.stock>0);});
+  else if(shopSort==='stock') list.sort(function(a,b){return (totalStock(b)>0)-(totalStock(a)>0);});
   return list;
 }
 function productCardHTML(p){
@@ -2426,7 +2534,7 @@ function productCardHTML(p){
     +'<h3 class="product-title"><a href="#/product/'+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a></h3>'
     +'<div class="product-sub">'+esc(p.colours.join(' / '))+' · Sizes '+esc(p.sizes.join(', '))+'</div>'
     +'<div class="product-line"><span class="product-price">'+priceHTML(p)+'</span>'
-    +'<button type="button" class="add" data-add="'+esc(p.id)+'"'+(p.stock<=0?' disabled':'')+'>'+(p.stock<=0?'Sold out':'Add +')+'</button></div></div></article>';
+    +'<button type="button" class="add" data-add="'+esc(p.id)+'"'+(totalStock(p)<=0?' disabled':'')+'>'+(totalStock(p)<=0?'Sold out':'Add +')+'</button></div></div></article>';
 }
 function renderFeatured(){
   var box=$('featuredProducts'); if(!box) return;
@@ -2477,30 +2585,38 @@ function toggleWish(id){
   var qb=document.querySelector('[data-pd-wish]');
   if(qb) qb.classList.toggle('on', state.wishlist.indexOf(id)>-1);
 }
+/* Pop the header bag icon + count when a piece lands in the bag. */
+function animateBagIcon(){
+  var btn=$('bagBtn'); if(!btn) return;
+  btn.classList.remove('bag-pop');
+  void btn.offsetWidth; /* restart the animation on repeat adds */
+  btn.classList.add('bag-pop');
+  clearTimeout(animateBagIcon._t);
+  animateBagIcon._t=setTimeout(function(){btn.classList.remove('bag-pop');},600);
+}
 function addToBag(id,size,colour,qty){
-  var p=productById(id); if(!p||p.stock<=0){ toast('This piece is sold out'); return false; }
+  var p=productById(id); if(!p||totalStock(p)<=0){ toast('This piece is sold out'); return false; }
   id=p.id;
-  size=size||p.sizes[Math.min(1,p.sizes.length-1)]||'M';
+  size=size?String(size):firstAvailableSize(p,p.sizes[Math.min(1,p.sizes.length-1)]);
+  if(stockForSize(p,size)<=0){ toast('Size '+size+' is sold out'); return false; }
   colour=colour||p.colour; qty=qty||1;
   var key=id+'|'+size+'|'+colour;
   var line=state.cart.find(function(x){return x.key===key;});
-  var inBag=state.cart.filter(function(x){return x.id===id;}).reduce(function(s,x){return s+x.qty;},0);
-  if(inBag+qty>p.stock){ toast('Only '+p.stock+' in stock for this piece'); return false; }
+  var inBag=state.cart.filter(function(x){return x.id===id&&String(x.size)===size;}).reduce(function(s,x){return s+x.qty;},0);
+  if(inBag+qty>stockForSize(p,size)){ toast('No more of size '+size+' available'); return false; }
   if(line) line.qty+=qty; else state.cart.push({key:key,id:id,size:size,colour:colour,qty:qty});
-  saveState(); updateBadges(); renderCart();
+  saveState(); updateBadges(); renderCart(); animateBagIcon();
   toast(p.name+' ('+size+') added to bag');
   return true;
 }
 function renderCart(){
   var box=$('cartItems');
   var sub=cartSubtotal();
-  $('freeBar').innerHTML=(freeDeliveryOn()&&state.cart.length)
-    ?'<p><b>Free delivery</b> on this order.</p>':'';
+  $('freeBar').innerHTML=freeProgressHTML();
   var bagDelivery=$('bagDelivery'), bagDeliveryNote=$('bagDeliveryNote');
-  if(bagDelivery) bagDelivery.textContent=freeDeliveryOn()?'Free delivery':'Calculated at checkout';
-  if(bagDeliveryNote) bagDeliveryNote.textContent=freeDeliveryOn()
-    ?'Payment options appear at checkout.'
-    :'Delivery charge and payment options appear at checkout.';
+  if(bagDelivery) bagDelivery.textContent=(freeDeliveryUnlocked()&&state.cart.length)
+    ?'FREE':'Calculated at checkout';
+  if(bagDeliveryNote) bagDeliveryNote.textContent='';
   if(!state.cart.length){
     box.innerHTML='<div class="empty-state"><h3>Your bag is empty</h3><p>Beautiful pieces are waiting in the edit.</p><a class="btn outline" href="#/shop">Continue shopping</a></div>';
   }else{
@@ -2525,7 +2641,7 @@ function renderWishlist(){
     box.innerHTML='<div class="products">'+items.map(productCardHTML).join('')+'</div>';
   }
   $('wishActions').style.display=items.length?'':'none';
-  $('wishToBag').disabled=!items.some(function(p){return p.stock>0;});
+  $('wishToBag').disabled=!items.some(function(p){return totalStock(p)>0;});
   updateBadges();
 }
 
@@ -2539,7 +2655,7 @@ var quickState=null;
 function renderProductPage(id){
   var p=productById(id); if(!p) return false;
   currentProductId=p.id;
-  quickState={id:p.id,size:p.sizes[Math.min(1,p.sizes.length-1)],colour:p.colour,qty:1,imgIndex:0};
+  quickState={id:p.id,size:firstAvailableSize(p,p.sizes[Math.min(1,p.sizes.length-1)]),colour:p.colour,qty:1,imgIndex:0};
   renderProductDetail();
   return true;
 }
@@ -2623,6 +2739,10 @@ document.addEventListener('keydown',function(e){
 function renderProductDetail(){
   if(!quickState) return;
   var p=productById(quickState.id); if(!p) return;
+  /* If the chosen size sold out (e.g. stock refreshed), move to the
+     first size still available; quantity never exceeds that size. */
+  if(stockForSize(p,quickState.size)<=0) quickState.size=firstAvailableSize(p);
+  quickState.qty=Math.max(1,Math.min(Math.max(1,stockForSize(p,quickState.size)),quickState.qty||1));
   var wished=state.wishlist.indexOf(p.id)>-1;
   $('productPageBody').innerHTML=
     '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span>'
@@ -2636,13 +2756,16 @@ function renderProductDetail(){
     +'<div class="quick-price">'+priceHTML(p)+'</div>'
     +'<p class="quick-desc">'+esc(p.desc||'')+'</p>'
     +'<div class="opt-label">Size <span>'+(p.category==='Bottoms'?'Waist (inch)':'True to size')+(sizeChartButton(p.category)?' · '+sizeChartButton(p.category):'')+'</span></div><div class="opt-row">'
-    + p.sizes.map(function(sz){return '<button type="button" class="opt'+(quickState.size===sz?' active':'')+'" data-qsize="'+esc(sz)+'">'+esc(sz)+'</button>';}).join('')+'</div>'
+    + p.sizes.map(function(sz){ var out=stockForSize(p,sz)<=0;
+        return '<button type="button" class="opt'+(quickState.size===sz&&!out?' active':'')+(out?' out':'')+'" data-qsize="'+esc(sz)+'"'
+          +(out?' disabled aria-disabled="true" aria-label="Size '+esc(sz)+', sold out" title="Sold out"':' aria-pressed="'+(quickState.size===sz)+'"')
+          +'>'+esc(sz)+'</button>'; }).join('')+'</div>'
     +'<div class="opt-label">Colour <span>'+esc(quickState.colour)+'</span></div><div class="opt-row">'
     + p.colours.map(function(c){return '<button type="button" class="opt'+(quickState.colour===c?' active':'')+'" data-qcolour="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+'</div>'
-    +'<div class="opt-label">Quantity <span>'+(p.stock>0?p.stock+' available':'Sold out')+'</span></div>'
+    +'<div class="opt-label">Quantity'+(totalStock(p)<=0?' <span>Sold out</span>':'')+'</div>'
     +'<span class="qty" style="margin:0"><button type="button" data-qqty="-1" aria-label="Decrease quantity">−</button><b>'+quickState.qty+'</b><button type="button" data-qqty="1" aria-label="Increase quantity">+</button></span>'
-    +'<div class="pd-actions"><button type="button" class="btn" id="pdAdd"'+(p.stock<=0?' disabled':'')+'>'+(p.stock<=0?'Sold out':'Add to bag — '+tk(effectivePrice(p)*quickState.qty))+'</button>'
-    +'<button type="button" class="btn outline" id="pdBuy"'+(p.stock<=0?' disabled':'')+'>Buy now</button>'
+    +'<div class="pd-actions"><button type="button" class="btn" id="pdAdd"'+(stockForSize(p,quickState.size)<=0?' disabled':'')+'>'+(totalStock(p)<=0?'Sold out':'Add to bag — '+tk(effectivePrice(p)*quickState.qty))+'</button>'
+    +'<button type="button" class="btn outline" id="pdBuy"'+(stockForSize(p,quickState.size)<=0?' disabled':'')+'>Buy now</button>'
     +'<button type="button" class="wish-btn'+(wished?' on':'')+'" data-pd-wish="'+esc(p.id)+'" aria-label="Toggle wishlist">'+heartSVG()+'</button></div>'
     +'<div class="meta-table"><div><span>Label</span><b>'+esc(p.tag)+'</b></div>'
     +'<div><span>Category</span><b>'+esc(p.category)+'</b></div>'
@@ -2653,27 +2776,31 @@ function renderProductDetail(){
   renderRelated();
   var addBtn=$('pdAdd'), buyBtn=$('pdBuy');
   if(addBtn) addBtn.onclick=function(){
-    if(addToBag(p.id,quickState.size,quickState.colour,quickState.qty)) goTo('#/bag');
+    /* Add to bag only — stay on this page. The bag opens when the
+       customer taps the Bag icon (badge count + toast confirm). */
+    addToBag(p.id,quickState.size,quickState.colour,quickState.qty);
   };
   if(buyBtn) buyBtn.onclick=function(){
     if(addToBag(p.id,quickState.size,quickState.colour,quickState.qty)){
-      checkout={zone:'inside',pay:'cod'}; goTo('#/checkout');
+      checkout={zone:checkout.zone||'inside',pay:'cod',district:checkout.district||''}; goTo('#/checkout');
     }
   };
 }
 </script>
 <script>
 /* ---------- checkout + payment gateway ---------- */
-/* Delivery zones, charges, estimated times, delivery note, COD
-   on/off, advance-charge rule and payment QR codes all come from
-   the admin panel (settings, synced via Firebase). Until admin
-   data arrives the defaults stay: Inside Dhaka ৳60, Outside
-   Dhaka ৳120, free delivery off. Admin switches: inside/outside
-   Dhaka on/off hides that zone at checkout, deliveryChargeOnly
-   shows only the delivery charge there, and freeDeliveryOn turns
-   free delivery on or off — on means every order is delivered
-   free, whatever the amount, with no minimum. Several field-name
-   spellings are accepted so admin data always lands correctly. */
+/* Delivery charges come from the admin panel (settings, synced
+   via Firebase). Checkout asks for the district and the charge
+   follows automatically: settings.deliveryDistricts
+   [{id,name,nameBn,charge,eta,on}] when the admin has saved it
+   ('hide' districts are not offered), otherwise Dhaka = inside
+   charge (default ৳60) and every other district = outside charge
+   (default ৳120). Free delivery: freeDeliveryOn 'show' +
+   freeDeliveryMinAmount = free at/above that amount after coupon
+   (0 = free on every order); 'hide' = no free delivery.
+   deliveryChargeOnly shows only the charge, no district select.
+   Several field-name spellings are accepted so admin data always
+   lands correctly. */
 var PAY_METHODS=[
   {id:'cod',name:'Cash on Delivery',chip:'COD',cls:'cod',sub:'Pay in cash when your parcel arrives'},
   {id:'bkash',name:'bKash',chip:'bKash',cls:'bkash',sub:'Send Money + Transaction ID confirmation'},
@@ -2682,7 +2809,7 @@ var PAY_METHODS=[
   {id:'qr',name:'QR Payment',chip:'QR',cls:'qr',sub:'Scan the QR code to pay'},
   {id:'card',name:'Debit / Credit Card',chip:'Card',cls:'card',sub:'Secure gateway link after confirmation'}
 ];
-var checkout={zone:'inside',pay:'cod'};
+var checkout={zone:'inside',pay:'cod',district:''};
 var lastOrder=null;
 function sPick(){
   var s=state.settings||{}, pools=[s];
@@ -2792,9 +2919,103 @@ function selectedZone(){
   var zones=deliveryZones();
   if(!zones.length)
     return {id:'delivery',name:'Delivery',charge:flatDeliveryCharge()||0,time:'',desc:''};
-  var z=zones.find(function(x){return x.id===checkout.zone;});
-  if(!z){ z=zones[0]; checkout.zone=z.id; }
+  var z=null;
+  if(districtMode()&&checkout.district)
+    z=zones.find(function(x){return zoneKind(x)===districtKind(checkout.district);});
+  if(!z) z=zones.find(function(x){return x.id===checkout.zone;});
+  if(!z) z=zones[0];
+  checkout.zone=z.id;
   return z;
+}
+/* ---------- district select (64 districts, Dhaka first) ---------- */
+var BD_DISTRICTS=[
+  ['dhaka','Dhaka'],['bagerhat','Bagerhat'],['bandarban','Bandarban'],
+  ['barguna','Barguna'],['barishal','Barishal'],['bhola','Bhola'],
+  ['bogura','Bogura'],['brahmanbaria','Brahmanbaria'],['chandpur','Chandpur'],
+  ['chapainawabganj','Chapainawabganj'],['chattogram','Chattogram'],
+  ['chuadanga','Chuadanga'],['coxs-bazar',"Cox's Bazar"],['cumilla','Cumilla'],
+  ['dinajpur','Dinajpur'],['faridpur','Faridpur'],['feni','Feni'],
+  ['gaibandha','Gaibandha'],['gazipur','Gazipur'],['gopalganj','Gopalganj'],
+  ['habiganj','Habiganj'],['jamalpur','Jamalpur'],['jashore','Jashore'],
+  ['jhalokati','Jhalokati'],['jhenaidah','Jhenaidah'],['joypurhat','Joypurhat'],
+  ['khagrachhari','Khagrachhari'],['khulna','Khulna'],['kishoreganj','Kishoreganj'],
+  ['kurigram','Kurigram'],['kushtia','Kushtia'],['lakshmipur','Lakshmipur'],
+  ['lalmonirhat','Lalmonirhat'],['madaripur','Madaripur'],['magura','Magura'],
+  ['manikganj','Manikganj'],['meherpur','Meherpur'],['moulvibazar','Moulvibazar'],
+  ['munshiganj','Munshiganj'],['mymensingh','Mymensingh'],['naogaon','Naogaon'],
+  ['narail','Narail'],['narayanganj','Narayanganj'],['narsingdi','Narsingdi'],
+  ['natore','Natore'],['netrokona','Netrokona'],['nilphamari','Nilphamari'],
+  ['noakhali','Noakhali'],['pabna','Pabna'],['panchagarh','Panchagarh'],
+  ['patuakhali','Patuakhali'],['pirojpur','Pirojpur'],['rajbari','Rajbari'],
+  ['rajshahi','Rajshahi'],['rangamati','Rangamati'],['rangpur','Rangpur'],
+  ['satkhira','Satkhira'],['shariatpur','Shariatpur'],['sherpur','Sherpur'],
+  ['sirajganj','Sirajganj'],['sunamganj','Sunamganj'],['sylhet','Sylhet'],
+  ['tangail','Tangail'],['thakurgaon','Thakurgaon']
+];
+function districtKind(name){ return name==='Dhaka'?'inside':'outside'; }
+function adminDistricts(){
+  var raw=sPick('deliveryDistricts','districts');
+  if(!Array.isArray(raw)||!raw.length) return null;
+  var out=[];
+  raw.forEach(function(d){
+    if(!d||typeof d!=='object') return;
+    var name=String(d.name||'').trim();
+    var charge=Number(d.charge!==undefined?d.charge:d.amount);
+    if(!name||!isFinite(charge)) return;
+    var flag=d.on!==undefined?d.on:(d.enabled!==undefined?d.enabled:d.show);
+    if(!onOff(flag,true)) return; /* 'hide' district: not offered */
+    out.push({id:String(d.id||name.toLowerCase().replace(/[^a-z0-9]+/g,'-')),
+              name:name,charge:Math.max(0,charge),
+              eta:String(d.eta||d.time||'').trim()});
+  });
+  return out.length?out:null;
+}
+/* Districts offered at checkout: the admin list when saved, else
+   all 64 with Dhaka = inside charge, the rest = outside charge. */
+function deliveryDistricts(){
+  var admin=adminDistricts();
+  if(admin) return admin;
+  var zones=deliveryZones();
+  function zoneCharge(kind,def){
+    var z=zones.find(function(x){return zoneKind(x)===kind;});
+    return z?z.charge:def;
+  }
+  var inside=zoneCharge('inside',60), outside=zoneCharge('outside',120);
+  return BD_DISTRICTS.map(function(d){
+    return {id:d[0],name:d[1],charge:d[0]==='dhaka'?inside:outside,eta:''};
+  });
+}
+/* District select replaces the zone buttons. Charge-only mode or
+   districtSelectOn off keeps the old choice; custom admin zones
+   (no district list saved) also keep their buttons. */
+function districtMode(){
+  if(deliveryChargeOnly()) return false;
+  if(!onOff(sPick('districtSelectOn','deliveryDistrictOn','districtDeliveryOn','showDistrictSelect'),true))
+    return false;
+  if(adminDistricts()) return true;
+  var zones=deliveryZones();
+  return zones.length>0&&zones.every(function(z){ return !!zoneKind(z); });
+}
+function selectedDistrict(){
+  if(!checkout.district) return null;
+  return deliveryDistricts().find(function(d){
+    return d.name===checkout.district||d.id===checkout.district;
+  })||null;
+}
+function districtCharge(){
+  var d=selectedDistrict();
+  if(d) return d.charge;
+  var map=sPick('deliveryDistrictCharges','districtCharges');
+  if(map&&typeof map==='object'&&!Array.isArray(map)){
+    var v=Number(map[checkout.district]);
+    if(isFinite(v)) return Math.max(0,v);
+  }
+  return selectedZone().charge;
+}
+function districtOptionsHTML(){
+  return '<option value="">Select district</option>'+deliveryDistricts().map(function(d){
+    return '<option value="'+esc(d.name)+'"'+(checkout.district===d.name?' selected':'')+'>'+esc(d.name)+'</option>';
+  }).join('');
 }
 /* Charge-only mode (admin switch): checkout shows just the delivery
    charge — no inside/outside choice, times or descriptions. */
@@ -2817,24 +3038,63 @@ function effectiveZone(){
     var flat=flatDeliveryCharge();
     if(flat!==null) return {id:'delivery',name:'Delivery',charge:flat,time:'',desc:''};
   }
+  if(districtMode()){
+    var d=selectedDistrict();
+    if(!d) return {id:'',name:'Delivery',charge:0,time:'',desc:''};
+    var z=selectedZone();
+    return {id:districtKind(d.name),name:d.name+' · '+z.name,
+            charge:districtCharge(),time:d.eta||z.time,desc:''};
+  }
   return selectedZone();
 }
-/* Free delivery on/off (admin switch, settings.freeDeliveryOn;
-   off unless switched on). There is no minimum amount: when it
-   is on, delivery is free on every order, whatever the total.
-   Any older threshold fields (freeDeliveryAmount, freeAbove…)
-   still sitting in admin data are ignored. */
+/* Charge is known once a district is picked (or delivery is free);
+   before that the summary asks for the district instead of a price. */
+function deliveryChargeKnown(){
+  return freeDeliveryUnlocked()||!districtMode()||!!selectedDistrict();
+}
+/* Free delivery (admin: settings.freeDeliveryOn 'show'/'hide' +
+   settings.freeDeliveryMinAmount; freeDeliveryAmount / freeAbove
+   mirror the amount). On + amount > 0: free at/above that amount
+   (subtotal after coupon). On + amount 0: free on every order.
+   Off: no free delivery. */
 function freeDeliveryOn(){
-  return onOff(sPick('freeDeliveryOn','freeDeliveryEnabled','freeAboveOn',
+  return onOff(sPick('freeDeliveryOn','freeDeliveryEnabled',
                      'showFreeDelivery','freeDelivery'),false);
 }
-function freeDeliveryUnlocked(){
-  return freeDeliveryOn();
+function freeDeliveryMinAmount(){
+  var v=sPick('freeDeliveryMinAmount','freeDeliveryAmount','freeAbove','freeDeliveryLimit');
+  var n=Number(v);
+  return (v!==undefined&&isFinite(n))?Math.max(0,n):0;
 }
-/* Free-delivery note (sign-in gate and checkout). */
+/* The limit to show customers; 0 when off or free on every order. */
+function freeDeliveryLimit(){
+  return freeDeliveryOn()?freeDeliveryMinAmount():0;
+}
+function payableSubtotal(){ return Math.max(0,cartSubtotal()-couponDiscount()); }
+function freeDeliveryUnlocked(){
+  if(!freeDeliveryOn()) return false;
+  var min=freeDeliveryMinAmount();
+  return min<=0||payableSubtotal()>=min;
+}
+function freeDeliveryRemaining(){
+  var limit=freeDeliveryLimit();
+  return limit>0?Math.max(0,limit-payableSubtotal()):0;
+}
+/* One short line + thin bar; nothing when free delivery is off. */
+function freeProgressHTML(){
+  if(!state.cart.length) return '';
+  if(freeDeliveryUnlocked())
+    return '<p><b>Free delivery</b> on this order.</p>';
+  var limit=freeDeliveryLimit();
+  if(limit<=0) return '';
+  var pct=Math.min(100,Math.round(payableSubtotal()/limit*100));
+  return '<p>Add <b>'+tk(freeDeliveryRemaining())+'</b> more for free delivery.</p>'
+    +'<div class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>';
+}
+/* Free-delivery note (sign-in gate; checkout shows it in the card). */
 function freeDeliveryHTML(){
-  if(!freeDeliveryOn()) return '';
-  return '<div class="delivery-note"><b>Free delivery</b> on this order.</div>';
+  var inner=freeProgressHTML();
+  return inner?'<div class="delivery-note">'+inner+'</div>':'';
 }
 function deliveryNoteText(){
   return String(sPick('deliveryNote','deliveryNotes','deliveryInstruction','deliveryInstructions')||'').trim();
@@ -2925,7 +3185,7 @@ function advanceRule(){
   return 'none';
 }
 function advanceAmount(){
-  if(freeDeliveryOn()) return 0; /* no delivery charge to advance */
+  if(freeDeliveryUnlocked()||!deliveryChargeKnown()) return 0;
   if(checkout.pay!=='cod') return 0;
   var rule=advanceRule();
   if(rule==='none') return 0;
@@ -3029,6 +3289,7 @@ function payMethodById(id){
       || PAY_METHODS[0];
 }
 function normalizeCheckout(){
+  if(checkout.district&&districtMode()&&!selectedDistrict()) checkout.district='';
   selectedZone();
   var methods=payMethods();
   if(methods.length&&!methods.some(function(m){return m.id===checkout.pay;}))
@@ -3172,8 +3433,23 @@ function renderCheckout(){
   var sub=cartSubtotal(), freeUnlocked=freeDeliveryUnlocked();
   var note=deliveryNoteText();
   var chargeOnly=deliveryChargeOnly(), zones=deliveryZones();
+  var byDistrict=districtMode();
   var zonesHTML;
-  if(chargeOnly||!zones.length){
+  if(byDistrict){
+    /* Minimal card: district select + auto charge. No extra text. */
+    var amountHTML=!deliveryChargeKnown()?'—'
+      :(deliveryCharge()===0?'FREE':tk(deliveryCharge()));
+    var progress=freeDeliveryUnlocked()?'':freeProgressHTML();
+    zonesHTML='<div class="delivery-card"><div class="field" id="f-district">'
+      +'<label for="coDistrict">District <span>*</span></label>'
+      +'<div class="delivery-row"><select id="coDistrict">'+districtOptionsHTML()+'</select>'
+      +'<div class="delivery-amount"><b>'+amountHTML+'</b>'
+      +(checkout.district&&zone.time?'<small>'+esc(zone.time)+'</small>':'')
+      +'</div></div>'
+      +'<span class="err-msg">Please select your district.</span></div>'
+      +(progress?'<div class="free-progress">'+progress+'</div>':'')
+      +'</div>';
+  } else if(chargeOnly||!zones.length){
     /* Charge-only mode (or every zone switched off): just the charge. */
     zonesHTML='<div class="delivery-charge-only"><span>Delivery charge</span><b>'
       +(freeUnlocked?'FREE':tk(zone.charge))+'</b></div>';
@@ -3186,7 +3462,7 @@ function renderCheckout(){
       +(freeUnlocked?'<span class="zone-time">Free delivery</span>':'')
       +'</button>';
   }).join('');
-  var deliveryInfo=freeDeliveryHTML();
+  var deliveryInfo=byDistrict?'':freeDeliveryHTML();
   if(!chargeOnly&&note) deliveryInfo+='<div class="delivery-note"><b>Delivery note:</b> '+esc(note)+'</div>';
   /* Methods are sub-buttons (pills); the selected one's detail —
      number, QR icon, TrxID fields — opens in the panel below them. */
@@ -3208,19 +3484,21 @@ function renderCheckout(){
     +'<div class="field" id="f-phone"><label>Mobile number <span>*</span></label><input id="coPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><span class="err-msg">Enter a valid 11-digit mobile number.</span></div></div>'
     +'<div class="field"><label>Email (optional)</label><input id="coEmail" type="email" placeholder="you@example.com" autocomplete="email" value="'+esc(currentUser?currentUser.email:'')+'"></div></div>'
     +'<div class="form-sec"><h4><i>2</i> Delivery address</h4>'
-    +'<div class="zone-row" style="margin-bottom:14px">'+zonesHTML+'</div>'
+    +(byDistrict?zonesHTML:'<div class="zone-row" style="margin-bottom:14px">'+zonesHTML+'</div>')
     +deliveryInfo
     +'<div class="field" id="f-address"><label>Full address <span>*</span></label><textarea id="coAddress" rows="3" placeholder="House, road, area, thana, district"></textarea><span class="err-msg">Please enter your full delivery address.</span></div>'
     +'<div class="field"><label>Order note (optional)</label><input id="coNote" type="text" placeholder="Anything we should know?"></div></div>'
     +'<div class="form-sec"><h4><i>3</i> Payment method</h4><div class="pay-methods" id="payMethods">'+payHTML+'</div></div>'
     +couponHTML()
     +'<button type="submit" class="btn wide" id="placeOrderBtn"'+(methods.length?'':' disabled')+'>'
-    +(advance>0?'Place order — pay '+tk(advance)+' advance':'Place order — '+tk(orderTotal()))+'</button>'
+    +(advance>0?'Place order — pay '+tk(advance)+' advance'
+      :(!deliveryChargeKnown()?'Place order':'Place order — '+tk(orderTotal())))+'</button>'
     +'</form>'
     +'<aside class="summary-card"><h4>Order summary</h4><div id="summaryRows"></div><div class="totals" style="margin-top:16px">'
     +'<div><span>Subtotal</span><b>'+tk(sub)+'</b></div>'
     +(couponDiscount()>0?'<div class="discount"><span>Coupon ('+esc(checkout.couponCode)+')</span><b>−'+tk(couponDiscount())+'</b></div>':'')
-    +'<div><span>Delivery</span><b>'+(deliveryCharge()===0?'FREE':tk(deliveryCharge()))+'</b></div>'
+    +'<div><span>Delivery'+(checkout.district&&byDistrict?'<small>'+esc(checkout.district)+'</small>':'')+'</span><b>'
+    +(!deliveryChargeKnown()?'Select district':(deliveryCharge()===0?'FREE':tk(deliveryCharge())))+'</b></div>'
     +'<div class="grand"><span>Total payable</span><span>'+tk(orderTotal())+'</span></div>'
     +(advance>0?'<div><span>Advance payable now</span><b>'+tk(advance)+'</b></div>'
                +'<div><span>Pay on delivery</span><b>'+tk(orderTotal()-advance)+'</b></div>':'')
@@ -3247,10 +3525,30 @@ function renderCheckout(){
   if(removeBtn) removeBtn.onclick=function(){
     checkout.couponCode=''; couponMsg=''; rerenderKeeping();
   };
+  var districtSelect=$('coDistrict');
+  if(districtSelect) districtSelect.onchange=function(){
+    var keep=keepCheckoutInputs();
+    checkout.district=districtSelect.value;
+    renderCheckout(); restoreCheckoutInputs(keep);
+    var again=$('coDistrict'); if(again) again.focus({preventScroll:true});
+  };
 }
 function fieldError(id,bad){ var f=$(id); if(f) f.classList.toggle('err',!!bad); return !bad; }
 function placeOrder(e){
   e.preventDefault();
+  /* A size may have sold out while it sat in the bag — never take an
+     order for more than that size has left. */
+  var wanted={};
+  for(var ci=0;ci<state.cart.length;ci++){
+    var cx=state.cart[ci], cp=productById(cx.id);
+    if(!cp) continue;
+    var ck=cx.id+'|'+cx.size;
+    wanted[ck]=(wanted[ck]||0)+cx.qty;
+    if(wanted[ck]>stockForSize(cp,cx.size)){
+      toast('Size '+cx.size+' of '+cp.name+' is sold out — please remove it from your bag.');
+      return;
+    }
+  }
   if(CHECKOUT_LOGIN_REQUIRED && !currentUser){
     renderCheckout();
     toast('Please sign in with Google to place your order.');
@@ -3262,6 +3560,7 @@ function placeOrder(e){
   ok=fieldError('f-name',name.length<2)&&ok;
   ok=fieldError('f-phone',!/^01[3-9]\d{8}$/.test(phone))&&ok;
   ok=fieldError('f-address',address.length<8)&&ok;
+  if(districtMode()) ok=fieldError('f-district',!selectedDistrict())&&ok;
   normalizeCheckout();
   var trx='',sender='', advance=advanceAmount();
   var isCustomPay=checkout.pay.indexOf('custom-')===0;
@@ -3292,8 +3591,9 @@ function placeOrder(e){
   if(!ok){
     toast(advanceDetailsBad
       ? 'Please send the '+tk(advance)+' delivery charge first, then enter the Transaction ID and your sender number.'
-      : 'Please complete the highlighted fields');
-    var firstErr=document.querySelector('#checkoutForm .field.err input, #checkoutForm .field.err textarea');
+      : (districtMode()&&!selectedDistrict()?'Please select your district.'
+      : 'Please complete the highlighted fields'));
+    var firstErr=document.querySelector('#checkoutForm .field.err input, #checkoutForm .field.err textarea, #checkoutForm .field.err select');
     if(firstErr){ firstErr.scrollIntoView({behavior:'smooth',block:'center'}); firstErr.focus({preventScroll:true}); }
     return;
   }
@@ -3306,16 +3606,22 @@ function placeOrder(e){
        confirms it (status field in Firestore / admin panel). */
     date:new Date().toISOString(), status:'Pending',
     customer:{name:name,phone:phone,email:email,address:address,zone:effectiveZone().id,
-              zoneName:effectiveZone().name,zoneTime:effectiveZone().time,note:note},
+              zoneName:effectiveZone().name,zoneTime:effectiveZone().time,
+              district:selectedDistrict()?selectedDistrict().name:'',
+              districtName:selectedDistrict()?selectedDistrict().name:'',
+              districtId:selectedDistrict()?selectedDistrict().id:'',note:note},
     account: currentUser?{provider:'google',uid:currentUser.uid,name:currentUser.name,email:currentUser.email}
                          :{provider:'guest',email:email},
     items:items, subtotal:cartSubtotal(), coupon:checkout.couponCode||'', discount:couponDiscount(),
-    delivery:deliveryCharge(), total:orderTotal(),
+    delivery:deliveryCharge(), freeDelivery:freeDeliveryUnlocked(), total:orderTotal(),
     payment:{method:checkout.pay,methodName:payMethodById(checkout.pay).name,trxId:trx,sender:sender,
              advance:advance,advanceRequired:advance>0,
              dueOnDelivery:checkout.pay==='cod'?orderTotal()-advance:0}
   };
-  items.forEach(function(it){ var p=productById(it.id); if(p) p.stock=Math.max(0,p.stock-it.qty); });
+  items.forEach(function(it){ var p=productById(it.id); if(!p) return;
+    var map=parseSizeStock(p);
+    if(map){ map[String(it.size)]=Math.max(0,(map[String(it.size)]||0)-it.qty); p.sizeStock=map; }
+    p.stock=totalStock(p); });
   state.orders.unshift(order);
   checkout.couponCode=''; couponMsg='';
   state.cart=[]; saveState(); updateBadges(); renderCart(); renderProducts();
@@ -3326,7 +3632,7 @@ function placeOrder(e){
 function orderSummaryText(o){
   var payName=o.payment.methodName||payMethodById(o.payment.method).name;
   var zoneName=o.customer.zoneName||(o.customer.zone==='inside'?'Inside Dhaka':'Outside Dhaka');
-  var lines=['Hello SARN., I placed an order on your website.','',
+  var lines=['Hello SARN., I just placed an order on your website.','',
     'Order ID: '+o.id,'Name: '+o.customer.name,'Phone: '+o.customer.phone,
     (o.account&&o.account.email?'Account: '+o.account.email:''),
     'Address: '+o.customer.address+' ('+zoneName+(o.customer.zoneTime?' · '+o.customer.zoneTime:'')+')','',
@@ -3342,9 +3648,11 @@ function orderSummaryText(o){
   if(o.payment.sender) lines.push('Sender number: '+o.payment.sender);
   if(o.customer.note) lines.push('Note: '+o.customer.note);
   lines.push('Status: '+(o.status||'Pending')+((o.status||'Pending')==='Pending'?' (waiting for your confirmation)':''));
+  /* The confirmation question, with the Order ID repeated so it is
+     clear which order is being asked about. */
   lines.push('',o.payment.advance>0
-    ? 'Please verify my advance payment and confirm my order. Thank you!'
-    : 'Please confirm my order. Thank you!');
+    ? 'Please verify my advance payment. Will you confirm my order ('+o.id+')? Please let me know. Thank you!'
+    : 'Will you confirm my order ('+o.id+')? Please let me know. Thank you!');
   return lines.join('\n');
 }
 /* Order status shown on the website: Pending from placement until
@@ -3409,17 +3717,14 @@ function copyOrderId(btn,id){
 function showOrderSuccess(o){
   var payName=o.payment.methodName||payMethodById(o.payment.method).name;
   var status=orderStatus(o);
-  var wa='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(orderSummaryText(o));
   var mark=status==='Pending'?'◷':(status==='Cancelled'?'×':'✓');
   var heading, intro;
   if(status==='Pending'){
     heading='Order placed — pending confirmation';
-    intro='Thank you, '+esc(o.customer.name.split(' ')[0])+'. Your order is placed but <b>not confirmed yet</b>. '
+    intro='Thank you, '+esc(o.customer.name.split(' ')[0])+'. Your order is <b>Pending</b> — not confirmed yet.'
       +(o.payment.advance>0
-        ? 'We will verify your advance delivery charge of <b>'+tk(o.payment.advance)+'</b> (TrxID '+esc(o.payment.trxId||'')+') and confirm your order from our side. '
-        : 'We will check stock and confirm your order from our side. ')
-      +'Until then, your order status stays <b>Pending</b> — this page updates to Confirmed once we confirm it. '
-      +'You can also send the order to our WhatsApp ('+esc(state.settings.whatsapp)+') for a faster confirmation.';
+        ? ' We will verify your advance of <b>'+tk(o.payment.advance)+'</b> and confirm it.'
+        : '');
   } else if(status==='Cancelled'){
     heading='Order cancelled';
     intro='This order has been cancelled. If this is a mistake, please message us on WhatsApp ('+esc(state.settings.whatsapp)+').';
@@ -3434,7 +3739,7 @@ function showOrderSuccess(o){
     +'<p>'+intro+'</p>'
     +'<div class="order-id-card"><small>Your Order ID</small>'
     +'<span class="order-id-value">'+esc(o.id)+'</span>'
-    +'<p>Save this Order ID. Use it on the Orders page to see your order status, or share it on WhatsApp if you need help.</p>'
+    +'<p>Save this Order ID.</p>'
     +'<button type="button" class="order-id-copy" id="copyOrderId">Copy Order ID</button></div>'
     +'<p class="success-total">Total: '+tk(o.total)+' · '+esc(payName)+'</p>'
     +(o.payment.advance>0?'<p>Advance delivery charge sent: <b>'+tk(o.payment.advance)+'</b>'
@@ -3442,7 +3747,6 @@ function showOrderSuccess(o){
         +(o.payment.sender?' · From: <b>'+esc(o.payment.sender)+'</b>':'')
         +' · Due on delivery: <b>'+tk(o.payment.dueOnDelivery)+'</b></p>':'')
     +'<div class="success-actions">'
-    +'<a class="btn wa wide" href="'+wa+'" target="_blank" rel="noopener">Send order on WhatsApp</a>'
     +'<a class="btn outline wide" href="#/orders">View my orders</a>'
     +'<button type="button" class="btn outline wide" id="copyOrder">Copy order summary</button>'
     +'<a class="btn wide" href="#/shop">Continue shopping</a>'
@@ -3767,8 +4071,6 @@ function orderCardHTML(o){
     else if(c.zoneName) deliveryBits.push(esc(c.zoneName));
     if(c.email) deliveryBits.push(esc(c.email));
   }
-  var wa='https://wa.me/'+waNumber()+'?text='
-    +encodeURIComponent('Hello SARN., I want to ask about my order '+o.id+' (status: '+status+').');
   var expanded=!!ordersExpanded[o.id];
   var panelId='order-details-'+String(o.id).replace(/[^A-Za-z0-9_-]/g,'-');
   /* Minimal card: only Order ID, Details, status and total.
@@ -3794,8 +4096,7 @@ function orderCardHTML(o){
         +(p.trxId?' · TrxID: <b>'+esc(p.trxId)+'</b>':'')
         +(p.sender?' · From: <b>'+esc(p.sender)+'</b>':'')+'</p>':'')
     +(deliveryBits.length?'<p class="order-delivery">Deliver to: '+deliveryBits.join(' · ')+'</p>':'')
-    +'<div class="order-card-actions"><button type="button" class="order-id-copy light" data-copy-order-id="'+esc(o.id)+'">Copy Order ID</button>'
-    +'<a class="btn outline" href="'+wa+'" target="_blank" rel="noopener">Ask on WhatsApp</a></div>'
+    +'<div class="order-card-actions"><button type="button" class="order-id-copy light" data-copy-order-id="'+esc(o.id)+'">Copy Order ID</button></div>'
     +'</div>'
     +'</article>';
 }
@@ -3946,11 +4247,43 @@ function positionHeroHotspots(){
   window.addEventListener('resize',positionHeroHotspots);
   if(window.ResizeObserver){ var art=$('heroArt'); if(art) new ResizeObserver(positionHeroHotspots).observe(art); }
 })();
+/* Header logo at the top of the website: the logo image uploaded
+   in the admin panel (settings.logoImage, synced via Firebase)
+   shows here; with no image uploaded, the admin logo text
+   (settings.logoText) shows instead. A broken image falls back
+   to the text so the top never sits empty. */
+function renderBrandLogo(){
+  var el=$('brandName'); if(!el) return;
+  var s=state.settings||{};
+  var text=cleanArrows(s.logoText||s.storeName||'SARN.')||'SARN.';
+  var src=String(s.logoImage||'').trim();
+  if(src && /^(data:image\/|https?:\/\/|assets\/)/i.test(src)){
+    el.setAttribute('aria-label',text+' — Store home');
+    var current=el.querySelector('img.brand-logo-img');
+    if(current && el.dataset.logoSrc===src){ current.alt=text; return; }
+    el.dataset.logoSrc=src;
+    el.textContent='';
+    var img=document.createElement('img');
+    img.className='brand-logo-img';
+    img.alt=text;
+    img.onerror=function(){
+      if(el.dataset.logoSrc!==src) return;
+      el.dataset.logoSrc='';
+      el.textContent=text;
+    };
+    img.src=src;
+    el.appendChild(img);
+  }else{
+    el.dataset.logoSrc='';
+    el.setAttribute('aria-label','Store home');
+    el.textContent=text;
+  }
+}
 function applyContent(){
   var s=state.settings, c=s.content||defaultContent();
   var brand=s.storeName||'SARN.';
   document.title=c.pageTitle||brand;
-  setText('brandName',brand); setText('footerLogo',brand);
+  renderBrandLogo(); setText('footerLogo',brand);
   setText('footerBlurb',s.tagline||'');
   var navTexts=[c.navHome||'Home',c.navShop||'Shop',c.navAbout||'About',c.navContact||'Contact',c.navFaq||'FAQ'];
   document.querySelectorAll('[data-nav]').forEach(function(a){ a.textContent=cleanArrows(navTexts[Number(a.dataset.nav)]||''); });
@@ -4082,7 +4415,11 @@ function applyContent(){
 }
 function deliveryText(){
   var note=deliveryNoteText();
-  return (freeDeliveryOn()?'Free delivery on every order':deliveryZonesText())+'.'+
+  if(freeDeliveryOn()&&freeDeliveryMinAmount()<=0)
+    return 'Free delivery on every order.'+(note?' '+note:'');
+  var limit=freeDeliveryLimit();
+  return deliveryZonesText()+'.'+
+    (limit>0?' Free delivery on orders of '+tk(limit)+' or more.':'')+
     (note?' '+note:'');
 }
 function renderAbout(){
@@ -4115,6 +4452,7 @@ function renderFaq(){
       .replace(/\{inside\}/g,tk(insideZone?insideZone.charge:0))
       .replace(/\{outside\}/g,tk(outsideZone?outsideZone.charge:0))
       .replace(/\{zones\}/g,deliveryZonesText())
+      .replace(/\{freeLimit\}/g,tk(freeDeliveryLimit()))
       .replace(/\{deliveryNote\}/g,deliveryNoteText())
       .replace(/\{payments\}/g,payMethods().map(function(m){return m.name;}).join(', '))
       .replace(/\{whatsapp\}/g,s.whatsapp);
@@ -4133,17 +4471,17 @@ function renderFaq(){
   $('faqList').innerHTML=faqs.map(function(f,i){
     var answer=f.a;
     /* The delivery-charge answer follows the current switches:
-       free delivery on means free on every order (no minimum);
-       a switched-off zone or charge-only mode must not be
-       promised either. Older admin text may still carry the
-       {free} threshold placeholder — it is never shown. */
+       free on every order, or free at/above the limit. A
+       switched-off zone or charge-only mode is not promised. */
     if(/\{(inside|outside|free|zones)\}/.test(answer)){
-      if(freeDeliveryOn())
+      var limit=freeDeliveryLimit();
+      var freeLine=limit>0?' Free delivery on orders of '+tk(limit)+' or more.':'';
+      if(freeDeliveryOn()&&freeDeliveryMinAmount()<=0)
         answer='Delivery is free on every order.';
       else if(deliveryChargeOnly()||!insideZone||!outsideZone)
-        answer='Delivery charge: '+deliveryZonesText()+'.';
+        answer='Delivery charge: '+deliveryZonesText()+'.'+freeLine;
       else
-        answer=answer.replace(/[^.]*\{free\}[^.]*\./g,'').trim();
+        answer=answer.replace(/[^.]*\{free\}[^.]*\./g,'').trim()+freeLine;
     }
     return '<details'+(i===0?' open':'')+'><summary>'+esc(fill(f.q))+'</summary>'
       +'<div class="faq-a">'+esc(scrubPayments(fill(answer)))+'</div></details>';
@@ -4152,7 +4490,22 @@ function renderFaq(){
 }
 function applySettings(){
   var s=state.settings;
-  $('announceBar').textContent=s.announcement;
+  /* Announcement bar link (admin: settings.announcementLink, synced
+     via Firebase). With a link set the whole bar is one tap target:
+     external links (https://..., www...., facebook.com/...) open in
+     a new tab; internal ones (#shop, #/shop, #about...) stay in the
+     site. No link = plain text, exactly as before. */
+  var bar=$('announceBar'), annLink=String(s.announcementLink||'').trim();
+  if(annLink && !/^(javascript|data|vbscript):/i.test(annLink)){
+    if(!/^(#|\/|https?:\/\/|mailto:|tel:)/i.test(annLink))
+      annLink='https://'+annLink.replace(/^\/\//,'');
+    var annHref=normalizeLink(annLink), annExt=/^https?:\/\//i.test(annHref);
+    bar.classList.add('has-link');
+    bar.innerHTML='<a href="'+esc(annHref)+'"'+(annExt?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(s.announcement||'')+'</a>';
+  }else{
+    bar.classList.remove('has-link');
+    bar.textContent=s.announcement||'';
+  }
   applyContent();
   $('footerWa').href='https://wa.me/'+waNumber()+'?text='+encodeURIComponent('Hello SARN., I want to order.');
   var sgWa=$('sgWaLink');
@@ -4278,8 +4631,8 @@ document.addEventListener('click',function(e){
     var line=state.cart.find(function(x){return x.key===qty.dataset.key;});
     if(line){
       var p2=productById(line.id), delta=Number(qty.dataset.qty);
-      var others=state.cart.filter(function(x){return x.id===line.id&&x.key!==line.key;}).reduce(function(s,x){return s+x.qty;},0);
-      if(delta>0&&p2&&others+line.qty+1>p2.stock){ toast('Only '+p2.stock+' in stock'); return; }
+      var others=state.cart.filter(function(x){return x.id===line.id&&String(x.size)===String(line.size)&&x.key!==line.key;}).reduce(function(s,x){return s+x.qty;},0);
+      if(delta>0&&p2&&others+line.qty+1>stockForSize(p2,line.size)){ toast('No more of size '+line.size+' available'); return; }
       line.qty+=delta;
       if(line.qty<=0) state.cart=state.cart.filter(function(x){return x.key!==line.key;});
       saveState(); renderCart();
@@ -4313,14 +4666,17 @@ document.addEventListener('click',function(e){
   if(pay&&checkout.pay!==pay.dataset.pay){
     var keep2=keepCheckoutInputs(); checkout.pay=pay.dataset.pay; renderCheckout(); restoreCheckoutInputs(keep2); return;
   }
-  var qs=t.closest('[data-qsize]'); if(qs&&quickState){ quickState.size=qs.dataset.qsize; renderProductDetail(); return; }
+  var qs=t.closest('[data-qsize]');
+  if(qs&&quickState){ var qp=productById(quickState.id);
+    if(qp&&stockForSize(qp,qs.dataset.qsize)<=0){ toast('Size '+qs.dataset.qsize+' is sold out'); return; }
+    quickState.size=qs.dataset.qsize; renderProductDetail(); return; }
   var qc=t.closest('[data-qcolour]'); if(qc&&quickState){ quickState.colour=qc.dataset.qcolour; renderProductDetail(); return; }
   var qq=t.closest('[data-qqty]');
   if(qq&&quickState){ var p3=productById(quickState.id);
-    quickState.qty=Math.max(1,Math.min(p3?p3.stock:1,quickState.qty+Number(qq.dataset.qqty))); renderProductDetail(); return; }
+    quickState.qty=Math.max(1,Math.min(p3?Math.max(1,stockForSize(p3,quickState.size)):1,quickState.qty+Number(qq.dataset.qqty))); renderProductDetail(); return; }
 });
 function keepCheckoutInputs(){
-  var ids=['coName','coPhone','coEmail','coAddress','coNote','coTrx','coSender','coCoupon'], keep={};
+  var ids=['coName','coPhone','coEmail','coAddress','coNote','coTrx','coSender','coCoupon','coDistrict'], keep={};
   ids.forEach(function(id){ var el=$(id); if(el) keep[id]=el.value; });
   return keep;
 }
@@ -4329,13 +4685,13 @@ function restoreCheckoutInputs(keep){
 }
 $('goCheckout').onclick=function(){
   if(!state.cart.length) return;
-  checkout={zone:'inside',pay:'cod'};
+  checkout={zone:checkout.zone||'inside',pay:'cod',district:checkout.district||''};
   goTo('#/checkout');
 };
 $('wishToBag').onclick=function(){
-  var added=0;
-  state.wishlist.slice().forEach(function(id){ var p=productById(id); if(p&&p.stock>0&&addToBag(id)) added++; });
-  if(added) goTo('#/bag');
+  /* Add to bag only — stay on the wishlist. The bag opens when the
+     customer taps the Bag icon. */
+  state.wishlist.slice().forEach(function(id){ var p=productById(id); if(p&&totalStock(p)>0) addToBag(id); });
 };
 $('menuBtn').onclick=function(){
   if($('mobileMenu').classList.contains('open')){ closeMobileMenu(); return; }
