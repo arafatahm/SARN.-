@@ -1400,9 +1400,16 @@ function toast(msg){
    until the Orders section is opened. Known/seen ids are kept in
    this browser so orders that arrive while the page is closed still
    badge (and ring) on the next open, without re-alerting old ones.
-   There is no push service: with the page closed nothing can ring. */
+   Closed-app alerts come from push: the native app registers for
+   FCM push (see the push module with the Firebase code below) and
+   its token is saved to Firestore adminTokens, where the order
+   sender picks it up. Polling above remains the in-app fallback. */
 var ORDER_ALERT_KEY = 'sarn_order_alerts_v1';
 var orderKnownIds = {}, orderSeenIds = {}, sessionNewOrderIds = {};
+/* Set by the push module: when a push already rang for an order, the
+   poll that follows must not ring a second time; and a push tapped
+   while the PIN gate is up opens Orders right after unlock. */
+var pushAnnouncedAt = 0, pushOpenOrdersPending = false;
 var orderAlertBaselinePending = false, orderAlertUnlocked = false;
 var orderToastTimer = null, orderAudioCtx = null;
 (function loadOrderAlertState(){
@@ -1532,6 +1539,9 @@ function announceNewOrders(list){
     : list.length + 'টা নতুন অর্ডার এসেছে';
   var sub = [first.id, c.name, tk(first.total)].filter(Boolean).join(' · ')
     + (list.length > 1 ? ' · আরও ' + (list.length - 1) + 'টা' : '');
+  /* A push for this order just rang (foreground push handler) —
+     the badge is already updated; don't ring/toast twice. */
+  if(Date.now() - pushAnnouncedAt < 15000) return;
   playOrderSound();
   vibrateOrder();
   showOrderToast(title, sub + ' — দেখতে চাপুন');
@@ -1602,10 +1612,13 @@ function requestOrderNotifications(){
 }
 $('orderBellBtn').addEventListener('click', function(){
   primeOrderSound();
-  /* No dashboard panel any more: the bell tap is also the moment to
-     ask for browser-notification permission, but only while it has
-     never been answered — no repeat prompts or toasts after that. */
-  if(notificationPermission() === 'default') requestOrderNotifications();
+  /* In the native app the bell tap (re)registers for push — that is
+     what rings with the app closed; the WebView has no browser
+     Notification. In a browser, ask for notification permission,
+     but only while it has never been answered. */
+  if(typeof pushPlugin === 'function' && pushPlugin())
+    initPushNotifications(true);
+  else if(notificationPermission() === 'default') requestOrderNotifications();
   hideOrderToast();
   showView('orders');
 });
@@ -1774,6 +1787,14 @@ function unlock(){
   window.scrollTo(0,0);
   if(typeof startOrderPolling === 'function') startOrderPolling();
   if(typeof pullSubscribersFromFirebase === 'function') pullSubscribersFromFirebase();
+  /* Register this phone for push (permission asked once; after that
+     silent) so new orders ring even with the app closed. */
+  if(typeof initPushNotifications === 'function') initPushNotifications(false);
+  /* A push tapped before unlock lands straight on Orders. */
+  if(pushOpenOrdersPending){
+    pushOpenOrdersPending = false;
+    showView('orders');
+  }
   var gate = $('gate');
   gate.classList.remove('unlocking');
   void gate.offsetWidth; /* restart the lock animation cleanly */
@@ -5358,6 +5379,8 @@ function fbSignIn(){
       fbSaveSession(res.j.refreshToken || '', email);
       renderOrderAlerts();
       if(orderAlertUnlocked) startOrderPolling(); /* order news starts right away */
+      /* A push token waiting on login can now be saved to Firebase. */
+      if(typeof savePushTokenToFirebase === 'function') savePushTokenToFirebase(false);
       state.settings.firebaseAdminEmail = email;
       if(pwEl) pwEl.value = '';
       setFbStatus('ok', 'Admin login হয়েছে — এখন থেকে Save করলেই নিজে নিজে Firebase-এ যাবে। আলাদা করে “Firebase-এ পাঠান” চাপতে হবে না, পেজ বন্ধ করে আবার খুললেও login থেকে যাবে।');
@@ -5716,6 +5739,16 @@ function renderFirebase(){
     + '<button class="btn ghost" type="button" id="pushFbBtn">Firebase-এ পাঠান ↑</button>'
     + '<button class="btn ghost" type="button" id="pullFbBtn">Firebase থেকে আনুন ↓</button>'
     + '</div>'
+    + '</div>'
+    + '<div class="panel"><h3>Push notification</h3>'
+    + '<p class="sub">অ্যাপ বন্ধ থাকলেও নতুন অর্ডারের notification পেতে এই ফোনটা register করুন।</p>'
+    + '<p class="help" id="pushStatusBox" style="margin-bottom:14px">' + esc(pushStatusText()) + '</p>'
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">'
+    + '<button class="btn" type="button" id="pushEnableBtn">Notification চালু করুন</button>'
+    + '</div>'
+    + '<p class="sub">Firestore Rules-এ এই অংশটা যোগ করে Publish করুন:</p>'
+    + '<pre class="rules-box" id="pushRules">match /adminTokens/{doc} {\n  allow read, write: if request.auth != null;\n}</pre>'
+    + '<button class="btn ghost small" type="button" id="copyPushRulesBtn">Copy rules</button>'
     + '</div>';
 
   $('saveFbBtn').addEventListener('click', function(){
@@ -5741,7 +5774,233 @@ function renderFirebase(){
   $('testFbBtn').addEventListener('click', function(){ collectSettings(); testFirebase(); });
   $('pushFbBtn').addEventListener('click', function(){ collectSettings(); pushToFirebase(true); });
   $('pullFbBtn').addEventListener('click', function(){ collectSettings(); pullFromFirebase(); });
+  $('pushEnableBtn').addEventListener('click', function(){ initPushNotifications(true); });
+  $('copyPushRulesBtn').addEventListener('click', function(){
+    copyText($('pushRules').textContent.trim(), 'Rules copy হয়েছে');
+  });
 }
+/* ---------- push notifications (closed-app order alerts) ----------
+   In the native APK, @capacitor/push-notifications registers this
+   phone with FCM. The token is saved to Firestore adminTokens/{id}
+   (admin login required, see the Rules snippet in the Firebase
+   section) so the order sender can push to it when a new order is
+   created — that is what rings with the app fully closed. The
+   sender itself runs outside this page (it needs Firebase server
+   credentials, which must never ship in the app); this page's job
+   is permission + registration + keeping the token fresh.
+   Registration runs on every unlock (silent once permission is
+   granted, so a rotated token re-saves itself), from the bell, and
+   from the Firebase section's button. In a plain browser there is
+   no plugin and the in-app polling alerts remain as they were. */
+var PUSH_TOKEN_KEY = 'sarn_push_token_v1';
+var PUSH_ASKED_KEY = 'sarn_push_asked_v1';
+var pushState = {status:'unknown', token:'', detail:''};
+var pushListenersAdded = false, pushManualPending = false;
+try{ pushState.token = localStorage.getItem(PUSH_TOKEN_KEY) || ''; }catch(e){}
+function pushPlugin(){
+  return (window.Capacitor && window.Capacitor.Plugins
+    && window.Capacitor.Plugins.PushNotifications) || null;
+}
+function pushPlatform(){
+  try{
+    if(window.Capacitor && window.Capacitor.getPlatform)
+      return String(window.Capacitor.getPlatform() || '');
+  }catch(e){}
+  return '';
+}
+function pushStatusText(){
+  switch(pushState.status){
+    case 'saved':
+      return '✓ চালু আছে — এই ফোনের token Firebase-এ save হয়েছে। অ্যাপ বন্ধ থাকলেও নতুন অর্ডারের notification আসবে।';
+    case 'registering':
+      return 'Register করা হচ্ছে…';
+    case 'need-login':
+      return 'Permission হয়েছে — Firebase-এ Admin login হলেই token save হয়ে যাবে।';
+    case 'rules':
+      return 'Token পাওয়া গেছে, কিন্তু save হয়নি — নিচের Rules অংশটা যোগ করে Publish করুন, তারপর আবার “Notification চালু করুন” চাপুন।';
+    case 'denied':
+      return 'Notification বন্ধ আছে — ফোনের Settings → Apps → SARN Admin → Notifications চালু করুন, তারপর আবার চাপুন।';
+    case 'prompt':
+      return 'এখনো চালু হয়নি — “Notification চালু করুন” চাপুন।';
+    case 'error':
+      return 'Register হয়নি' + (pushState.detail ? ' (' + pushState.detail + ')' : '')
+        + ' — ইন্টারনেট দেখে আবার চাপুন।';
+    case 'no-plugin':
+      return 'এই APK version-এ push নেই — push plugin সহ নতুন APK build install করতে হবে।';
+    case 'browser':
+      return 'Browser-এ push হয় না — Admin app-এ খুললে এখান থেকে চালু হবে।';
+    default:
+      if(pushPlugin()) return 'এখনো চালু হয়নি — “Notification চালু করুন” চাপুন।';
+      return window.Capacitor
+        ? 'এই APK version-এ push নেই — push plugin সহ নতুন APK build install করতে হবে।'
+        : 'Browser-এ push হয় না — Admin app-এ খুললে এখান থেকে চালু হবে।';
+  }
+}
+function updatePushStatusUI(){
+  var box = $('pushStatusBox');
+  if(box) box.textContent = pushStatusText();
+}
+function setPushStatus(status, detail){
+  pushState.status = status;
+  pushState.detail = detail || '';
+  updatePushStatusUI();
+}
+/* Stable doc id per token, so re-registering updates the same
+   adminTokens document instead of piling up duplicates. */
+function pushTokenDocId(token){
+  var h1 = 5381, h2 = 52711;
+  for(var i = 0; i < token.length; i++){
+    var c = token.charCodeAt(i);
+    h1 = (((h1 << 5) + h1) + c) >>> 0;
+    h2 = (((h2 << 5) + h2) ^ c) >>> 0;
+  }
+  return 'dev-' + h1.toString(36) + h2.toString(36) + '-' + token.length;
+}
+function savePushTokenToFirebase(manual){
+  if(!pushState.token) return;
+  if(!fbConfigured() || !fbHasSession()){
+    setPushStatus('need-login');
+    if(manual) toast('আগে Firebase-এ Admin login করুন — তারপর token save হবে');
+    return;
+  }
+  var token = pushState.token;
+  var url = 'https://firestore.googleapis.com/v1/projects/'
+    + encodeURIComponent(state.settings.firebaseProjectId.trim())
+    + '/databases/(default)/documents/adminTokens/'
+    + encodeURIComponent(pushTokenDocId(token))
+    + '?key=' + encodeURIComponent(state.settings.firebaseApiKey.trim());
+  ensureFbAuth().then(function(){
+    var headers = {'Content-Type':'application/json'};
+    Object.assign(headers, fbAuthHeaders());
+    return fetch(url, {
+      method:'PATCH', headers:headers,
+      body:JSON.stringify({fields:{
+        token:{stringValue:token},
+        platform:{stringValue:pushPlatform() || 'android'},
+        email:{stringValue:fbSessionEmail || ''},
+        updatedAt:{stringValue:new Date().toISOString()}
+      }})
+    });
+  }).then(function(r){
+    if(r.ok){
+      setPushStatus('saved');
+      if(manual) toast('Push notification চালু হয়েছে ✓');
+    } else if(r.status === 403){
+      setPushStatus('rules');
+      if(manual) toast('Rules-এ adminTokens অংশটা যোগ করে Publish করুন');
+    } else {
+      setPushStatus('error', 'Firebase ' + r.status);
+      if(manual) toast('Token save হয়নি — আবার চেষ্টা করুন');
+    }
+  }).catch(function(){
+    setPushStatus('error', 'ইন্টারনেট নেই');
+    if(manual) toast('Token save হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন');
+  });
+}
+function addPushListeners(plugin){
+  if(pushListenersAdded) return;
+  pushListenersAdded = true;
+  plugin.addListener('registration', function(token){
+    var value = token && token.value ? String(token.value) : '';
+    if(!value){ setPushStatus('error', 'token পাওয়া যায়নি'); return; }
+    pushState.token = value;
+    try{ localStorage.setItem(PUSH_TOKEN_KEY, value); }catch(e){}
+    var manual = pushManualPending;
+    pushManualPending = false;
+    savePushTokenToFirebase(manual);
+  });
+  plugin.addListener('registrationError', function(err){
+    var manual = pushManualPending;
+    pushManualPending = false;
+    setPushStatus('error', err && err.error ? String(err.error) : '');
+    if(manual) toast('Notification register হয়নি — আবার চেষ্টা করুন');
+  });
+  /* Push arriving while the app is open: Android shows no tray
+     notification then, so ring + toast here and pull the order in.
+     pushAnnouncedAt stops the poll from ringing a second time. */
+  plugin.addListener('pushNotificationReceived', function(n){
+    pushAnnouncedAt = Date.now();
+    playOrderSound();
+    vibrateOrder();
+    var title = (n && n.title) || 'নতুন অর্ডার এসেছে';
+    var body = (n && n.body) || '';
+    showOrderToast(title, body ? body + ' — দেখতে চাপুন' : 'দেখতে চাপুন');
+    if(typeof pollOrdersNow === 'function') pollOrdersNow(true);
+  });
+  /* Tapping the tray notification opens Orders — after the PIN
+     gate if the app was locked when it was tapped. */
+  plugin.addListener('pushNotificationActionPerformed', function(){
+    if(orderAlertUnlocked){
+      hideOrderToast();
+      showView('orders');
+      if(typeof pollOrdersNow === 'function') pollOrdersNow(true);
+    } else {
+      pushOpenOrdersPending = true;
+    }
+  });
+}
+function registerPush(plugin, manual){
+  pushManualPending = !!manual;
+  setPushStatus('registering');
+  function go(){
+    Promise.resolve(plugin.register()).catch(function(err){
+      pushManualPending = false;
+      setPushStatus('error', err && err.message ? String(err.message) : '');
+      if(manual) toast('Notification register হয়নি — আবার চেষ্টা করুন');
+    });
+  }
+  /* High-importance channel so order pushes pop up with sound and
+     vibration on Android 8+; the sender targets channel
+     "sarn_orders". Channel creation is Android-only and optional —
+     registration proceeds either way. */
+  if(pushPlatform() === 'android' && typeof plugin.createChannel === 'function'){
+    Promise.resolve(plugin.createChannel({
+      id:'sarn_orders',
+      name:'নতুন অর্ডার',
+      description:'নতুন অর্ডার এলে notification',
+      importance:5,
+      visibility:1,
+      vibration:true
+    })).then(go, go);
+  } else go();
+}
+function initPushNotifications(manual){
+  var plugin = pushPlugin();
+  if(!plugin){
+    setPushStatus(window.Capacitor ? 'no-plugin' : 'browser');
+    if(manual) toast(window.Capacitor
+      ? 'এই APK version-এ push নেই — নতুন APK build লাগবে'
+      : 'Browser-এ push হয় না — Admin app-এ চালু করুন');
+    return;
+  }
+  addPushListeners(plugin);
+  function askPermission(){
+    /* Ask once automatically; after a refusal only the bell /
+       button (manual) asks again — no prompt on every unlock. */
+    var asked = false;
+    try{ asked = !!localStorage.getItem(PUSH_ASKED_KEY); }catch(e){}
+    if(!manual && asked){ setPushStatus('prompt'); return; }
+    try{ localStorage.setItem(PUSH_ASKED_KEY, '1'); }catch(e){}
+    Promise.resolve(plugin.requestPermissions()).then(function(res){
+      if(res && res.receive === 'granted') registerPush(plugin, manual);
+      else{
+        setPushStatus('denied');
+        if(manual) toast('Notification বন্ধ আছে — ফোনের Settings থেকে চালু করুন');
+      }
+    }).catch(function(){ registerPush(plugin, manual); });
+  }
+  if(typeof plugin.checkPermissions !== 'function'){ askPermission(); return; }
+  Promise.resolve(plugin.checkPermissions()).then(function(res){
+    var perm = res && res.receive;
+    if(perm === 'granted') registerPush(plugin, manual);
+    else if(perm === 'denied'){
+      setPushStatus('denied');
+      if(manual) toast('Notification বন্ধ আছে — ফোনের Settings থেকে চালু করুন');
+    }
+    else askPermission(); /* 'prompt' / 'prompt-with-rationale' */
+  }).catch(function(){ askPermission(); });
+}
+
 /* ---------- subscribers (Firestore subscribers collection + local) ---------- */
 var subsStatus = '';
 var subsPulling = false;
