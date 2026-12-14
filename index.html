@@ -1352,10 +1352,9 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
   <div class="page" id="page-orders">
     <section class="section page-section">
       <div class="section-head">
-        <div><span class="eyebrow">Track your order</span><h1 class="page-title">Orders<span class="count" id="ordersHeadCount">0</span></h1></div>
+        <div><h1 class="page-title">Orders<span class="count" id="ordersHeadCount">0</span></h1></div>
         <a class="subtle-link" href="#/shop">Continue shopping</a>
       </div>
-      <p class="page-intro" style="margin:-12px 0 30px">See the current status of your orders — Pending, Confirmed, Shipped or Delivered. Tap <b>Details</b> beside an Order ID for the full order information and status tracker. This page refreshes on its own while you watch it.</p>
       <div id="ordersBody"></div>
     </section>
   </div>
@@ -3449,13 +3448,15 @@ function showOrderSuccess(o){
   $('copyOrderId').onclick=function(){ copyOrderId(this,o.id); };
   refreshOrderStatus(o); /* pick up the admin's confirmation, if any */
 }
-/* ---------- Orders page: current status of the customer's orders ----------
-   Shows orders saved on this device plus, when signed in with Google,
-   every order in Firestore under the signed-in email — so orders
-   placed on another device show up too. Anyone can also track one
-   order with its Order ID + the phone number used at checkout.
-   Statuses come from the order's Firestore `status` field, which the
-   admin panel sets (Pending / Confirmed / Shipped / Delivered /
+/* ---------- Orders page: only the signed-in account's orders ----------
+   Orders belong to the Google account that placed them. Signed out,
+   or signed in with a different account, no earlier orders show:
+   device copies of other accounts' orders are cleared on logout /
+   account change, and Firestore orders load only for the signed-in
+   email. Anyone can still track one order with its Order ID + the
+   phone number used at checkout (kept for this session only, never
+   saved on the device). Statuses come from the order's Firestore
+   `status` field (Pending / Confirmed / Shipped / Delivered /
    Cancelled); the page re-checks every 30 seconds while open. */
 var ordersRemote=[];          /* orders fetched from Firestore by email */
 var ordersRemoteFor='';       /* email ordersRemote was loaded for */
@@ -3464,6 +3465,28 @@ var ordersFetching=false;
 var ordersUpdatedAt=0;
 var ordersLookupId='', ordersLookupPhone='', ordersLookupMsg='', ordersLookupErr=false, ordersLookingUp=false;
 var ordersExpanded={};        /* order id -> true while its Details panel is open (survives status refreshes) */
+var ordersLookupResult=null;  /* order tracked by ID + phone, this session only */
+var lastAuthUid=undefined;    /* uid the orders state was last scoped to */
+function normEmail(e){ return String(e||'').trim().toLowerCase(); }
+/* An order is the signed-in customer's only when its Google uid
+   matches; older/guest orders without a uid match on the account
+   (or checkout) email. Signed out, nothing matches. */
+function orderBelongsToCurrentUser(o){
+  if(!currentUser||!o) return false;
+  var a=o.account||{}, c=o.customer||{};
+  if(a.uid) return !!currentUser.uid && a.uid===currentUser.uid;
+  var email=normEmail(currentUser.email);
+  return !!email && (normEmail(a.email)===email || normEmail(c.email)===email);
+}
+function ownLocalOrders(){ return (state.orders||[]).filter(orderBelongsToCurrentUser); }
+/* Drop every device copy that is not the signed-in account's
+   (all of them on logout), so the next account never sees them. */
+function pruneDeviceOrders(){
+  var before=(state.orders||[]).length;
+  state.orders=ownLocalOrders();
+  if(lastOrder && !orderBelongsToCurrentUser(lastOrder)) lastOrder=null;
+  if(state.orders.length!==before) saveState();
+}
 function fsAuthToken(){
   return (typeof firebaseAuth!=='undefined'&&firebaseAuth&&firebaseAuth.currentUser)
     ? firebaseAuth.currentUser.getIdToken().catch(function(){ return null; })
@@ -3507,6 +3530,33 @@ function fetchOrderDoc(id,maskFields){
     return r.json();
   }).then(function(doc){ return doc?normalizeRemoteOrder(doc):null; });
 }
+/* Track one order: Firestore matches ID + phone together, so the
+   stored phone (and name/address/TrxID/sender) is never returned
+   to the browser — only the status-card fields come back. */
+function fetchOrderByIdAndPhone(id,phone){
+  var cfg=firebaseConfig();
+  if(!cfg||typeof fetch!=='function') return Promise.reject(new Error('offline'));
+  var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)
+    +'/databases/(default)/documents:runQuery?key='+encodeURIComponent(cfg.apiKey);
+  var fields=['id','status','date','items','subtotal','discount','coupon','delivery','total',
+              'payment.method','payment.methodName','payment.advance','payment.dueOnDelivery',
+              'customer.zoneName'];
+  var body={structuredQuery:{
+    select:{fields:fields.map(function(f){ return {fieldPath:f}; })},
+    from:[{collectionId:cfg.ordersCollection}],
+    where:{compositeFilter:{op:'AND',filters:[
+      {fieldFilter:{field:{fieldPath:'id'},op:'EQUAL',value:{stringValue:id}}},
+      {fieldFilter:{field:{fieldPath:'customer.phone'},op:'EQUAL',value:{stringValue:phone}}}
+    ]}},
+    limit:1
+  }};
+  return fsFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('Firestore '+r.status); return r.json(); })
+    .then(function(rows){
+      var row=(Array.isArray(rows)?rows:[]).find(function(x){ return x&&x.document; });
+      return row?normalizeRemoteOrder(row.document):null;
+    });
+}
 function fetchOrdersByField(fieldPath,email){
   var cfg=firebaseConfig();
   var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)
@@ -3527,8 +3577,10 @@ function fetchOrdersByField(fieldPath,email){
    status and totals; local detail fills any gaps), newest first. */
 function mergedOrders(){
   var byId={}, list=[];
-  (state.orders||[]).forEach(function(o){ if(o&&o.id) byId[o.id]=o; });
-  ordersRemote.forEach(function(o){
+  ownLocalOrders().forEach(function(o){ if(o&&o.id) byId[o.id]=o; });
+  var remote=(currentUser && normEmail(ordersRemoteFor)===normEmail(currentUser.email))
+    ? ordersRemote.filter(orderBelongsToCurrentUser) : [];
+  remote.forEach(function(o){
     var local=byId[o.id];
     if(!local){ byId[o.id]=o; return; }
     var merged={};
@@ -3551,6 +3603,8 @@ function mergedOrders(){
     byId[o.id]=merged;
     local.status=orderStatus(o); /* keep the on-device copy in step */
   });
+  if(ordersLookupResult && ordersLookupResult.id && !byId[ordersLookupResult.id])
+    byId[ordersLookupResult.id]=ordersLookupResult;
   Object.keys(byId).forEach(function(id){ list.push(byId[id]); });
   list.sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
   return list;
@@ -3567,6 +3621,7 @@ function refreshOrdersPage(force){
       fetchOrdersByField('account.email',email).catch(function(){ return null; }),
       fetchOrdersByField('customer.email',email).catch(function(){ return null; })
     ]).then(function(res){
+      if(normEmail(currentUser&&currentUser.email)!==normEmail(email)) return; /* account changed mid-fetch */
       if(res[0]===null&&res[1]===null) throw new Error('Firestore');
       var byId={};
       res.forEach(function(list){ (list||[]).forEach(function(o){ byId[o.id]=o; }); });
@@ -3574,9 +3629,8 @@ function refreshOrdersPage(force){
       ordersRemoteFor=email; ordersRemoteState='loaded';
     }));
   }
-  /* Orders saved on this device that the email lookup may not cover
-     (guest orders, another account): refresh each status by ID. */
-  (state.orders||[]).slice(0,20).forEach(function(o){
+  /* This account's device copies: refresh each status by ID. */
+  ownLocalOrders().slice(0,20).forEach(function(o){
     if(!o||!o.id) return;
     if(orderStatus(o)==='Delivered'||orderStatus(o)==='Cancelled') return;
     jobs.push(fetchOrderDoc(o.id,['status']).then(function(remote){
@@ -3589,64 +3643,67 @@ function refreshOrdersPage(force){
   Promise.all(jobs).then(function(){
     ordersUpdatedAt=Date.now(); saveState();
   }).catch(function(){
-    if(email) ordersRemoteState='error';
+    if(email && normEmail(currentUser&&currentUser.email)===normEmail(email))
+      ordersRemoteState='error';
   }).then(function(){
     ordersFetching=false;
     if(currentRoute==='orders') renderOrders();
   });
 }
-/* Sign-in/out while watching the Orders page: reload the list. */
+/* Logout or account change: clear the previous account's orders
+   from this device and from memory, then reload for the new one. */
 function onOrdersAuthChanged(){
-  if(!currentUser){ ordersRemote=[]; ordersRemoteFor=''; ordersRemoteState=''; }
+  var uid=currentUser?currentUser.uid:null;
+  if(uid!==lastAuthUid){
+    lastAuthUid=uid;
+    pruneDeviceOrders();
+    ordersRemote=[]; ordersRemoteFor=''; ordersRemoteState='';
+    ordersUpdatedAt=0; ordersExpanded={}; ordersLookupResult=null;
+    ordersLookupId=''; ordersLookupPhone='';
+    ordersLookupMsg=''; ordersLookupErr=false;
+    if(currentRoute==='order' && typeof route==='function') route(true);
+  }
   if(currentRoute==='orders'){ renderOrders(); refreshOrdersPage(true); }
 }
-function phoneDigits(p){ return String(p||'').replace(/\D/g,'').slice(-11); }
 function lookupOrder(){
   var idEl=$('ordersLookupId'), phEl=$('ordersLookupPhone');
   var id=(idEl?idEl.value:'').trim().toUpperCase();
   var phone=(phEl?phEl.value:'').replace(/[\s-]/g,'');
   ordersLookupId=id; ordersLookupPhone=phone;
   if(!id){
-    ordersLookupMsg='Enter your Order ID — it looks like SARN-XXXXXX.';
+    ordersLookupMsg='Enter your Order ID.';
     ordersLookupErr=true; renderOrders(); return;
   }
   if(!/^01[3-9]\d{8}$/.test(phone)){
-    ordersLookupMsg='Enter the 11-digit phone number you used for the order.';
+    ordersLookupMsg='Enter your 11-digit phone number.';
     ordersLookupErr=true; renderOrders(); return;
   }
   if(ordersLookingUp) return;
-  ordersLookingUp=true; ordersLookupErr=false; ordersLookupMsg='Looking up your order…';
+  ordersLookingUp=true; ordersLookupErr=false; ordersLookupMsg='Checking…'; ordersLookupResult=null;
   renderOrders();
   var tries=[id];
   if(id.indexOf('SARN-')!==0) tries.push('SARN-'+id);
-  /* Only what the status card needs, plus the phone to verify the
-     order belongs to the person asking. Name, address, TrxID and
-     sender number are never requested. */
-  var fields=['status','date','items','subtotal','discount','coupon','delivery','total',
-              'payment.method','payment.methodName','payment.advance','payment.dueOnDelivery',
-              'customer.phone','customer.zoneName'];
   function attempt(i){
     if(i>=tries.length) return Promise.resolve(null);
-    return fetchOrderDoc(tries[i],fields).then(function(o){ return o||attempt(i+1); });
+    return fetchOrderByIdAndPhone(tries[i],phone).then(function(o){ return o||attempt(i+1); });
   }
   attempt(0).then(function(o){
     ordersLookingUp=false;
-    if(!o||phoneDigits(o.customer&&o.customer.phone)!==phoneDigits(phone)){
+    if(!o){
       ordersLookupErr=true;
-      ordersLookupMsg='No order found with that Order ID and phone number. Please check both and try again.';
+      ordersLookupMsg='No order found. Check the ID and phone number.';
     }else{
-      var existing=(state.orders||[]).find(function(x){ return x.id===o.id; });
-      if(existing) existing.status=orderStatus(o);
-      else state.orders.unshift(o); /* keep it trackable on this device */
+      var existing=ownLocalOrders().find(function(x){ return x.id===o.id; });
+      if(existing){ existing.status=orderStatus(o); saveState(); }
+      ordersLookupResult=o; /* session only — never saved on the device */
       ordersExpanded[o.id]=true; /* open the found order's details + status tracker */
-      saveState();
       ordersLookupErr=false;
-      ordersLookupMsg='Order '+o.id+' found — current status: '+orderStatus(o)+'. It is now in your orders below.';
+      ordersLookupMsg='Order '+o.id+' — '+orderStatus(o)+'.';
     }
     renderOrders();
   }).catch(function(){
     ordersLookingUp=false; ordersLookupErr=true;
-    ordersLookupMsg='We could not load your order right now. Check your connection and try again.';
+    ordersLookupMsg='Could not load. Check your connection and try again.';
     renderOrders();
   });
 }
@@ -3665,12 +3722,12 @@ function orderDue(o){
 function orderStatusNote(o){
   var status=orderStatus(o), p=o.payment||{};
   if(status==='Pending') return p.advance>0
-    ? 'Your order is placed but not confirmed yet. We will verify your advance delivery charge of '+tk(p.advance)+' and confirm your order — until then the status stays Pending.'
-    : 'Your order is placed but not confirmed yet. We will check stock and confirm it — until then the status stays Pending.';
-  if(status==='Confirmed') return 'Your order is confirmed and being prepared. We will call you before dispatch.';
-  if(status==='Shipped') return 'Your order is on its way. Please keep your phone nearby — the delivery rider will call you.';
-  if(status==='Delivered') return 'Delivered. Thank you for shopping with SARN.';
-  return 'This order has been cancelled. If this is a mistake, message us on WhatsApp.';
+    ? 'Awaiting verification of your '+tk(p.advance)+' advance.'
+    : 'Awaiting confirmation.';
+  if(status==='Confirmed') return 'Confirmed — being prepared.';
+  if(status==='Shipped') return 'On its way — keep your phone nearby.';
+  if(status==='Delivered') return 'Delivered.';
+  return 'Cancelled — message us on WhatsApp if this is a mistake.';
 }
 function orderCardHTML(o){
   var status=orderStatus(o), p=o.payment||{}, c=o.customer||{};
@@ -3745,16 +3802,15 @@ function renderOrders(){
   if(currentUser){
     accountHTML='<div class="orders-account"><p>Signed in as <b>'
       +esc(currentUser.email||currentUser.name||'your Google account')
-      +'</b> — orders placed with this account appear below, on any device.</p></div>';
+      +'</b></p></div>';
   }else if(!authResolved&&firebaseConfig()){
     accountHTML='<div class="orders-account"><p>Checking your sign-in…</p></div>';
   }else{
-    accountHTML='<div class="orders-account"><p><b>Sign in with Google</b> to see every order placed with your account, even from another device. Orders placed on this device are shown below either way.</p>'
+    accountHTML='<div class="orders-account"><p><b>Sign in</b> to see your orders.</p>'
       +'<button type="button" class="btn" id="ordersGoogleLogin">Login with Google</button></div>';
   }
   var lookupHTML='<form class="orders-lookup" id="ordersLookupForm">'
     +'<h3>Track an order</h3>'
-    +'<p>Ordered as a guest, or on another device? Enter your Order ID and the phone number you used at checkout.</p>'
     +'<div class="orders-lookup-row">'
     +'<div class="field"><label for="ordersLookupId">Order ID</label>'
     +'<input id="ordersLookupId" type="text" placeholder="SARN-XXXXXX" autocomplete="off" value="'+esc(ordersLookupId)+'"></div>'
@@ -3768,22 +3824,22 @@ function renderOrders(){
   var listHTML;
   if(list.length){
     listHTML='<div class="orders-refresh-row"><span>'
-      +(ordersFetching?'Updating status…'
-        :ordersUpdatedAt?'Status updated '+new Date(ordersUpdatedAt).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})
-        :'Status refreshes automatically.')
-      +'</span><button type="button" class="btn outline" id="ordersRefreshBtn">Refresh status</button></div>'
+      +(ordersFetching?'Updating…'
+        :ordersUpdatedAt?'Updated '+new Date(ordersUpdatedAt).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})
+        :'')
+      +'</span><button type="button" class="btn outline" id="ordersRefreshBtn">Refresh</button></div>'
       +'<div class="orders-list">'+list.map(orderCardHTML).join('')+'</div>';
   }else if(ordersRemoteState==='loading'||(!authResolved&&firebaseConfig())){
-    listHTML='<div class="empty-state"><h3>Loading your orders…</h3><p>One moment while we fetch the latest status.</p></div>';
+    listHTML='<div class="empty-state"><h3>Loading…</h3></div>';
   }else if(ordersRemoteState==='error'){
-    listHTML='<div class="empty-state"><h3>Could not load your orders</h3><p>Please check your connection and try again.</p>'
+    listHTML='<div class="empty-state"><h3>Could not load orders</h3>'
       +'<button type="button" class="btn outline" id="ordersRefreshBtn">Try again</button></div>';
   }else{
-    listHTML='<div class="empty-state"><h3>No orders yet</h3><p>When you place an order, its current status will appear here.</p>'
+    listHTML='<div class="empty-state"><h3>No orders yet</h3>'
       +'<a class="btn outline" href="#/shop">Shop all pieces</a></div>';
   }
   var errorHTML=(ordersRemoteState==='error'&&list.length)
-    ?'<p class="orders-msg err" style="margin:0 0 18px">We could not load the orders for your account right now. Orders saved on this device are shown below — please tap Refresh status in a moment.</p>'
+    ?'<p class="orders-msg err" style="margin:0 0 18px">Could not load account orders. Tap Refresh.</p>'
     :'';
   box.innerHTML='<div class="orders-tools">'+accountHTML+lookupHTML+'</div>'+errorHTML+listHTML;
   var loginBtn=$('ordersGoogleLogin');
@@ -4468,11 +4524,12 @@ function route(keepScroll){
   else if(name==='contact') renderContact();
   else if(name==='faq') renderFaq();
   else if(name==='order'){
-    /* After a reload, the customer's latest order on this device
-       still shows here with its status (Pending until confirmed). */
-    if(!lastOrder&&state.orders&&state.orders.length) lastOrder=state.orders[0];
+    /* After a reload, the signed-in customer's latest order still
+       shows here — never another account's. */
+    if(lastOrder&&!orderBelongsToCurrentUser(lastOrder)) lastOrder=null;
+    if(!lastOrder) lastOrder=ownLocalOrders()[0]||null;
     if(lastOrder) showOrderSuccess(lastOrder);
-    else $('orderPlacedBody').innerHTML='<div class="empty-state"><h3>No recent order</h3><p>Place an order and its status will appear here.</p><a class="btn outline" href="#/shop">Shop all pieces</a></div>';
+    else $('orderPlacedBody').innerHTML='<div class="empty-state"><h3>No recent order</h3><a class="btn outline" href="#/shop">Shop all pieces</a></div>';
   }
   if(!keepScroll) window.scrollTo(0,0);
 }
