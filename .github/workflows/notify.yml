@@ -1,0 +1,28 @@
+name: Order Notify
+on:
+  schedule: [{cron: '*/5 * * * *'}]
+  workflow_dispatch:
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm install firebase-admin
+      - env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          cat > n.js <<'JS'
+          const admin=require('firebase-admin');
+          admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.SA))});
+          (async()=>{const db=admin.firestore();
+          const since=new Date(Date.now()-6*60*1000);
+          const orders=await db.collection('orders').where('createdAt','>',since).get().catch(()=>null);
+          if(!orders||orders.empty)return;
+          const toks=await db.collection('adminTokens').get();
+          const tokens=toks.docs.map(d=>d.data().token).filter(Boolean);
+          if(!tokens.length)return;
+          for(const o of orders.docs){await admin.messaging().sendEachForMulticast({tokens,notification:{title:'SARN. New Order',body:o.id},android:{priority:'high',notification:{channelId:'sarn_orders'}}});}
+          })();
+          JS
+          node n.js
