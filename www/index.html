@@ -323,14 +323,17 @@ body.order-selecting main{padding-bottom:150px}
 .rc-customer .rc-addr{font-size:15px;line-height:1.65;margin-top:5px;color:#26261f;overflow-wrap:anywhere}
 .rc-customer .rc-email{font-size:13.5px;line-height:1.55;margin-top:3px;color:#26261f;overflow-wrap:anywhere}
 .rc-customer .rc-note{font-size:13.5px;line-height:1.6;margin-top:6px;color:#55554e}
-.rc-table{width:100%;border-collapse:collapse;margin-top:6px}
+.rc-table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}
+.rc-table th:nth-child(2),.rc-table td:nth-child(2){width:64px}
+.rc-table th:nth-child(3),.rc-table td:nth-child(3){width:104px}
+.rc-table th:nth-child(4),.rc-table td:nth-child(4){width:116px}
 .rc-table th{font-size:12px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;text-align:left;padding:7px 6px;border-bottom:2px solid #0a0a0a}
 .rc-table td{padding:8px 6px;border-bottom:1px solid #e4e4dc;vertical-align:top}
 .rc-table .num{text-align:right;white-space:nowrap;font-size:15px}
 .rc-table td.num b{font-weight:700}
 .rc-table th.num{text-align:right}
-.rc-item-name{font-weight:700;font-size:15px;line-height:1.4}
-.rc-item-meta{font-size:12.5px;color:#767670;margin-top:1px;line-height:1.55}
+.rc-item-name{font-weight:700;font-size:15px;line-height:1.4;overflow-wrap:break-word}
+.rc-item-meta{font-size:12.5px;color:#767670;margin-top:1px;line-height:1.55;overflow-wrap:break-word}
 .rc-totals{margin:10px 0 0 auto;width:min(320px,100%)}
 .rc-totals .rc-row{display:flex;justify-content:space-between;gap:18px;padding:3px 6px;font-size:14.5px}
 .rc-totals .rc-row span:last-child{font-weight:700;white-space:nowrap}
@@ -349,7 +352,7 @@ body.order-selecting main{padding-bottom:150px}
 @media(max-width:680px){
  .sheet.receipt-sheet{padding:16px 12px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .receipt-paper{padding:15px 15px 13px;font-size:12.5px}
- .rc-cols{grid-template-columns:minmax(0,.92fr) minmax(0,1.45fr);gap:12px}
+ .rc-cols{grid-template-columns:minmax(0,.88fr) minmax(0,1.55fr);gap:10px}
  .rc-head{padding-bottom:9px;gap:10px}
  .rc-logo{font-size:22px;letter-spacing:2.5px}
  .rc-logo-img{height:34px;max-width:150px}
@@ -357,18 +360,21 @@ body.order-selecting main{padding-bottom:150px}
  .rc-title h4{font-size:16px}
  .rc-meta{font-size:11.5px;margin-top:4px;line-height:1.55}
  .rc-meta b{font-size:12.5px}
- .rc-customer{padding:10px;margin-top:9px;border-radius:10px}
+ .rc-customer{padding:9px;margin-top:9px;border-radius:10px}
  .rc-customer .rc-k{font-size:9.5px}
- .rc-customer .rc-name{font-size:16px}
- .rc-customer .rc-phone{font-size:14.5px;letter-spacing:0}
- .rc-customer .rc-addr{font-size:12.5px;line-height:1.55;margin-top:4px}
- .rc-customer .rc-email{font-size:11.5px;margin-top:2px}
+ .rc-customer .rc-name{font-size:15px}
+ .rc-customer .rc-phone{font-size:13px;letter-spacing:-.3px;white-space:nowrap}
+ .rc-customer .rc-addr{font-size:12px;line-height:1.55;margin-top:4px}
+ .rc-customer .rc-email{font-size:11px;margin-top:2px}
  .rc-customer .rc-note{font-size:11.5px;margin-top:5px}
  .rc-table{margin-top:3px}
- .rc-table th{font-size:10px;padding:6px 3px;letter-spacing:.6px}
- .rc-table td{padding:7px 3px}
- .rc-table .num{font-size:12.5px}
- .rc-item-name{font-size:13px}
+ .rc-table th{font-size:9.5px;padding:6px 2px;letter-spacing:.3px}
+ .rc-table td{padding:7px 2px}
+ .rc-table th:nth-child(2),.rc-table td:nth-child(2){width:22px}
+ .rc-table th:nth-child(3),.rc-table td:nth-child(3){width:50px}
+ .rc-table th:nth-child(4),.rc-table td:nth-child(4){width:56px}
+ .rc-table .num{font-size:12px}
+ .rc-item-name{font-size:12.5px}
  .rc-item-meta{font-size:11px}
  .rc-totals{margin-top:8px}
  .rc-totals .rc-row{font-size:12.5px;padding:2.5px 3px;gap:10px}
@@ -3281,7 +3287,7 @@ function drawReceiptPNG(o, logoImg){
   ctx.fillStyle = '#0a0a0a'; ctx.font = rcFont(700, 24); ctx.textAlign = 'left';
   ctx.fillText('ITEM', RX, ry);
   ctx.textAlign = 'right';
-  ctx.fillText('QTY', colQty); ctx.fillText('PRICE', colPrice); ctx.fillText('AMOUNT', colAmt);
+  ctx.fillText('QTY', colQty, ry); ctx.fillText('PRICE', colPrice, ry); ctx.fillText('AMOUNT', colAmt, ry);
   ry += 36; ctx.fillRect(RX, ry, RW, 4); ry += 20;
   r.items.forEach(function(it){
     ctx.font = rcFont(700, 34); ctx.textAlign = 'left'; ctx.fillStyle = '#0a0a0a';
@@ -3291,7 +3297,9 @@ function drawReceiptPNG(o, logoImg){
     var meta = [it.size ? 'Size ' + it.size : '', it.colour].filter(Boolean).join(' · ');
     if(meta){
       ctx.font = rcFont(400, 28); ctx.fillStyle = '#767670';
-      ctx.fillText(meta, RX, ry); ry += 38;
+      rcWrap(ctx, meta, RW - 500).forEach(function(line){
+        ctx.fillText(line, RX, ry); ry += 38;
+      });
     }
     ctx.font = rcFont(400, 34); ctx.fillStyle = '#0a0a0a'; ctx.textAlign = 'right';
     ctx.fillText(String(it.qty), colQty, startY);
@@ -3302,7 +3310,11 @@ function drawReceiptPNG(o, logoImg){
   });
   var tx = RX + RW - 600;
   function totalRow(label, value, bold, size){
-    ctx.font = rcFont(bold ? 800 : 400, size || 32);
+    /* A long label (e.g. a long coupon code) shrinks to fit
+       instead of running into the amount. */
+    var labelSize = rcFitSize(ctx, label, bold ? 800 : 400, size || 32,
+      colAmt - tx - 220, 22);
+    ctx.font = rcFont(bold ? 800 : 400, labelSize);
     ctx.fillStyle = '#0a0a0a'; ctx.textAlign = 'left';
     ctx.fillText(label, tx, ry);
     ctx.font = rcFont(bold ? 800 : 600, size || 32); ctx.textAlign = 'right';
