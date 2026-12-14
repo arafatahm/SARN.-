@@ -187,6 +187,67 @@ main{max-width:1180px;margin:0 auto;padding:20px 4% 64px}
 .pill.bad{border-color:#e3b3b0;color:#b3261e;background:#fdf0ef}
 .pill.ok{border-color:#9fc6a8;color:#1e6b34;background:#eff7f1}
 .empty{font-size:12.5px;color:var(--muted);line-height:1.8;padding:18px 0}
+/* Sales statement: period pills, a black total panel, then the
+   status / money / product / day-wise breakdowns. */
+.sales-periods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sales-periods button{border:1px solid #cfcfc6;background:rgba(255,255,255,.65);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:700;min-height:40px;transition:background .16s,color .16s,border-color .16s}
+.sales-periods button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sales-hero{background:#0a0a0a;color:#fff;border-radius:20px;padding:20px;margin-bottom:10px;box-shadow:var(--shadow)}
+.sales-hero .k{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#b9b9b0}
+.sales-hero .v{font-size:clamp(32px,7vw,46px);font-weight:800;letter-spacing:-1.2px;line-height:1.1;margin:8px 0 4px}
+.sales-hero .s{font-size:11.5px;color:#b9b9b0;line-height:1.6}
+.stats.three{grid-template-columns:repeat(3,1fr)}
+.sales-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sales-row:last-child{border-bottom:0}
+.sales-row .l{min-width:0}
+.sales-row .l b{display:block;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.sales-row .l small{display:block;color:var(--muted);margin-top:3px;font-size:11px;line-height:1.6}
+.sales-row .r{text-align:right;white-space:nowrap}
+.sales-row .r b{font-size:14px}
+.sales-row .r small{display:block;color:var(--muted);margin-top:3px;font-size:11px}
+.sales-row.muted{opacity:.55}
+.sales-row.grand{font-size:15px;font-weight:800}
+.sales-row.grand .r b{font-size:16px}
+/* Bank-statement style ledger: ruled columns, debit / credit,
+   and a running balance, like a printed bank statement. */
+.stmt-wrap{border:1px solid #d8d8cf;border-radius:14px;overflow:hidden;background:#fff}
+.stmt-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;font-variant-numeric:tabular-nums}
+.stmt-table th{background:#0a0a0a;color:#fff;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px;border:1px solid #0a0a0a;line-height:1.4}
+.stmt-table td{padding:10px;border:1px solid #d8d8cf;vertical-align:top;line-height:1.55;overflow-wrap:anywhere;background:#fff}
+.stmt-table tbody tr:nth-child(even) td{background:#f4f4f0}
+.stmt-table .stmt-rownum{text-align:center;color:var(--muted);background:#f0f0ea!important;font-weight:700}
+.stmt-table .num{text-align:right;white-space:nowrap}
+.stmt-table th.num{text-align:right}
+.stmt-table .stmt-date{font-weight:800;white-space:nowrap}
+.stmt-table .stmt-sub{display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.55}
+.stmt-table .stmt-items{display:block;margin-top:3px}
+.stmt-table tr.stmt-balance td{background:#e8e8e2;font-weight:800}
+.stmt-table tfoot td{background:#0a0a0a;color:#fff;font-weight:800;border-color:#0a0a0a}
+.stmt-table tfoot .stmt-sub{color:#b9b9b0}
+.stmt-ledger col.c-rownum{width:36px}
+.stmt-ledger col.c-particulars{width:auto}
+.stmt-ledger col.c-debit{width:76px}
+.stmt-ledger col.c-credit{width:82px}
+.stmt-ledger col.c-balance{width:88px}
+.stmt-summary col.c-qty{width:74px}
+.stmt-summary col.c-amount{width:96px}
+@media(max-width:560px){
+ .stmt-table{font-size:11.5px}
+ .stmt-table th{font-size:9px;padding:8px 6px;letter-spacing:.4px}
+ .stmt-table td{padding:8px 6px}
+ .stmt-ledger col.c-rownum{width:26px}
+ .stmt-ledger col.c-debit{width:58px}
+ .stmt-ledger col.c-credit{width:64px}
+ .stmt-ledger col.c-balance{width:68px}
+ .stmt-summary col.c-qty{width:58px}
+ .stmt-summary col.c-amount{width:78px}
+}
+@media(max-width:560px){
+ .stats.three{grid-template-columns:repeat(3,1fr)}
+ .stats.three .stat{padding:13px 12px}
+ .stats.three .stat .v{font-size:19px}
+ .sales-periods button{flex:1;padding:9px 6px}
+}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .toolbar .grow{flex:1;min-width:180px}
 .toolbar select{width:auto}
@@ -278,6 +339,14 @@ body.order-selecting main{padding-bottom:150px}
 .copy-trx{border:1px solid #d8c690;background:#fff;border-radius:999px;padding:3px 11px;font-size:10.5px;font-weight:700;color:#8a5d00;margin-left:8px;min-height:28px;vertical-align:middle}
 .confirm-btn{min-height:44px;padding:11px 22px;font-size:11px}
 .confirm-btn[disabled]{opacity:.55}
+/* Final Submission: locking an order's status for good. */
+.final-pill{background:#0a0a0a;color:#fff;border-color:#0a0a0a;font-weight:700}
+.final-locked{display:inline-flex;align-items:center;gap:7px;border:1px solid #0a0a0a;background:#0a0a0a;color:#fff;border-radius:999px;padding:9px 15px;font-size:11px;font-weight:700;min-height:42px}
+.final-locked svg{width:14px;height:14px;display:block;flex:0 0 auto}
+.final-confirm{flex:1 1 100%;border:1px solid #d8a03c;background:#fdf6e3;border-radius:14px;padding:13px 15px}
+.final-confirm p{font-size:13px;line-height:1.7;color:#5c4300;margin:0 0 10px}
+.final-confirm .fc-btns{display:flex;gap:8px;flex-wrap:wrap}
+.final-confirm .btn{min-height:44px}
 .receipt-btn svg{width:15px;height:15px;display:block}
 /* Delivery receipt: a wide, landscape paper sheet — clearly
    wider than it is tall, compact in height. The saveable PNG
@@ -289,20 +358,13 @@ body.order-selecting main{padding-bottom:150px}
 .sheet.receipt-sheet{width:min(1120px,100%);padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .receipt-sheet .sheet-head{margin-bottom:12px}
 .receipt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.receipt-actions .btn{flex:1;min-height:48px;font-size:11px;min-width:150px}
+.receipt-actions .btn{flex:1;min-height:48px;font-size:11px;min-width:0;padding:10px 8px}
 .receipt-actions svg{width:16px;height:16px;display:block}
-.receipt-print-panel{margin-top:12px;background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:14px}
-.receipt-print-panel[hidden]{display:none}
-.receipt-print-panel p{font-size:12.5px;line-height:1.7;color:var(--ink);margin:0}
-.receipt-print-panel .receipt-actions{margin-top:10px}
-.receipt-print-panel[data-state="loading"] .btn,
-.receipt-print-panel[data-state="failed"] .btn{opacity:.45;pointer-events:none}
 .receipt-png-fallback{margin-top:0}
 .receipt-png-fallback[hidden],.receipt-png-fallback .btn[hidden],
-#receiptPngActions[hidden],#receiptPreview[hidden],
+#receiptPngActions .btn[hidden],#receiptPreview[hidden],
 #receiptPngImg[hidden],.receipt-png-loading[hidden],
 #receiptRetryBtn[hidden]{display:none!important}
-.receipt-png-help{font-size:12.5px;line-height:1.7;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:0 0 10px}
 /* Wide placeholder while the image is drawn, so the landscape
    receipt shape is there from the moment the sheet opens. */
 .receipt-png-loading{aspect-ratio:2.4/1;display:grid;place-items:center;background:#fff;border:1px dashed #cfcfc6;border-radius:6px;color:var(--muted);font-size:13px;margin:0;text-align:center;padding:16px}
@@ -600,6 +662,7 @@ input:disabled{opacity:.45;background:#f0f0ea}
       <button class="menu-item active" type="button" data-view="dashboard"><span class="dot"></span>Dashboard</button>
       <button class="menu-item" type="button" data-view="products"><span class="dot"></span>Products<span class="n" id="tabProductCount">0</span></button>
       <button class="menu-item" type="button" data-view="orders"><span class="dot"></span>Orders<span class="n" id="tabOrderCount">0</span><span class="n new-n" id="tabNewOrderCount" hidden>0</span></button>
+      <button class="menu-item" type="button" data-view="sales"><span class="dot"></span>Sales Statement</button>
       <button class="menu-item" type="button" data-view="subscribers"><span class="dot"></span>Subscribers<span class="n" id="tabSubscriberCount">0</span></button>
       <div class="drawer-group">Shop setup</div>
       <button class="menu-item" type="button" data-view="payment"><span class="dot"></span>Payment</button>
@@ -654,6 +717,7 @@ input:disabled{opacity:.45;background:#f0f0ea}
         <select id="orderFilter" style="width:auto" aria-label="Filter orders by status">
           <option value="All">All statuses</option><option>Pending</option><option>Confirmed</option>
           <option>Shipped</option><option>Delivered</option><option>Cancelled</option>
+          <option>Final Submission</option>
         </select>
       </div>
       <div id="orderList"></div>
@@ -663,6 +727,23 @@ input:disabled{opacity:.45;background:#f0f0ea}
         <button class="btn ghost small" id="orderSelectCancelBtn" type="button">বাতিল</button>
         <button class="btn danger small" id="orderSelectDeleteBtn" type="button">Delete</button>
       </div>
+    </section>
+
+    <section class="view" id="view-sales">
+      <div class="view-head"><div><span class="eyebrow">বিক্রির হিসাব</span><h2>Sales Statement</h2></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost" id="salesCsvBtn" type="button">CSV</button>
+          <button class="btn ghost" id="salesExcelBtn" type="button">Excel</button>
+          <button class="btn" id="salesPdfBtn" type="button">PDF ডাউনলোড</button>
+        </div>
+      </div>
+      <div class="sales-periods" id="salesPeriods" role="group" aria-label="সময় বেছে নিন">
+        <button type="button" data-sales-period="today" aria-pressed="false">আজ</button>
+        <button type="button" data-sales-period="week" aria-pressed="false">গত ৭ দিন</button>
+        <button type="button" data-sales-period="month" aria-pressed="false">এই মাস</button>
+        <button type="button" data-sales-period="all" class="active" aria-pressed="true">সব সময়</button>
+      </div>
+      <div id="salesBody"></div>
     </section>
 
     <section class="view" id="view-subscribers">
@@ -867,28 +948,16 @@ input:disabled{opacity:.45;background:#f0f0ea}
          the Muse app browser). The HTML paper after it shows
          only if the image cannot be generated. -->
     <div id="receiptPngFallback" class="receipt-png-fallback">
-      <p class="receipt-png-help" id="receiptSaveNote"><b>রিসিট সেভ করুন:</b> নিচের ছবিটাতে <b>চেপে ধরে রাখুন (long-press)</b> → <b>Save image / Download image</b> — ছবিটা গ্যালারিতে সেভ হবে। অথবা <b>Share</b> চেপে WhatsApp / Files-এ পাঠান বা সেভ করুন। <b>Download</b> বোতামও আছে — কোনো অ্যাপের ভেতরে Download কাজ না করলে long-press / Share-ই ভরসা।</p>
-      <p class="receipt-png-loading" id="receiptPngLoading">রিসিটের ছবি তৈরি হচ্ছে…</p>
-      <img id="receiptPngImg" alt="ডেলিভারি রিসিটের ছবি — চেপে ধরে সেভ করুন" hidden>
-      <div class="receipt-actions" id="receiptPngActions" hidden>
-        <button class="btn" id="receiptPngShareBtn" type="button" hidden>Share করে সেভ / পাঠান</button>
-        <a class="btn ghost" id="receiptPngDownloadLink" href="#" download>Download করুন (PNG)</a>
-        <a class="btn ghost" id="receiptPngOpenLink" href="#" target="_blank" rel="noopener">ছবিটা আলাদা করে খুলুন</a>
-      </div>
+      <p class="receipt-png-loading" id="receiptPngLoading">Loading…</p>
+      <img id="receiptPngImg" alt="Delivery receipt" hidden>
     </div>
     <div id="receiptPreview" hidden></div>
-    <div class="receipt-actions">
-      <button class="btn ghost" id="receiptRetryBtn" type="button" hidden>রিসিটের ছবি আবার তৈরি করুন</button>
-      <button class="btn" id="receiptPrintBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>রিসিট ছাপুন</button>
+    <div class="receipt-actions" id="receiptPngActions">
+      <button class="btn" id="receiptPngShareBtn" type="button" hidden>Share</button>
+      <a class="btn ghost" id="receiptPngDownloadLink" href="#" download hidden>Download</a>
+      <button class="btn" id="receiptPrintBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</button>
+      <button class="btn ghost" id="receiptRetryBtn" type="button" hidden>Retry</button>
     </div>
-    <div class="receipt-print-panel" id="receiptPrintPanel" data-state="loading" hidden>
-      <p id="receiptPrintPanelText"><b>ছাপার PDF তৈরি হচ্ছে…</b> <b>PDF খুলুন</b> চাপলে রিসিটের PDF খুলবে — ওখানে <b>⋮ মেনু → Print</b> চেপে ছাপান। PDF না খুললে <b>PDF সেভ করুন</b> চেপে সেভ করে Files / Downloads থেকে খুলে ছাপান।</p>
-      <div class="receipt-actions">
-        <a class="btn" id="receiptPdfOpenLink" href="#" target="_blank" rel="noopener">PDF খুলুন — ওখান থেকে ছাপান</a>
-        <a class="btn ghost" id="receiptPdfDownloadLink" href="#" download>PDF সেভ করুন</a>
-      </div>
-    </div>
-    <p class="help" style="margin:12px 0 0"><b>রিসিট ছাপুন</b> চাপলে শুধু রিসিটটাই A5 landscape (চওড়া) সাইজে ছাপা হবে। এই লিংকে (Muse অ্যাপে) ছাপার অপশন খুললে <b>Print</b> বেছে নিন; অপশন না খুললে নিচে রিসিটের <b>PDF</b> আসবে — ওটা খুলে <b>⋮ মেনু → Print</b> চাপুন। অ্যাপে (APK) <b>Print / প্রিন্টার অ্যাপ</b> বেছে নিন; সাধারণ ব্রাউজারে (Chrome / কম্পিউটার) রিসিটের PDF খুলবে — ওখান থেকে Print চাপুন। <b>Download</b> চাপলে রিসিটের ছবি ফোনে সেভ হবে — প্যাকেটে লাগান, অথবা ডেলিভারির লোককে / কাস্টমারকে WhatsApp-এ পাঠিয়ে দিন।</p>
   </section>
 </div>
 <div id="receiptPrint" aria-hidden="true"></div>
@@ -1335,7 +1404,18 @@ function normalize(s){
      admin confirms it here (which writes the status to Firestore).
      An order with no/unknown status is therefore Pending. */
   s.orders.forEach(function(o){
-    if(o && STATUSES.indexOf(o.status) === -1) o.status = 'Pending';
+    if(!o) return;
+    if(STATUSES.indexOf(o.status) === -1) o.status = 'Pending';
+    /* Final Submission lock: keep only a real lock, drop the
+       leftovers of an unlocked order. */
+    if(o.finalSubmitted === true || o.finalSubmitted === 'true'){
+      o.finalSubmitted = true;
+      if(STATUSES.indexOf(o.finalStatus) === -1) o.finalStatus = o.status;
+    } else {
+      delete o.finalSubmitted;
+      delete o.finalSubmittedAt;
+      delete o.finalStatus;
+    }
   });
   if(!Array.isArray(s.wishlist)) s.wishlist = [];
   if(!Array.isArray(s.cart)) s.cart = [];
@@ -1680,6 +1760,53 @@ function statusPill(status){
   var cls = status==='Delivered' ? 'ok' : status==='Cancelled' ? 'bad' : status==='Pending' ? 'warn' : 'dark';
   return '<span class="pill '+cls+'">'+esc(status)+'</span>';
 }
+/* Final Submission — an extra option at the end of every order's
+   status menu. Choosing it (and confirming) locks the order's
+   current status for good: the status itself stays what it was
+   (Pending / Confirmed / … Delivered), so the customer website,
+   the filter and the sales statement keep working as before, but
+   the admin can no longer change it — no Confirm button, no
+   status menu, only the locked note. The lock is stored on the
+   order (finalSubmitted / finalSubmittedAt / finalStatus) and
+   written to the order's Firestore document, so it holds on
+   every device; if that write fails the lock still holds on
+   this device and the order poll retries sending it. */
+var FINAL_SUBMISSION_VALUE = '__final_submission__';
+var finalArmedOrderId = null; /* order whose lock confirm box is open */
+var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function isFinalSubmitted(o){
+  return !!(o && (o.finalSubmitted === true || o.finalSubmitted === 'true'));
+}
+function orderMatchesFilter(o, f){
+  return f === 'All'
+    || (f === 'Final Submission' ? isFinalSubmitted(o) : orderStatus(o) === f);
+}
+function finalPillHTML(o){
+  return isFinalSubmitted(o)
+    ? '<span class="pill final-pill">Final Submission</span>' : '';
+}
+function statusOptionsHTML(status){
+  return STATUSES.map(function(st){
+    return '<option'+(st === status ? ' selected' : '')+'>'+st+'</option>';
+  }).join('')
+  + '<option value="'+FINAL_SUBMISSION_VALUE+'">Final Submission (Lock)</option>';
+}
+function finalLockedHTML(){
+  return '<span class="final-locked">'+LOCK_SVG
+    +'Final Submission — status লক করা</span>';
+}
+/* One confirm step before locking, so a stray tap on the menu
+   option cannot lock an order by accident. */
+function finalConfirmHTML(o){
+  if(finalArmedOrderId !== String(o.id) || isFinalSubmitted(o)) return '';
+  return '<div class="final-confirm" role="alert">'
+    + '<p><b>Final Submission</b> করলে এই অর্ডারের status (<b>'
+    + esc(orderStatus(o)) + '</b>) আর কখনো বদলানো যাবে না। নিশ্চিত?</p>'
+    + '<div class="fc-btns">'
+    + '<button class="btn" type="button" data-final-confirm="'+esc(o.id)+'">হ্যাঁ, লক করুন</button>'
+    + '<button class="btn ghost" type="button" data-final-cancel="'+esc(o.id)+'">বাতিল</button>'
+    + '</div></div>';
+}
 function fmtDate(iso){
   var d = new Date(iso);
   if(isNaN(d)) return '';
@@ -1839,7 +1966,7 @@ $('fbSessionPill').addEventListener('click', function(){ showView('firebase'); }
 
 /* ---------- sections (3-line menu drawer) ---------- */
 var SECTION_TITLES = {
-  dashboard:'Dashboard', products:'Products', orders:'Orders',
+  dashboard:'Dashboard', products:'Products', orders:'Orders', sales:'Sales Statement',
   subscribers:'Subscribers', payment:'Payment', delivery:'Delivery', coupons:'Coupons', discounts:'Discounts',
   categories:'Categories', brand:'Brand', website:'Website / Hero',
   headings:'Headings & Menu', footer:'Footer', design:'Colours & Fonts',
@@ -1875,6 +2002,7 @@ function showView(name){
     clearSessionNewOrders();
     if(typeof exitOrderSelectMode === 'function') exitOrderSelectMode();
   }
+  if(name === 'sales' && typeof renderSales === 'function') renderSales();
   currentView = name;
   document.querySelectorAll('.menu-item').forEach(function(t){
     t.classList.toggle('active', t.dataset.view === name);
@@ -1954,16 +2082,21 @@ function renderDashboard(){
   $('recentOrders').innerHTML = recent.length ? recent.map(function(o){
     return '<div class="rowline"><div>'+esc(o.id)+' — '+esc(o.customer && o.customer.name)
       + '<small>'+fmtDate(o.date)+' · '+tk(o.total)+'</small></div>'
-      + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+statusPill(o.status)
+      + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+statusPill(o.status)+finalPillHTML(o)
       + '<button class="btn ghost mini" type="button" data-details-order="'+esc(o.id)+'">Details</button>'
       + '<button class="btn ghost mini" type="button" data-receipt-order="'+esc(o.id)+'">রিসিট</button></div></div>';
   }).join('') : '<p class="empty">No orders yet.</p>';
 
+  var finalList = state.orders.filter(function(o){ return isFinalSubmitted(o); });
   $('statusSummary').innerHTML = STATUSES.map(function(st){
     var list = state.orders.filter(function(o){ return o.status === st; });
     var sum = list.reduce(function(s,o){ return s + Number(o.total||0); }, 0);
     return '<div class="rowline"><div>'+statusPill(st)+'</div><div>'+list.length+' orders · '+tk(sum)+'</div></div>';
-  }).join('');
+  }).join('')
+  + (finalList.length
+      ? '<div class="rowline"><div><span class="pill final-pill">Final Submission</span></div><div>'
+        + finalList.length+' orders · status লক করা</div></div>'
+      : '');
 }
 </script>
 
@@ -2352,7 +2485,7 @@ var orderDeleteArmed = false, orderDeleteArmTimer = null, orderDeleting = false;
 function selectedOrderCount(){ return Object.keys(selectedOrderIds).length; }
 function visibleOrders(){
   var f = $('orderFilter').value;
-  return state.orders.filter(function(o){ return f === 'All' || orderStatus(o) === f; });
+  return state.orders.filter(function(o){ return orderMatchesFilter(o, f); });
 }
 function renderOrderSelectBar(){
   var bar = $('orderSelectBar');
@@ -2390,7 +2523,7 @@ function renderOrders(){
       delete selectedOrderIds[id];
   });
   if(orderSelectMode && !selectedOrderCount()) orderSelectMode = false;
-  var list = state.orders.filter(function(o){ return f === 'All' || orderStatus(o) === f; });
+  var list = state.orders.filter(function(o){ return orderMatchesFilter(o, f); });
   if(!state.orders.length){
     $('orderList').innerHTML = '<div class="panel"><p class="empty">No orders yet.</p></div>';
     renderOrderSelectBar();
@@ -2404,9 +2537,8 @@ function renderOrders(){
     var phoneDigits = String(c.phone||'').replace(/\D/g,'');
     var wa = phoneDigits ? 'https://wa.me/' + (phoneDigits.charAt(0)==='0' ? '88'+phoneDigits : phoneDigits) : '';
     var status = orderStatus(o);
-    var opts = STATUSES.map(function(st){
-      return '<option'+(st===status?' selected':'')+'>'+st+'</option>';
-    }).join('');
+    var locked = isFinalSubmitted(o);
+    var opts = statusOptionsHTML(status);
     var isSelected = !!selectedOrderIds[String(o.id)];
     return '<article class="ocard'+(isSelected ? ' selected' : '')+'" data-order-card="'+esc(o.id)+'">'
       + '<span class="sel-check" aria-hidden="true">'+(isSelected ? '✓' : '')+'</span>'
@@ -2414,18 +2546,20 @@ function renderOrders(){
       + '<button class="btn ghost mini details-btn" type="button" data-details-order="'+esc(o.id)+'">Details</button></div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
       + (isSessionNewOrder(o) ? '<span class="pill new-pill">নতুন</span>' : '')
-      + statusPill(status)+'</div></div>'
+      + statusPill(status)+finalPillHTML(o)+'</div></div>'
       + '<div class="omini">'
       + (c.name ? '<div class="oname">'+esc(c.name)+'</div>' : '')
       + '<div class="ototal">Total '+tk(o.total)+'</div></div>'
       + '<div class="oactions">'
-      + (status === 'Pending'
+      + (status === 'Pending' && !locked
           ? '<button class="btn confirm-btn" type="button" data-confirm-order="'+esc(o.id)+'">Confirm</button>' : '')
       + '<button class="btn ghost small receipt-btn" type="button" data-receipt-order="'+esc(o.id)+'">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>'
       + 'রিসিট / Receipt</button>'
       + (wa ? '<a class="btn ghost small" href="'+wa+'" target="_blank" rel="noopener">WhatsApp customer</a>' : '')
-      + '<select class="status-sel" data-status="'+esc(o.id)+'" aria-label="Order status">'+opts+'</select>'
+      + (locked ? finalLockedHTML()
+          : '<select class="status-sel" data-status="'+esc(o.id)+'" aria-label="Order status">'+opts+'</select>')
+      + finalConfirmHTML(o)
       + '</div></article>';
   }).join('') : '<p class="empty">No orders with this status.</p>';
   renderOrderSelectBar();
@@ -2436,6 +2570,598 @@ $('orderFilter').addEventListener('change', function(){
   orderSelectMode = false; selectedOrderIds = {}; orderDeleteArmed = false;
   renderOrders();
 });
+
+/* ---------- sales statement ----------
+   কত বিক্রি হলো, কী কী বিক্রি হলো — one statement over the
+   orders already loaded. A sale counts once the order is
+   Confirmed (and stays counted through Shipped and Delivered);
+   Pending is not a sale yet and Cancelled never was, so both
+   are shown in the status breakdown but kept out of the total.
+   Periods are local calendar periods: today, the last 7 days
+   including today, this calendar month, or all time. */
+var salesPeriod = 'all';
+var salesStatementData = null; /* last rendered statement, for CSV / Excel export */
+var SALES_COUNTED = ['Confirmed', 'Shipped', 'Delivered'];
+function salesPeriodStart(period){
+  var now = new Date();
+  if(period === 'today') return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if(period === 'week') return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+  if(period === 'month') return new Date(now.getFullYear(), now.getMonth(), 1);
+  return null; /* all time */
+}
+function renderSales(){
+  var body = $('salesBody');
+  if(!body) return;
+  var start = salesPeriodStart(salesPeriod);
+  var inPeriod = state.orders.filter(function(o){
+    if(!start) return true;
+    var d = new Date(o.date);
+    return !isNaN(d) && d >= start;
+  });
+  var sold = inPeriod.filter(function(o){
+    return SALES_COUNTED.indexOf(orderStatus(o)) !== -1;
+  });
+  /* Bank-statement opening balance: counted sales before the
+     chosen period, so the running balance carries forward. */
+  var openingBalance = !start ? 0 : state.orders.filter(function(o){
+    var d = new Date(o.date);
+    return SALES_COUNTED.indexOf(orderStatus(o)) !== -1 && !isNaN(d) && d < start;
+  }).reduce(function(s, o){ return s + (receiptData(o).total || 0); }, 0);
+  var money = {subtotal:0, discount:0, delivery:0, total:0, advance:0, due:0};
+  var pieces = 0;
+  var products = {}, days = {};
+  sold.forEach(function(o){
+    var r = receiptData(o);
+    money.subtotal += r.subtotal;
+    money.discount += r.discount;
+    money.delivery += r.delivery;
+    money.total += r.total;
+    money.advance += r.advance;
+    /* Delivered orders have already handed over the due amount,
+       so only Confirmed / Shipped dues are still to collect. */
+    if(orderStatus(o) !== 'Delivered') money.due += r.due;
+    (o.items || []).forEach(function(it){
+      var qty = Number(it.qty) || 0, price = Number(it.price) || 0;
+      pieces += qty;
+      var name = String(it.name || '—');
+      var variant = [it.size ? 'Size ' + it.size : '', it.colour || it.color || '']
+        .filter(Boolean).join(' · ');
+      var key = name + '|' + variant;
+      if(!products[key]) products[key] = {name:name, variant:variant, qty:0, amount:0};
+      products[key].qty += qty;
+      products[key].amount += price * qty;
+    });
+    var d = new Date(o.date);
+    if(!isNaN(d)){
+      var dayKey = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      if(!days[dayKey]) days[dayKey] = {date:d, orders:0, total:0};
+      days[dayKey].orders++;
+      days[dayKey].total += r.total;
+    }
+  });
+  var avg = sold.length ? Math.round(money.total / sold.length) : 0;
+
+  var statusRows = STATUSES.map(function(st){
+    var list = inPeriod.filter(function(o){ return orderStatus(o) === st; });
+    var sum = list.reduce(function(s, o){ return s + (receiptData(o).total || 0); }, 0);
+    var counted = SALES_COUNTED.indexOf(st) !== -1;
+    return '<tr' + (counted ? '' : ' style="opacity:.55"') + '><td>' + statusPill(st)
+      + (counted ? '' : '<span class="stmt-sub">বিক্রির হিসাবে ধরা হয়নি</span>') + '</td>'
+      + '<td class="num">' + list.length + 'টা</td>'
+      + '<td class="num"><b>' + tk(sum) + '</b></td></tr>';
+  }).join('');
+
+  var moneyRows =
+      '<tr><td>পণ্যের দাম</td><td class="num">' + tk(money.subtotal) + '</td></tr>'
+    + (money.discount > 0
+      ? '<tr><td>ছাড়</td><td class="num">−' + tk(money.discount) + '</td></tr>' : '')
+    + '<tr><td>ডেলিভারি চার্জ</td><td class="num">' + tk(money.delivery) + '</td></tr>'
+    + '<tr class="stmt-balance"><td>মোট বিক্রি</td><td class="num">' + tk(money.total) + '</td></tr>'
+    + '<tr><td>অগ্রিম পাওয়া গেছে</td><td class="num">' + tk(money.advance) + '</td></tr>'
+    + '<tr><td>ডেলিভারিতে বাকি পাওনা</td><td class="num">' + tk(money.due) + '</td></tr>';
+
+  var productList = Object.keys(products).map(function(k){ return products[k]; })
+    .sort(function(a, b){ return b.qty - a.qty || b.amount - a.amount; });
+  var productRows = productList.length ? productList.map(function(p){
+    return '<tr><td><b>' + esc(p.name) + '</b>'
+      + (p.variant ? '<span class="stmt-sub">' + esc(p.variant) + '</span>' : '') + '</td>'
+      + '<td class="num">' + p.qty + 'টা</td>'
+      + '<td class="num"><b>' + tk(p.amount) + '</b></td></tr>';
+  }).join('') : '<tr><td colspan="3">এই সময়ে কোনো বিক্রি নেই।</td></tr>';
+
+  var dayList = Object.keys(days).map(function(k){ return days[k]; })
+    .sort(function(a, b){ return b.date - a.date; });
+  var dayRows = dayList.length ? dayList.map(function(d){
+    return '<tr><td class="stmt-date">'
+      + esc(d.date.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}))
+      + '</td><td class="num">' + d.orders + 'টা</td>'
+      + '<td class="num"><b>' + tk(d.total) + '</b></td></tr>';
+  }).join('') : '<tr><td colspan="3">এই সময়ে কোনো বিক্রি নেই।</td></tr>';
+
+  /* Ledger rows, oldest first like a bank statement. Credit is
+     the sale before discount, debit is the discount given, and
+     the balance carries the net sale forward order by order. */
+  var periodLabel = {today:'আজ', week:'গত ৭ দিন', month:'এই মাস', all:'সব সময়'}[salesPeriod];
+  var runningBalance = openingBalance;
+  var totalDebit = 0, totalCredit = 0;
+  var ledgerOrders = sold.slice().sort(function(a, b){
+    var da = new Date(a.date), db = new Date(b.date);
+    return (isNaN(da) ? Infinity : da) - (isNaN(db) ? Infinity : db);
+  });
+  var exportRows = [];
+  var ledgerRows = ledgerOrders.map(function(o, idx){
+    var r = receiptData(o);
+    var debit = r.discount || 0;
+    var credit = (r.total || 0) + debit;
+    totalDebit += debit;
+    totalCredit += credit;
+    runningBalance += credit - debit;
+    var d = new Date(o.date);
+    var dateText = isNaN(d) ? 'তারিখ নেই'
+      : d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+    var itemsText = (o.items || []).map(function(it){
+      var variant = [it.size ? 'Size ' + it.size : '', it.colour || it.color || '']
+        .filter(Boolean).join(' · ');
+      return esc(it.name || '—') + (variant ? ' (' + esc(variant) + ')' : '')
+        + ' × ' + (Number(it.qty) || 0);
+    }).join('<br>');
+    var customer = o.customer && o.customer.name ? String(o.customer.name) : '';
+    exportRows.push({
+      date: isNaN(d) ? '' : d.getFullYear() + '-'
+        + String(d.getMonth() + 1).padStart(2, '0') + '-'
+        + String(d.getDate()).padStart(2, '0'),
+      orderId: String(o.id || ''), customer: customer, status: orderStatus(o),
+      items: (o.items || []).map(function(it){
+        var variant = [it.size ? 'Size ' + it.size : '', it.colour || it.color || '']
+          .filter(Boolean).join(' · ');
+        return String(it.name || '—') + (variant ? ' (' + variant + ')' : '')
+          + ' x ' + (Number(it.qty) || 0);
+      }).join('; '),
+      debit: debit, credit: credit, balance: runningBalance
+    });
+    return '<tr><td class="stmt-rownum">' + (idx + 1) + '</td>'
+      + '<td><span class="stmt-date">' + esc(dateText) + '</span>'
+      + '<span class="stmt-sub">' + esc(o.id || '') + ' · ' + esc(orderStatus(o))
+      + (customer ? ' · ' + esc(customer) : '') + '</span>'
+      + (itemsText ? '<span class="stmt-items">' + itemsText + '</span>' : '')
+      + '</td><td class="num">' + (debit ? tk(debit) : '—') + '</td>'
+      + '<td class="num">' + tk(credit) + '</td>'
+      + '<td class="num"><b>' + tk(runningBalance) + '</b></td></tr>';
+  }).join('');
+  if(!ledgerRows)
+    ledgerRows = '<tr><td class="stmt-rownum">—</td>'
+      + '<td colspan="4">এই সময়ে কোনো বিক্রি নেই।</td></tr>';
+  salesStatementData = {
+    period: salesPeriod, periodLabel: periodLabel,
+    openingBalance: openingBalance, closingBalance: runningBalance,
+    totalDebit: totalDebit, totalCredit: totalCredit,
+    totalSales: money.total, orderCount: sold.length, rows: exportRows,
+    products: productList, money: money
+  };
+  var ledgerTable =
+      '<div class="stmt-wrap"><table class="stmt-table stmt-ledger">'
+      + '<colgroup><col class="c-rownum"><col class="c-particulars"><col class="c-debit">'
+      + '<col class="c-credit"><col class="c-balance"></colgroup>'
+      + '<thead><tr><th class="stmt-rownum">#</th><th>তারিখ ও বিবরণ</th>'
+      + '<th class="num">ডেবিট<br>ছাড়</th>'
+      + '<th class="num">ক্রেডিট<br>বিক্রি</th><th class="num">ব্যালেন্স</th></tr></thead>'
+      + '<tbody><tr class="stmt-balance"><td class="stmt-rownum">—</td>'
+      + '<td>Opening balance'
+      + '<span class="stmt-sub">আগের জমা বিক্রি</span></td><td class="num">—</td>'
+      + '<td class="num">—</td><td class="num">' + tk(openingBalance) + '</td></tr>'
+      + ledgerRows + '</tbody>'
+      + '<tfoot><tr><td class="stmt-rownum">—</td>'
+      + '<td>Closing balance<span class="stmt-sub">' + esc(periodLabel)
+      + ' · ' + sold.length + 'টা অর্ডার</span></td>'
+      + '<td class="num">' + tk(totalDebit) + '</td>'
+      + '<td class="num">' + tk(totalCredit) + '</td>'
+      + '<td class="num">' + tk(runningBalance) + '</td></tr></tfoot>'
+      + '</table></div>';
+
+  body.innerHTML =
+      '<div class="sales-hero"><div class="k">মোট বিক্রি</div>'
+      + '<div class="v">' + tk(money.total) + '</div>'
+      + '<div class="s">Confirmed, Shipped ও Delivered অর্ডার থেকে</div></div>'
+    + '<div class="stats three">'
+      + '<div class="stat"><div class="k">অর্ডার</div><div class="v">' + sold.length + 'টা</div></div>'
+      + '<div class="stat"><div class="k">পণ্য বিক্রি</div><div class="v">' + pieces + 'টা</div></div>'
+      + '<div class="stat"><div class="k">গড় অর্ডার</div><div class="v">' + tk(avg) + '</div></div>'
+      + '</div>'
+    + '<div class="panel"><h3>Statement — লেনদেনের বিবরণ</h3>' + ledgerTable + '</div>'
+    + '<div class="panel"><h3>কী কী বিক্রি হলো</h3>'
+      + '<div class="stmt-wrap"><table class="stmt-table stmt-summary">'
+      + '<colgroup><col><col class="c-qty"><col class="c-amount"></colgroup>'
+      + '<thead><tr><th>পণ্য</th><th class="num">পরিমাণ</th><th class="num">টাকা</th></tr></thead>'
+      + '<tbody>' + productRows + '</tbody></table></div></div>'
+    + '<div class="cols">'
+      + '<div class="panel"><h3>টাকার হিসাব</h3>'
+      + '<div class="stmt-wrap"><table class="stmt-table stmt-summary">'
+      + '<colgroup><col><col class="c-amount"></colgroup>'
+      + '<thead><tr><th>বিবরণ</th><th class="num">টাকা</th></tr></thead>'
+      + '<tbody>' + moneyRows + '</tbody></table></div></div>'
+      + '<div class="panel"><h3>Status অনুযায়ী</h3>'
+      + '<div class="stmt-wrap"><table class="stmt-table stmt-summary">'
+      + '<colgroup><col><col class="c-qty"><col class="c-amount"></colgroup>'
+      + '<thead><tr><th>Status</th><th class="num">অর্ডার</th><th class="num">টাকা</th></tr></thead>'
+      + '<tbody>' + statusRows + '</tbody></table></div></div>'
+      + '</div>'
+    + '<div class="panel"><h3>দিন অনুযায়ী বিক্রি</h3>'
+      + '<div class="stmt-wrap"><table class="stmt-table stmt-summary">'
+      + '<colgroup><col><col class="c-qty"><col class="c-amount"></colgroup>'
+      + '<thead><tr><th>তারিখ</th><th class="num">অর্ডার</th><th class="num">বিক্রি</th></tr></thead>'
+      + '<tbody>' + dayRows + '</tbody></table></div></div>';
+}
+$('salesPeriods').addEventListener('click', function(e){
+  var btn = e.target.closest('[data-sales-period]');
+  if(!btn) return;
+  salesPeriod = btn.dataset.salesPeriod;
+  document.querySelectorAll('[data-sales-period]').forEach(function(b){
+    var on = b === btn;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  renderSales();
+});
+
+/* ---------- clear-text PDF builder (sales statement) ----------
+   Real selectable text (Helvetica), never a picture of text, so
+   the statement PDF stays sharp at any zoom and prints cleanly.
+   Labels are English; the taka sign is written "Tk" because the
+   built-in PDF fonts carry no ৳ glyph. The delivery receipt PDF
+   is built the same way (buildReceiptVectorPdf below) — its
+   original design as real text, so it stays just as clear as
+   this statement at any zoom. */
+function pdfSanitize(s){
+  return String(s == null ? '' : s)
+    .replace(/৳/g, 'Tk ')
+    .replace(/[×✕]/g, 'x')
+    .replace(/[—–]/g, '-')
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[•·]/g, '-')
+    .replace(/…/g, '...')
+    .replace(/[^\x20-\x7E]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function pdfTextWidth(s, size, bold){
+  var w = 0;
+  s = pdfSanitize(s);
+  for(var i = 0; i < s.length; i++){
+    var c = s.charAt(i);
+    if(c === ' ') w += 0.278;
+    else if('iljtf.,:;|!'.indexOf(c) !== -1) w += 0.32;
+    else if(c >= '0' && c <= '9') w += 0.556;
+    else if(c >= 'A' && c <= 'Z') w += 0.72;
+    else if('mwMW@%'.indexOf(c) !== -1) w += 0.88;
+    else w += 0.52;
+  }
+  return w * size * (bold ? 1.04 : 1);
+}
+function pdfWrap(s, maxWidth, size, bold){
+  var words = pdfSanitize(s).split(' ').filter(Boolean);
+  if(!words.length) return [''];
+  var lines = [], line = '';
+  words.forEach(function(word){
+    while(pdfTextWidth(word, size, bold) > maxWidth && word.length > 1){
+      var cut = Math.max(1, Math.floor(word.length * maxWidth
+        / pdfTextWidth(word, size, bold)));
+      if(line){ lines.push(line); line = ''; }
+      lines.push(word.slice(0, cut));
+      word = word.slice(cut);
+    }
+    var next = line ? line + ' ' + word : word;
+    if(pdfTextWidth(next, size, bold) <= maxWidth) line = next;
+    else { lines.push(line); line = word; }
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function pdfTk(n){
+  return 'Tk ' + Number(n || 0).toLocaleString('en-IN');
+}
+function createTextPdf(pageW, pageH){
+  var pages = [[]], ops = pages[0];
+  function num(v){ return Math.round(v * 100) / 100; }
+  function col(c){ return c.map(num).join(' '); }
+  var doc = {
+    pageW: pageW, pageH: pageH,
+    pageCount: function(){ return pages.length; },
+    newPage: function(){ ops = []; pages.push(ops); },
+    rect: function(x, y, w, h, fill, stroke){
+      var cmd = '';
+      if(fill) cmd += col(fill) + ' rg ';
+      if(stroke) cmd += col(stroke) + ' RG 0.7 w ';
+      cmd += num(x) + ' ' + num(pageH - y - h) + ' ' + num(w) + ' ' + num(h)
+        + ' re ' + (fill && stroke ? 'B' : fill ? 'f' : 'S');
+      ops.push(cmd);
+    },
+    roundRect: function(x, y, w, h, r, fill, stroke, strokeWidth){
+      var cmd = '', top = pageH - y, bot = pageH - y - h, k = 0.5523 * r;
+      function n(v){ return Math.round(v * 100) / 100; }
+      if(fill) cmd += col(fill) + ' rg ';
+      if(stroke) cmd += col(stroke) + ' RG ' + (strokeWidth || 0.7) + ' w ';
+      cmd += n(x + r) + ' ' + n(top) + ' m '
+        + n(x + w - r) + ' ' + n(top) + ' l '
+        + n(x + w - r + k) + ' ' + n(top) + ' ' + n(x + w) + ' ' + n(top - r + k)
+        + ' ' + n(x + w) + ' ' + n(top - r) + ' c '
+        + n(x + w) + ' ' + n(bot + r) + ' l '
+        + n(x + w) + ' ' + n(bot + r - k) + ' ' + n(x + w - r + k) + ' ' + n(bot)
+        + ' ' + n(x + w - r) + ' ' + n(bot) + ' c '
+        + n(x + r) + ' ' + n(bot) + ' l '
+        + n(x + r - k) + ' ' + n(bot) + ' ' + n(x) + ' ' + n(bot + r - k)
+        + ' ' + n(x) + ' ' + n(bot + r) + ' c '
+        + n(x) + ' ' + n(top - r) + ' l '
+        + n(x) + ' ' + n(top - r + k) + ' ' + n(x + r - k) + ' ' + n(top)
+        + ' ' + n(x + r) + ' ' + n(top) + ' c h '
+        + (fill && stroke ? 'B' : fill ? 'f' : 'S');
+      ops.push(cmd);
+    },
+    line: function(x1, y1, x2, y2, color){
+      ops.push(col(color || [0.85, 0.85, 0.82]) + ' RG 0.7 w '
+        + num(x1) + ' ' + num(pageH - y1) + ' m '
+        + num(x2) + ' ' + num(pageH - y2) + ' l S');
+    },
+    text: function(x, y, s, opt){
+      opt = opt || {};
+      var size = opt.size || 10;
+      var str = pdfSanitize(s);
+      if(!str) return;
+      if(opt.align === 'right') x -= pdfTextWidth(str, size, opt.bold);
+      else if(opt.align === 'center') x -= pdfTextWidth(str, size, opt.bold) / 2;
+      var escPdf = str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      ops.push('BT /' + (opt.bold ? 'F2' : 'F1') + ' ' + size + ' Tf '
+        + col(opt.color || [0.04, 0.04, 0.04]) + ' rg '
+        + num(x) + ' ' + num(pageH - y - size) + ' Td (' + escPdf + ') Tj ET');
+    },
+    finish: function(){
+      var objs = [];
+      var kids = pages.map(function(_, i){ return (5 + i * 2) + ' 0 R'; }).join(' ');
+      objs.push('<</Type /Catalog /Pages 2 0 R>>');
+      objs.push('<</Type /Pages /Kids [' + kids + '] /Count ' + pages.length + '>>');
+      objs.push('<</Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding>>');
+      objs.push('<</Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding>>');
+      pages.forEach(function(pageOps, i){
+        var content = pageOps.join('\n');
+        objs.push('<</Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH
+          + '] /Resources <</Font <</F1 3 0 R /F2 4 0 R>>>> /Contents '
+          + (6 + i * 2) + ' 0 R>>');
+        objs.push('<</Length ' + content.length + '>>\nstream\n' + content + '\nendstream');
+      });
+      var pdf = '%PDF-1.4\n', offsets = [];
+      objs.forEach(function(body, i){
+        offsets.push(pdf.length);
+        pdf += (i + 1) + ' 0 obj\n' + body + '\nendobj\n';
+      });
+      var xref = pdf.length;
+      pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+      offsets.forEach(function(o){
+        pdf += ('0000000000' + o).slice(-10) + ' 00000 n \n';
+      });
+      pdf += 'trailer\n<</Size ' + (objs.length + 1) + ' /Root 1 0 R>>'
+        + '\nstartxref\n' + xref + '\n%%EOF';
+      var b64 = '';
+      for(var i = 0; i < pdf.length; i += 32766)
+        b64 += btoa(pdf.slice(i, i + 32766));
+      return b64;
+    }
+  };
+  return doc;
+}
+var PDF_BLACK = [0.04, 0.04, 0.04];
+var PDF_BAND = [0.96, 0.96, 0.94], PDF_GRID = [0.82, 0.82, 0.80];
+var PDF_MUTED = [0.42, 0.42, 0.40], PDF_WHITE = [1, 1, 1];
+
+/* Sales statement PDF: Excel-style table with debit, credit and
+   running balance, opening and closing balance rows. */
+function buildSalesStatementPdf(data){
+  var doc = createTextPdf(595, 842); /* A4 portrait */
+  var margin = 36, width = 595 - margin * 2;
+  var cols = [26, 62, 227, 62, 68, 78];
+  var xs = [margin];
+  cols.forEach(function(w){ xs.push(xs[xs.length - 1] + w); });
+  var periodEn = {today:'Today', week:'Last 7 days', month:'This month',
+    all:'All time'}[data.period] || data.period;
+  var y = margin;
+  doc.rect(margin, y, width, 52, PDF_BLACK);
+  doc.text(margin + 14, y + 10, 'SARN. Sales Statement',
+    {size:18, bold:true, color:PDF_WHITE});
+  doc.text(margin + 14, y + 34, periodEn + '  |  ' + data.orderCount + ' orders',
+    {size:10, color:PDF_WHITE});
+  doc.text(margin + width - 14, y + 12, 'Total sales',
+    {size:9, color:PDF_WHITE, align:'right'});
+  doc.text(margin + width - 14, y + 26, pdfTk(data.totalSales),
+    {size:16, bold:true, color:PDF_WHITE, align:'right'});
+  y += 64;
+  function tableHeader(){
+    doc.rect(margin, y, width, 30, PDF_BLACK, PDF_BLACK);
+    var heads = ['#', 'Date', 'Particulars', 'Debit', 'Credit', 'Balance'];
+    heads.forEach(function(h, i){
+      var right = i >= 3;
+      doc.text(right ? xs[i + 1] - 6 : xs[i] + 6, y + 6, h,
+        {size:9.5, bold:true, color:PDF_WHITE, align:right ? 'right' : 'left'});
+      if(i === 3 || i === 4)
+        doc.text(xs[i + 1] - 6, y + 18, i === 3 ? '(discount)' : '(sale)',
+          {size:7.5, color:PDF_WHITE, align:'right'});
+    });
+    for(var i = 0; i < xs.length; i++) doc.line(xs[i], y, xs[i], y + 30, PDF_BLACK);
+    y += 30;
+  }
+  function footer(){
+    doc.text(margin, 842 - 28, 'SARN. Sales Statement - ' + periodEn,
+      {size:8, color:PDF_MUTED});
+    doc.text(margin + width, 842 - 28, 'Page ' + doc.pageCount(),
+      {size:8, color:PDF_MUTED, align:'right'});
+  }
+  function row(cells, opt){
+    opt = opt || {};
+    var lines = cells.map(function(cell, i){
+      return pdfWrap(cell.text, cols[i] - 12, cell.size || 9.5, cell.bold);
+    });
+    var maxLines = Math.max.apply(null, lines.map(function(l){ return l.length; }));
+    var h = Math.max(22, maxLines * 12 + 10);
+    if(y + h > 842 - 44){
+      footer();
+      doc.newPage();
+      y = margin;
+      doc.text(margin, y, 'SARN. Sales Statement - ' + periodEn,
+        {size:12, bold:true});
+      y += 22;
+      tableHeader();
+    }
+    if(opt.fill) doc.rect(margin, y, width, h, opt.fill);
+    cells.forEach(function(cell, i){
+      lines[i].forEach(function(lineText, li){
+        var right = i >= 3;
+        doc.text(right ? xs[i + 1] - 6 : xs[i] + 6, y + 5 + li * 12, lineText,
+          {size:cell.size || 9.5, bold:cell.bold || opt.bold,
+           color:opt.color || (cell.muted ? PDF_MUTED : undefined),
+           align:right ? 'right' : (i === 0 ? 'center' : 'left')});
+      });
+    });
+    for(var i = 0; i < xs.length; i++) doc.line(xs[i], y, xs[i], y + h, PDF_GRID);
+    doc.line(margin, y + h, margin + width, y + h, PDF_GRID);
+    y += h;
+  }
+  tableHeader();
+  row([{text:'-'}, {text:''},
+       {text:'Opening balance', bold:true},
+       {text:'-'}, {text:'-'},
+       {text:pdfTk(data.openingBalance), bold:true}],
+      {fill:[0.91, 0.91, 0.89]});
+  data.rows.forEach(function(r, idx){
+    var particulars = r.orderId + ' - ' + r.status
+      + (r.customer ? ' - ' + r.customer : '')
+      + (r.items ? ' | ' + r.items : '');
+    var dateParts = String(r.date || '').split('-');
+    var dateShort = dateParts.length === 3
+      ? Number(dateParts[2]) + ' '
+        + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+            [Number(dateParts[1]) - 1] + ' ' + dateParts[0].slice(2)
+      : (r.date || '-');
+    row([{text:String(idx + 1), muted:true},
+         {text:dateShort},
+         {text:particulars},
+         {text:r.debit ? pdfTk(r.debit) : '-'},
+         {text:pdfTk(r.credit)},
+         {text:pdfTk(r.balance), bold:true}],
+        idx % 2 ? {fill:PDF_BAND} : {});
+  });
+  if(!data.rows.length)
+    row([{text:'-'}, {text:''}, {text:'No sales in this period'},
+         {text:'-'}, {text:'-'}, {text:pdfTk(data.closingBalance), bold:true}], {});
+  row([{text:'-'}, {text:''},
+       {text:'Closing balance - ' + periodEn, bold:true},
+       {text:pdfTk(data.totalDebit), bold:true},
+       {text:pdfTk(data.totalCredit), bold:true},
+       {text:pdfTk(data.closingBalance), bold:true}],
+      {fill:PDF_BLACK, color:PDF_WHITE});
+  footer();
+  return doc.finish();
+}
+
+/* ---------- sales statement export: CSV / Excel / PDF ---------- */
+function salesExportData(){
+  if(!salesStatementData) renderSales();
+  return salesStatementData;
+}
+function salesExportFilename(ext){
+  var d = new Date();
+  var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
+    + '-' + String(d.getDate()).padStart(2, '0');
+  return 'sarn-sales-statement-' + salesPeriod + '-' + stamp + '.' + ext;
+}
+function downloadBlob(blob, filename){
+  try{
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 600);
+    toast(filename + ' ডাউনলোড হচ্ছে');
+  }catch(e){
+    toast('ডাউনলোড খুলল না — আবার চেষ্টা করুন');
+  }
+}
+function csvCell(v){
+  return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+}
+function exportSalesCsv(){
+  var data = salesExportData();
+  if(!data) return;
+  var lines = [
+    ['SARN. Sales Statement', data.periodLabel].map(csvCell).join(','),
+    ['Date', 'Order ID', 'Customer', 'Status', 'Items',
+     'Debit (Discount)', 'Credit (Sale)', 'Balance'].map(csvCell).join(','),
+    ['', '', '', '', 'Opening balance', '', '', data.openingBalance]
+      .map(csvCell).join(',')
+  ];
+  data.rows.forEach(function(r){
+    lines.push([r.date, r.orderId, r.customer, r.status, r.items,
+      r.debit || '', r.credit, r.balance].map(csvCell).join(','));
+  });
+  lines.push(['', '', '', '', 'Closing balance', data.totalDebit,
+    data.totalCredit, data.closingBalance].map(csvCell).join(','));
+  /* BOM so Excel reads the Bangla text correctly. */
+  downloadBlob(new Blob(['\ufeff' + lines.join('\r\n')],
+    {type:'text/csv;charset=utf-8'}), salesExportFilename('csv'));
+}
+function exportSalesExcel(){
+  var data = salesExportData();
+  if(!data) return;
+  function td(v, num, bold){
+    var style = (num ? 'text-align:right;mso-number-format:#,##0;' : '')
+      + (bold ? 'font-weight:bold;' : '');
+    return '<td' + (style ? ' style="' + style + '"' : '') + '>' + esc(v) + '</td>';
+  }
+  var rows = data.rows.map(function(r, idx){
+    return '<tr' + (idx % 2 ? ' style="background:#f4f4f0"' : '') + '>'
+      + td(idx + 1, true) + td(r.date) + td(r.orderId) + td(r.customer)
+      + td(r.status) + td(r.items)
+      + td(r.debit || '', true) + td(r.credit, true) + td(r.balance, true, true)
+      + '</tr>';
+  }).join('');
+  var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel">'
+    + '<head><meta charset="utf-8"></head><body>'
+    + '<table border="1" cellspacing="0" cellpadding="6" '
+    + 'style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:12pt">'
+    + '<tr><td colspan="9" style="background:#0a0a0a;color:#ffffff;'
+    + 'font-size:16pt;font-weight:bold">SARN. Sales Statement — '
+    + esc(data.periodLabel) + '</td></tr>'
+    + '<tr style="background:#0a0a0a;color:#ffffff;font-weight:bold">'
+    + '<th>#</th><th>Date</th><th>Order ID</th><th>Customer</th><th>Status</th>'
+    + '<th>Items</th><th>Debit (Discount)</th><th>Credit (Sale)</th><th>Balance</th></tr>'
+    + '<tr style="background:#e8e8e2;font-weight:bold"><td></td><td></td><td></td>'
+    + '<td></td><td></td><td>Opening balance</td><td></td><td></td>'
+    + td(data.openingBalance, true, true) + '</tr>'
+    + rows
+    + '<tr style="background:#0a0a0a;color:#ffffff;font-weight:bold">'
+    + '<td></td><td></td><td></td><td></td><td></td><td>Closing balance</td>'
+    + td(data.totalDebit, true, true) + td(data.totalCredit, true, true)
+    + td(data.closingBalance, true, true) + '</tr>'
+    + '</table></body></html>';
+  downloadBlob(new Blob(['\ufeff' + html],
+    {type:'application/vnd.ms-excel;charset=utf-8'}),
+    salesExportFilename('xls'));
+}
+function exportSalesPdf(){
+  var data = salesExportData();
+  if(!data) return;
+  try{
+    var b64 = buildSalesStatementPdf(data);
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    downloadBlob(new Blob([bytes], {type:'application/pdf'}),
+      salesExportFilename('pdf'));
+  }catch(e){
+    toast('PDF তৈরি হয়নি — আবার চেষ্টা করুন');
+  }
+}
+$('salesCsvBtn').addEventListener('click', exportSalesCsv);
+$('salesExcelBtn').addEventListener('click', exportSalesExcel);
+$('salesPdfBtn').addEventListener('click', exportSalesPdf);
 /* An order stays Pending until the admin confirms it here. The new
    status is written to that order's Firestore document (orders/{id},
    the document the customer website created), so the customer site
@@ -2445,6 +3171,14 @@ $('orderFilter').addEventListener('change', function(){
 var orderStatusSyncing = {};
 function setOrderStatus(o, next, btn){
   var prev = orderStatus(o);
+  /* Final Submission করা অর্ডারের status আর বদলানো যাবে না। */
+  if(isFinalSubmitted(o)){
+    finalArmedOrderId = null;
+    renderAll();
+    if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
+    toast(o.id+' Final Submission করা — status ('+prev+') লক করা, আর বদলানো যাবে না');
+    return;
+  }
   if(prev === next || orderStatusSyncing[o.id]) return;
   orderStatusSyncing[o.id] = 1;
   /* Status changes only once Firestore accepts it — until then the
@@ -2471,11 +3205,48 @@ function setOrderStatus(o, next, btn){
     }
   });
 }
+/* Lock an order's status for good (Final Submission). The lock
+   is written to the order's Firestore document so it holds on
+   every device; if that write cannot land (offline / not logged
+   in / Rules), the lock still holds on this device and the order
+   poll keeps retrying the write — the status cannot be changed
+   here either way. */
+function finalizeOrder(o, btn){
+  if(!o || isFinalSubmitted(o) || orderStatusSyncing[o.id]) return;
+  orderStatusSyncing[o.id] = 1;
+  if(btn){ btn.disabled = true; btn.textContent = 'লক হচ্ছে…'; }
+  o.finalSubmitted = true;
+  o.finalSubmittedAt = new Date().toISOString();
+  o.finalStatus = orderStatus(o);
+  pushOrderFinalToFirebase(o).then(function(ok){
+    delete orderStatusSyncing[o.id];
+    finalArmedOrderId = null;
+    fbSuppress = true; saveState(); fbSuppress = false;
+    renderAll();
+    if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
+    toast(ok
+      ? 'Final Submission হয়েছে — '+o.id+' এর status ('+o.finalStatus+') আর বদলানো যাবে না'
+      : 'Final Submission লক হয়েছে এই ডিভাইসে — Firebase-এ পাঠানো যায়নি, পরে নিজে নিজে আবার চেষ্টা হবে। status আর বদলানো যাবে না');
+  });
+}
+function armFinalSubmission(o){
+  finalArmedOrderId = String(o.id);
+  renderOrders();
+  if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
+}
+function disarmFinalSubmission(){
+  finalArmedOrderId = null;
+  renderOrders();
+  if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
+}
 $('orderList').addEventListener('change', function(e){
   var sel = e.target.closest('[data-status]');
   if(!sel) return;
   var o = state.orders.find(function(x){ return x.id === sel.dataset.status; });
-  if(o) setOrderStatus(o, sel.value, sel);
+  if(!o) return;
+  if(sel.value === FINAL_SUBMISSION_VALUE){ armFinalSubmission(o); return; }
+  finalArmedOrderId = null;
+  setOrderStatus(o, sel.value, sel);
 });
 $('orderList').addEventListener('click', function(e){
   var copyBtn = e.target.closest('[data-copy-trx]');
@@ -2488,6 +3259,15 @@ $('orderList').addEventListener('click', function(e){
     else toast('TrxID: '+trx);
     return;
   }
+  var finalBtn = e.target.closest('[data-final-confirm]');
+  if(finalBtn){
+    var fo = state.orders.find(function(x){
+      return String(x.id) === String(finalBtn.dataset.finalConfirm);
+    });
+    if(fo) finalizeOrder(fo, finalBtn);
+    return;
+  }
+  if(e.target.closest('[data-final-cancel]')){ disarmFinalSubmission(); return; }
   var btn = e.target.closest('[data-confirm-order]');
   if(!btn) return;
   var o = state.orders.find(function(x){ return x.id === btn.dataset.confirmOrder; });
@@ -2692,9 +3472,8 @@ function orderDetailsHTML(o){
   var phoneDigits = String(c.phone || '').replace(/\D/g, '');
   var wa = phoneDigits ? 'https://wa.me/'
     + (phoneDigits.charAt(0) === '0' ? '88' + phoneDigits : phoneDigits) : '';
-  var opts = STATUSES.map(function(st){
-    return '<option'+(st === status ? ' selected' : '')+'>'+st+'</option>';
-  }).join('');
+  var opts = statusOptionsHTML(status);
+  var locked = isFinalSubmitted(o);
   var items = (o.items || []).map(function(it){
     var qty = Number(it.qty) || 0, price = Number(it.price) || 0;
     var meta = [it.size ? 'Size ' + it.size : '', it.colour || it.color || '',
@@ -2708,13 +3487,14 @@ function orderDetailsHTML(o){
       + '</div>';
   }).join('');
   var extraAll = odExtraRows(o,
-      ['id','date','status','statusUpdatedAt','customer','payment','items',
+      ['id','date','status','statusUpdatedAt','finalSubmitted',
+       'finalSubmittedAt','finalStatus','customer','payment','items',
        'subtotal','discount','discountAmount','couponDiscount','coupon',
        'couponCode','delivery','total'], '')
     + odExtraRows(c, ['name','phone','email','address','note','zone','zoneName'], 'Customer')
     + odExtraRows(pay, ['method','methodName','advance','advanceAmount',
        'dueOnDelivery','trxId','trx','transactionId','sender','senderNumber'], 'Payment');
-  return '<div class="od-status-row">'+statusPill(status)
+  return '<div class="od-status-row">'+statusPill(status)+finalPillHTML(o)
     + (isSessionNewOrder(o) ? '<span class="pill new-pill">নতুন</span>' : '')
     + '<span style="font-size:12.5px;color:var(--muted)">'
     + esc(fmtDate(o.date) || 'তারিখ নেই')+'</span></div>'
@@ -2723,6 +3503,9 @@ function orderDetailsHTML(o){
     + odRow('Status', esc(status))
     + (o.date ? odRow('অর্ডারের তারিখ', esc(fmtDate(o.date))) : '')
     + (o.statusUpdatedAt ? odRow('Status বদলেছে', esc(fmtDate(o.statusUpdatedAt))) : '')
+    + (locked ? odRow('Final Submission',
+        'হ্যাঁ — status লক করা'
+        + (o.finalSubmittedAt ? ' · ' + esc(fmtDate(o.finalSubmittedAt)) : '')) : '')
     + '</div>'
     + '<div class="od-sec"><h4>Customer — কাস্টমার</h4>'
     + odRow('নাম', esc(c.name || '—'))
@@ -2754,13 +3537,19 @@ function orderDetailsHTML(o){
     + '</div>'
     + (extraAll ? '<div class="od-sec"><h4>আরও তথ্য</h4>' + extraAll + '</div>' : '')
     + '<div class="od-sec"><h4>Status বদলান</h4>'
-    + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
-    + (status === 'Pending'
-        ? '<button class="btn confirm-btn" type="button" data-details-confirm="'+esc(o.id)+'">Confirm</button>' : '')
-    + '<select class="status-sel" data-details-status="'+esc(o.id)+'" aria-label="Order status">'+opts+'</select>'
-    + '</div>'
-    + (status === 'Pending'
-        ? '<p class="help" style="margin:10px 0 0">TrxID যাচাই করে Confirm করুন — ততক্ষণ কাস্টমার ওয়েবসাইটে Pending দেখাবে।</p>' : '')
+    + (locked
+        ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+          + finalLockedHTML() + '</div>'
+          + '<p class="help" style="margin:10px 0 0">Final Submission হয়ে গেছে — এই অর্ডারের status আর বদলানো যাবে না।</p>'
+        : '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+          + (status === 'Pending'
+              ? '<button class="btn confirm-btn" type="button" data-details-confirm="'+esc(o.id)+'">Confirm</button>' : '')
+          + '<select class="status-sel" data-details-status="'+esc(o.id)+'" aria-label="Order status">'+opts+'</select>'
+          + finalConfirmHTML(o)
+          + '</div>'
+          + (status === 'Pending'
+              ? '<p class="help" style="margin:10px 0 0">TrxID যাচাই করে Confirm করুন — ততক্ষণ কাস্টমার ওয়েবসাইটে Pending দেখাবে।</p>' : '')
+          + '<p class="help" style="margin:10px 0 0">মেনু থেকে <b>Final Submission</b> বাছলে এই status-টাই লক হয়ে যাবে — এরপর আর বদলানো যাবে না।</p>')
     + '</div>'
     + '<div class="od-actions">'
     + '<button class="btn" type="button" data-receipt-order="'+esc(o.id)+'">রিসিট / Receipt</button>'
@@ -2817,6 +3606,15 @@ $('orderDetailsBody').addEventListener('click', function(e){
     return;
   }
   if(e.target.closest('[data-receipt-order]')){ closeOrderDetails(); return; }
+  var finalBtn = e.target.closest('[data-final-confirm]');
+  if(finalBtn){
+    var fo = state.orders.find(function(x){
+      return String(x.id) === String(finalBtn.dataset.finalConfirm);
+    });
+    if(fo) finalizeOrder(fo, finalBtn);
+    return;
+  }
+  if(e.target.closest('[data-final-cancel]')){ disarmFinalSubmission(); return; }
   var confirmBtn = e.target.closest('[data-details-confirm]');
   if(confirmBtn){
     var o = state.orders.find(function(x){
@@ -2831,7 +3629,10 @@ $('orderDetailsBody').addEventListener('change', function(e){
   var o = state.orders.find(function(x){
     return String(x.id) === String(sel.dataset.detailsStatus);
   });
-  if(o) setOrderStatus(o, sel.value, sel);
+  if(!o) return;
+  if(sel.value === FINAL_SUBMISSION_VALUE){ armFinalSubmission(o); return; }
+  finalArmedOrderId = null;
+  setOrderStatus(o, sel.value, sel);
 });
 
 /* ---------- delivery receipt ----------
@@ -2906,29 +3707,13 @@ function receiptSaveEnv(){
   };
 }
 function updateReceiptShareBtn(){
-  /* The save/share button is ALWAYS shown once the PNG exists.
-     Hiding it when canShare({files}) is false (the Muse app view
-     and the APK WebView) left only Download / long-press / print
-     on screen -- the three paths those containers silently block,
-     which is why the receipt would not download at all. Pressing
-     it now walks every save path this device actually allows. */
+  /* Share is always shown once the PNG exists; pressing it walks
+     every save path this device allows (saveReceiptPng). */
   var btn = $('receiptPngShareBtn');
-  if(!receiptPngUrl){ btn.hidden = true; return; }
-  var env = receiptSaveEnv();
-  btn.hidden = false;
-  btn.textContent = (env.native || env.webShare)
-    ? 'Share করে সেভ / পাঠান' : 'রিসিট সেভ করুন';
-  var note = $('receiptSaveNote');
-  if(note){
-    if(env.native)
-      note.innerHTML = '<b>রিসিট সেভ / ছাপুন:</b> <b>Download</b> চাপলে রিসিট ফোনে সেভ হবে, <b>রিসিট ছাপুন</b> চাপলে ছাপার অপশন খুলবে — Print / প্রিন্টার অ্যাপ বেছে নিন। WhatsApp-এ পাঠাতে বা Gallery-তে রাখতে <b>Share</b> চাপুন।';
-    else if(env.webShare)
-      note.innerHTML = '<b>রিসিট সেভ করুন:</b> <b>Share</b> চেপে Files / Gallery-তে সেভ করুন, অথবা WhatsApp-এ পাঠান। অথবা <b>Download</b> চাপলেই PNG সেভ হবে।';
-    else if(env.inFrame || env.webView)
-      note.innerHTML = '<b>রিসিট ছাপতে:</b> নিচের <b>রিসিট ছাপুন</b> চাপুন — ছাপার অপশন খুললে <b>Print</b> বেছে নিন, না খুললে রিসিটের <b>PDF</b> আসবে, ওটা খুলে <b>⋮ মেনু → Print</b> চাপুন। সেভ করতে <b>রিসিট সেভ করুন</b> বা <b>Download</b> চাপুন।';
-    else
-      note.innerHTML = '<b>রিসিট সেভ করুন:</b> <b>Download</b> চাপলেই PNG সেভ হবে। চাইলে ছবিটাতে <b>চেপে ধরে (long-press)</b> Save image-ও করা যাবে, অথবা <b>Share</b> করে WhatsApp / Files-এ পাঠানো যাবে।';
-  }
+  btn.hidden = !receiptPngUrl;
+  btn.textContent = 'Share';
+  var dl = $('receiptPngDownloadLink');
+  if(dl) dl.hidden = !receiptPngUrl;
 }
 function resetReceiptPng(){
   /* Loading state, shown the moment the receipt opens: the wide
@@ -2938,8 +3723,10 @@ function resetReceiptPng(){
   if(box) box.hidden = false;
   var loading = $('receiptPngLoading');
   if(loading) loading.hidden = false;
-  var actions = $('receiptPngActions');
-  if(actions) actions.hidden = true;
+  var shareBtn = $('receiptPngShareBtn');
+  if(shareBtn) shareBtn.hidden = true;
+  var dlLink = $('receiptPngDownloadLink');
+  if(dlLink) dlLink.hidden = true;
   var preview = $('receiptPreview');
   if(preview) preview.hidden = true;
   var retry = $('receiptRetryBtn');
@@ -2955,8 +3742,6 @@ function resetReceiptPng(){
     try{ URL.revokeObjectURL(receiptPdfBlobUrl); }catch(e){}
   }
   receiptPdfB64 = null; receiptPdfFile = null; receiptPdfBlobUrl = null;
-  var panel = $('receiptPrintPanel');
-  if(panel) panel.hidden = true;
 }
 /* The image could not be made (e.g. a logo that taints the
    canvas): fall back to the HTML paper so the receipt is still
@@ -2968,6 +3753,10 @@ function failReceiptPng(){
   if(preview) preview.hidden = false;
   var retry = $('receiptRetryBtn');
   if(retry) retry.hidden = false;
+  var shareBtn = $('receiptPngShareBtn');
+  if(shareBtn) shareBtn.hidden = true;
+  var dlLink = $('receiptPngDownloadLink');
+  if(dlLink) dlLink.hidden = true;
 }
 function showReceiptPng(url, filename, blob, scroll){
   receiptPngUrl = url;
@@ -2989,8 +3778,8 @@ function showReceiptPng(url, filename, blob, scroll){
   img.src = url; img.hidden = false;
   var loading = $('receiptPngLoading');
   if(loading) loading.hidden = true;
-  var actions = $('receiptPngActions');
-  if(actions) actions.hidden = false;
+  var dlShow = $('receiptPngDownloadLink');
+  if(dlShow) dlShow.hidden = false;
   /* The image is the receipt now — hide the HTML paper copy so
      the sheet stays short and wide, not a tall stack of both. */
   var preview = $('receiptPreview');
@@ -3000,7 +3789,6 @@ function showReceiptPng(url, filename, blob, scroll){
   var fileUrl = receiptPngBlobUrl || url;
   var dl = $('receiptPngDownloadLink');
   dl.href = fileUrl; dl.setAttribute('download', filename);
-  $('receiptPngOpenLink').href = fileUrl;
   updateReceiptShareBtn();
   prepareReceiptPdf();
   var box = $('receiptPngFallback');
@@ -3133,6 +3921,9 @@ function openReceipt(o){
      press may do nothing, but the image can be long-pressed
      and saved as soon as the receipt opens. */
   generateReceiptPng(o, false, null);
+  /* Print PDF ready straight away too — the same receipt design
+     as real text (buildReceiptPdf), never an Excel table. */
+  prepareReceiptPdf(null);
 }
 function closeReceipt(){
   var bd = $('receiptBackdrop');
@@ -3154,22 +3945,40 @@ $('receiptBackdrop').addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape' && $('receiptBackdrop').classList.contains('open')) closeReceipt();
 });
-/* Build the print PDF ahead of time (called the moment the PNG
-   lands) and point the panel's real links at it, so a Print press
+/* Build the print PDF (original receipt design, real text) ahead
+   of time and point the panel's real links at it, so a Print press
    in the Muse app frame — where there is no print dialog and
    programmatic downloads / popups are silently dropped — can hand
    the ready file to the share sheet (which carries Android's
    Print) in the same tap, or leave the user two links they tap
    themselves: open the PDF, or save it. */
+var receiptPdfBuilding = false, receiptPdfWaiters = [];
 function prepareReceiptPdf(cb){
   if(receiptPdfB64){ if(cb) cb(receiptPdfB64); return; }
-  var forUrl = receiptPngUrl;
-  if(!forUrl){ if(cb) cb(null); return; }
+  var forOrder = receiptOrder;
+  if(!forOrder){ if(cb) cb(null); return; }
+  /* The fallback PDF draws the hi-res receipt, so a build takes
+     a moment: anyone asking while one is running waits for that
+     same build instead of starting a second one. */
+  if(receiptPdfBuilding){
+    if(cb) receiptPdfWaiters.push({order:forOrder, cb:cb});
+    return;
+  }
+  receiptPdfBuilding = true;
   buildReceiptPdf(function(b64){
-    if(receiptPngUrl !== forUrl){ if(cb) cb(null); return; }
+    receiptPdfBuilding = false;
+    var waiters = receiptPdfWaiters; receiptPdfWaiters = [];
+    function notify(result){
+      if(cb) cb(result);
+      waiters.forEach(function(w){
+        if(w.order === forOrder) w.cb(result);
+        else prepareReceiptPdf(w.cb);
+      });
+    }
+    if(receiptOrder !== forOrder){ notify(null); return; }
     if(b64){
       receiptPdfB64 = b64;
-      receiptPdfName = receiptPngFilename.replace(/\.png$/i, '') + '.pdf';
+      receiptPdfName = 'SARN-receipt-' + String(forOrder.id || 'order') + '.pdf';
       var blob = receiptDataUrlToBlob('data:application/pdf;base64,' + b64);
       if(blob){
         if(typeof File !== 'undefined'){
@@ -3178,150 +3987,107 @@ function prepareReceiptPdf(cb){
         }
         try{ receiptPdfBlobUrl = URL.createObjectURL(blob); }catch(e){}
       }
-      var href = receiptPdfBlobUrl
-        || ('data:application/pdf;base64,' + b64);
-      var open = $('receiptPdfOpenLink'), save = $('receiptPdfDownloadLink');
-      if(open) open.href = href;
-      if(save){ save.href = href; save.setAttribute('download', receiptPdfName); }
-      setReceiptPrintPanelState('ready');
-    } else setReceiptPrintPanelState('failed');
-    if(cb) cb(b64 || null);
+    }
+    notify(b64 || null);
   });
 }
-function setReceiptPrintPanelState(state){
-  var panel = $('receiptPrintPanel'), text = $('receiptPrintPanelText');
-  if(!panel || !text) return;
-  panel.setAttribute('data-state', state);
-  if(state === 'ready')
-    text.innerHTML = '<b>ছাপার PDF তৈরি।</b> <b>PDF খুলুন</b> চাপলে রিসিটের PDF খুলবে — ওখানে <b>⋮ মেনু → Print</b> চেপে ছাপান। PDF না খুললে <b>PDF সেভ করুন</b> চেপে সেভ করে Files / Downloads থেকে খুলে ছাপান।';
-  else if(state === 'failed')
-    text.innerHTML = '<b>ছাপার PDF তৈরি হয়নি।</b> উপরের <b>রিসিট সেভ করুন</b> চেপে ছবিটা সেভ করে Gallery থেকে ছাপান, অথবা আবার <b>রিসিট ছাপুন</b> চাপুন।';
-  else
-    text.innerHTML = '<b>ছাপার PDF তৈরি হচ্ছে…</b> একটু অপেক্ষা করুন।';
-}
-function showReceiptPrintPanel(){
-  var panel = $('receiptPrintPanel');
-  if(!panel) return;
-  panel.hidden = false;
-  setTimeout(function(){
-    try{ panel.scrollIntoView({behavior:'smooth', block:'nearest'}); }
-    catch(e){ panel.scrollIntoView(); }
-  }, 60);
-}
-/* Print inside the Muse app frame / phone webview: reveal the PDF
-   panel first (the fallback that always stays on screen), then try
-   the share sheet with the ready PDF — Android's sheet carries
-   Print, so the receipt really prints from here. If sharing is
-   unavailable or refused, the panel's own links are the path:
-   a link the user taps is honoured where a scripted download or
-   popup is dropped. */
-function printReceiptInFrame(){
-  showReceiptPrintPanel();
-  function tryShare(){
-    if(receiptPdfFile && navigator.share
-        && (!navigator.canShare
-            || navigator.canShare({files:[receiptPdfFile]}))){
-      toast('ছাপার অপশন খুললে Print বেছে নিন');
-      navigator.share({files:[receiptPdfFile], title:'SARN. ডেলিভারি রিসিট'})
-        .catch(function(err){
-          if(err && err.name === 'AbortError') return; /* sheet closed */
-          toast('ছাপার অপশন খুলল না — নিচের PDF খুলুন চাপুন');
+/* Print: one press downloads the receipt PDF and opens it at
+   the same time, so it can be printed straight from the viewer.
+   - APK: the PDF is written to the phone (Documents, else the
+     app folder) and the Android sheet opens with it right away
+     (Print / printer apps / PDF viewers live there). With the
+     native AndroidPrint bridge, the file is saved first and
+     Android's own print dialog opens.
+   - Browser / Muse app frame: a download of the PDF starts and
+     the PDF opens in a new tab in the same press; where the
+     frame blocks the new tab, the share sheet opens with the
+     PDF instead (it carries Print). */
+function openReceiptPdfNow(b64){
+  var pdfName = receiptPdfName
+    || ('SARN-receipt-' + String((receiptOrder && receiptOrder.id) || 'order') + '.pdf');
+  var env = receiptSaveEnv();
+  var plugins = receiptPlugins();
+  if(env.androidPrint || env.nativeFs){
+    var saved = Promise.resolve(null);
+    if(plugins.Filesystem){
+      /* Download: public Documents first, app folder as fallback. */
+      saved = plugins.Filesystem.writeFile({
+        path: pdfName, data: b64, directory: 'DOCUMENTS'
+      }).catch(function(){
+        return plugins.Filesystem.writeFile({
+          path: pdfName, data: b64, directory: 'EXTERNAL'
         });
-    } else {
-      toast('নিচের PDF খুলুন চেপে ⋮ মেনু থেকে Print চাপুন');
+      }).catch(function(){ return null; });
     }
-  }
-  if(receiptPdfB64){ tryShare(); return; }
-  setReceiptPrintPanelState('loading');
-  toast('ছাপার জন্য PDF তৈরি হচ্ছে…');
-  prepareReceiptPdf(function(b64){
-    if(b64) tryShare();
-    else toast('ছাপার PDF তৈরি হয়নি — রিসিট সেভ করে Gallery থেকে ছাপান');
-  });
-}
-/* Receipt-print button: prints only the receipt, A5 landscape,
-   as a PDF (buildReceiptPdf below) — the same file everywhere:
-   - APK: printReceiptNative() hands the PDF to Android's
-     Print / printer apps (or the native print bridge);
-   - normal browser: the PDF opens in a new tab, ready to
-     print from the PDF viewer;
-   - Muse app frame / phone webview (no print dialog):
-     printReceiptInFrame() above.
-   The HTML receipt also stays in #receiptPrint with print CSS,
-   so a browser's own print command prints the receipt alone. */
-function printReceiptPdfTab(tab){
-  toast('ছাপার জন্য PDF তৈরি হচ্ছে…');
-  buildReceiptPdf(function(b64){
-    if(!b64){
-      if(tab && !tab.closed) tab.close();
-      toast('ছাপার PDF তৈরি হয়নি — Share করে সেভ করে Gallery থেকে ছাপান');
-      return;
-    }
-    var pdfName = receiptPngFilename.replace(/\.png$/i, '') + '.pdf';
-    try{
-      var blob = receiptDataUrlToBlob('data:application/pdf;base64,' + b64);
-      var url = URL.createObjectURL(blob);
-      if(tab && !tab.closed){
-        tab.location.assign(url);
-        toast('রিসিটের PDF খুলেছে — ওখান থেকে Print চাপুন');
-      } else {
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = pdfName;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function(){ a.remove(); }, 400);
-        toast('রিসিটের PDF Download হচ্ছে — ওটা খুলে ছাপান');
+    saved.then(function(res){
+      /* Open: native print dialog, else the Android sheet. */
+      if(env.androidPrint){
+        try{ window.AndroidPrint.printReceipt(); return; }
+        catch(e){ /* fall through to the sheet */ }
       }
-    }catch(e){
-      if(tab && !tab.closed) tab.close();
-      toast('ছাপা খুলল না — Share করে সেভ করে Gallery থেকে ছাপান');
-    }
-  });
+      if(plugins.Share){
+        var uri = res && res.uri;
+        function shareUri(u){
+          plugins.Share.share({
+            title: 'SARN. Delivery Receipt', dialogTitle: 'Print',
+            files: [u]
+          }).catch(function(){ /* sheet closed — stay quiet */ });
+        }
+        if(uri) shareUri(uri);
+        else if(plugins.Filesystem){
+          plugins.Filesystem.writeFile({
+            path: pdfName, data: b64, directory: 'CACHE'
+          }).then(function(r){ shareUri(r.uri); }).catch(function(){});
+        }
+      }
+    });
+    toast('Downloading…');
+    return;
+  }
+  var blob = receiptDataUrlToBlob('data:application/pdf;base64,' + b64);
+  var url = receiptPdfBlobUrl;
+  if(!url && blob){ try{ url = URL.createObjectURL(blob); }catch(e){} }
+  if(!url) url = 'data:application/pdf;base64,' + b64;
+  /* Download first, then open — same press. */
+  try{
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = pdfName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); }, 400);
+  }catch(e){}
+  var opened = null;
+  try{ opened = window.open(url, '_blank'); }catch(e){}
+  if(opened){
+    toast('Downloading…');
+    return;
+  }
+  /* Frame / webview blocked the new tab: open the share sheet
+     with the PDF (Print is in there). */
+  if(receiptPdfFile && navigator.share
+      && (!navigator.canShare
+          || navigator.canShare({files:[receiptPdfFile]}))){
+    navigator.share({files:[receiptPdfFile], title:'SARN. Delivery Receipt'})
+      .catch(function(){});
+  }
+  toast('Downloading…');
 }
 $('receiptPrintBtn').addEventListener('click', function(){
   if(!receiptOrder) return;
-  var order = receiptOrder;
-  $('receiptPrint').innerHTML = receiptHTML(order);
+  $('receiptPrint').innerHTML = receiptHTML(receiptOrder);
   document.body.classList.add('receipt-printing');
-  var env = receiptSaveEnv();
-  var nativePrint = env.androidPrint || env.native;
-  /* The Muse admin link runs in a frame (or a phone webview with
-     no print dialog / new tab), so it takes the in-frame path;
-     only a plain desktop browser gets the new-tab PDF. */
-  var framePrint = !nativePrint && (env.inFrame || env.webView
-    || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || ''));
-  /* Browser path: open the tab inside the click itself, before
-     the async PDF build, or popup blockers eat it. */
-  var printTab = null;
-  if(!nativePrint && !framePrint){
-    try{ printTab = window.open('', '_blank'); }catch(e){}
-  }
-  function doPrint(){
-    if(nativePrint) printReceiptNative();
-    else if(framePrint) printReceiptInFrame();
-    else printReceiptPdfTab(printTab);
-  }
-  if(receiptPngUrl){ doPrint(); return; }
-  /* Image not ready yet (or failed before): make it, then print. */
-  var btn = this;
-  btn.disabled = true;
-  generateReceiptPng(order, false, function(url){
-    btn.disabled = false;
-    if(receiptOrder !== order){
-      if(printTab && !printTab.closed) printTab.close();
-      return;
-    }
-    if(url) doPrint();
-    else {
-      if(printTab && !printTab.closed) printTab.close();
-      toast('রিসিটের ছবি তৈরি হয়নি — আবার তৈরি করুন চাপুন');
-    }
+  if(receiptPdfB64){ openReceiptPdfNow(receiptPdfB64); return; }
+  toast('Loading…');
+  prepareReceiptPdf(function(b64){
+    if(b64) openReceiptPdfNow(b64);
+    else toast('Try Share');
   });
 });
 
-/* Receipt as a PNG, drawn on canvas at print width so it can be
-   printed from the gallery or sent to the delivery person. */
+/* Receipt as a PNG, drawn on canvas at triple print width
+   (6600px, crystal clear even zoomed in) so it can be printed
+   from the gallery or sent to the delivery person. */
 function rcFont(weight, size){
   /* Poppins throughout the receipt — a touch rounder / more styled
      than the normal system font, still clean and readable, and the
@@ -3364,16 +4130,22 @@ function rcRoundRect(ctx, x, y, w, h, r){
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-function drawReceiptPNG(o, logoImg){
+function drawReceiptPNG(o, logoImg, scale, exactH){
   var r = receiptData(o);
   /* Wide landscape sheet, clearly wider than it is tall and
      compact in height: customer + payment on the left, items +
      totals on the right, due box across the bottom. No delivery
-     -area name anywhere — only the delivery charge amount. */
+     -area name anywhere — only the delivery charge amount.
+     The drawing itself is always laid out in the same 2200-wide
+     units; `scale` only multiplies the canvas pixels (with the
+     context transform below), so the design never changes — it
+     just renders at higher resolution. */
+  var S = scale || 1;
   var W = 2200, PAD = 72, CW = W - PAD * 2;
   var canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = 3000;
+  canvas.width = W * S; canvas.height = (exactH || 3000) * S;
   var ctx = canvas.getContext('2d');
+  ctx.scale(S, S);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, canvas.height);
   ctx.fillStyle = '#0a0a0a'; ctx.textBaseline = 'top';
   var y = 44;
@@ -3520,22 +4292,67 @@ function drawReceiptPNG(o, logoImg){
   y += 56;
   /* crop the drawing canvas to the receipt's real height */
   var out = document.createElement('canvas');
-  out.width = W; out.height = Math.min(canvas.height, y);
+  out.width = W * S;
+  out.height = Math.min(canvas.height, Math.ceil(y * S));
   out.getContext('2d').drawImage(canvas, 0, 0);
   return out;
+}
+/* The receipt at crystal-clear print resolution: the exact same
+   design drawn at triple size (6600px wide — over 750dpi on A5
+   landscape), so the saved PNG stays sharp printed, zoomed, or
+   sent to the delivery person. A first normal-size pass measures
+   the receipt's real height, so the triple-size canvas is only
+   as tall as the receipt itself instead of a full tall sheet. */
+function drawReceiptHiRes(o, logoImg){
+  var probe = drawReceiptPNG(o, logoImg, 1);
+  return drawReceiptPNG(o, logoImg, 3, probe.height);
+}
+/* Draw the hi-res receipt canvas once Poppins and the logo (if
+   any) are ready — shared by the saveable PNG and the print PDF
+   so both are the same receipt design at the same resolution. */
+function receiptCanvasAsync(order, cb){
+  function draw(logoImg){
+    var run = function(){
+      var canvas = null;
+      try{ canvas = drawReceiptHiRes(order, logoImg); }catch(e){}
+      cb(canvas);
+    };
+    /* Wait (briefly) for Poppins so the receipt is drawn in the
+       receipt font, not the fallback; draw anyway if it is
+       slow / offline — it must appear promptly. */
+    if(document.fonts && document.fonts.load){
+      var loads = [400, 600, 700, 800, 900].map(function(w){
+        return document.fonts.load(w + ' 32px Poppins');
+      });
+      Promise.race([Promise.all(loads),
+        new Promise(function(res){ setTimeout(res, 800); })])
+        .then(run, run);
+    } else run();
+  }
+  var logo = String(state.settings.logoImage || '');
+  if(!logo){ draw(null); return; }
+  var img = new Image(), settled = false;
+  var finishLogo = function(ok){
+    if(!settled){ settled = true; draw(ok ? img : null); }
+  };
+  img.onload = function(){ finishLogo(true); };
+  img.onerror = function(){ finishLogo(false); };
+  if(logo.indexOf('data:') !== 0) img.crossOrigin = 'anonymous';
+  img.src = logo;
+  setTimeout(function(){ finishLogo(false); }, 1200);
 }
 /* Save the receipt through whichever path this container allows,
    in order, with a message at the end either way -- never the old
    silent nothing. Native APK share first, then web Share, then
    copy-the-image, then a plain browser download. */
 function saveReceiptPng(){
-  if(!receiptPngUrl){ toast('রিসিটের ছবি এখনো তৈরি হয়নি — একটু অপেক্ষা করুন'); return; }
+  if(!receiptPngUrl){ toast('Loading…'); return; }
   var env = receiptSaveEnv();
   var plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
   function copyImage(){
     if(!env.clipboard || !receiptPngBlob){ downloadPng(); return; }
     navigator.clipboard.write([new ClipboardItem({'image/png':receiptPngBlob})])
-      .then(function(){ toast('রিসিটের ছবি কপি হয়েছে — WhatsApp / Gallery-তে Paste করুন'); })
+      .then(function(){ toast('Copied'); })
       .catch(function(){ downloadPng(); });
   }
   function downloadPng(){
@@ -3546,8 +4363,8 @@ function saveReceiptPng(){
     a.click();
     setTimeout(function(){ a.remove(); }, 400);
     if(env.inFrame || env.webView)
-      toast('এই অ্যাপ Download আটকে দেয় — Chrome-এ অ্যাডমিন খুলে Download করুন');
-    else toast('রিসিট Download হচ্ছে — Downloads / Gallery-তে দেখুন');
+      toast('Try Share');
+    else toast('Downloading…');
   }
   if(env.native && receiptPngUrl.indexOf('data:') === 0){
     plugins.Filesystem.writeFile({
@@ -3555,12 +4372,12 @@ function saveReceiptPng(){
       data: receiptPngUrl.split(',')[1] || '',
       directory: 'CACHE'
     }).then(function(res){
-      return plugins.Share.share({title:'SARN. ডেলিভারি রিসিট', files:[res.uri]});
+      return plugins.Share.share({title:'SARN. Delivery Receipt', files:[res.uri]});
     }).catch(function(){ copyImage(); });
     return;
   }
   if(env.webShare){
-    navigator.share({files:[receiptPngFile], title:'SARN. ডেলিভারি রিসিট'})
+    navigator.share({files:[receiptPngFile], title:'SARN. Delivery Receipt'})
       .catch(function(err){
         if(err && err.name === 'AbortError') return; /* user closed it */
         copyImage();
@@ -3602,16 +4419,16 @@ var receiptDownloading = false;
 function downloadReceiptPngNative(){
   if(receiptDownloading) return;
   if(!receiptPngUrl){
-    toast('রিসিটের ছবি এখনো তৈরি হয়নি — একটু অপেক্ষা করুন'); return;
+    toast('Loading…'); return;
   }
   var plugins = receiptPlugins();
   if(!plugins.Filesystem){ saveReceiptPng(); return; }
   receiptDownloading = true;
-  toast('রিসিট সেভ হচ্ছে…');
+  toast('Downloading…');
   function done(msg){ receiptDownloading = false; toast(msg); }
   receiptPngBase64(function(base64){
     if(!base64){
-      done('Download সেভ হয়নি — Share চেপে Files / Gallery-তে সেভ করুন');
+      done('Try Share');
       return;
     }
     function fsSave(){
@@ -3619,12 +4436,12 @@ function downloadReceiptPngNative(){
          newer Android may refuse that folder, so fall back to
          the app's external folder, which always accepts. */
       var dirs = [
-        ['DOCUMENTS', 'রিসিট সেভ হয়েছে — Documents ফোল্ডারে দেখুন'],
-        ['EXTERNAL', 'রিসিট সেভ হয়েছে (অ্যাপের ফোল্ডারে) — Gallery-তে রাখতে Share চাপুন']
+        ['DOCUMENTS', 'Downloaded'],
+        ['EXTERNAL', 'Downloaded']
       ];
       (function next(i){
         if(i >= dirs.length){
-          done('Download সেভ হয়নি — Share চেপে Files / Gallery-তে সেভ করুন');
+          done('Try Share');
           return;
         }
         plugins.Filesystem.writeFile({
@@ -3636,34 +4453,242 @@ function downloadReceiptPngNative(){
     if(plugins.Media && plugins.Media.savePhoto){
       /* Media plugin in the build: save straight to the Gallery. */
       plugins.Media.savePhoto({path: receiptPngUrl})
-        .then(function(){ done('রিসিট Gallery-তে সেভ হয়েছে'); })
+        .then(function(){ done('Downloaded'); })
         .catch(fsSave);
     } else fsSave();
   });
 }
-/* Minimal one-page PDF (A5 landscape) with the receipt JPEG
-   embedded as-is (DCTDecode) — no library needed, and every
-   Android print app accepts a PDF. Returns base64. */
-function receiptPdfFromJpeg(jpegBase64, iw, ih){
-  var bin = atob(jpegBase64);
-  var pageW = 595, pageH = 421, margin = 28; /* A5 landscape, points */
-  var w = pageW - margin * 2, h = w * ih / iw;
-  if(h > pageH - margin * 2){ h = pageH - margin * 2; w = h * iw / ih; }
+/* Receipt PDF as real text — the same wide receipt design
+   (customer + payment left, items + totals right, due box across
+   the bottom), drawn as vector text and shapes exactly like the
+   sales statement PDF, so it stays crystal clear at any zoom,
+   never a picture of text. Amounts read "Tk ..." because the
+   built-in PDF fonts carry no ৳ glyph. Returns null when the
+   receipt cannot be drawn this way — text the built-in font has
+   no glyphs for (e.g. a Bangla name or address) or a custom logo
+   image — and buildReceiptPdf then falls back to the hi-res
+   image PDF below, so nothing is ever lost from the receipt. */
+function receiptVectorSafe(r){
+  if(r.logoImage) return false;
+  var all = [r.logoText, r.id, r.name, r.phone, r.email, r.address,
+             r.note, r.method, r.trx, r.sender, r.coupon]
+    .concat(r.storeLines)
+    .concat(r.items.map(function(it){
+      return it.name + ' ' + it.size + ' ' + it.colour;
+    })).join(' ')
+    /* Characters pdfSanitize turns into plain text are fine. */
+    .replace(/[৳×✕—–‘’“”•·…✓]/g, '');
+  return !/[^\x20-\x7E]/.test(all);
+}
+function buildReceiptVectorPdf(o){
+  var r = receiptData(o);
+  if(!receiptVectorSafe(r)) return null;
+  var BLACK = [0.04, 0.04, 0.04], GRAY = [0.33, 0.33, 0.31],
+      FAINT = [0.46, 0.46, 0.44], BOX = [0.96, 0.96, 0.94],
+      RULE = [0.89, 0.89, 0.86], WHITE = [1, 1, 1],
+      DUE_SUB = [0.73, 0.73, 0.69];
+  var pageW = 595, M = 20, CW = pageW - M * 2;
+  var LX = M, LW = 152, RX = M + LW + 14, RW = CW - LW - 14;
+  var colQty = RX + RW - 88, colPrice = RX + RW - 52, colAmt = RX + RW;
+  var nameLines = pdfWrap(r.name || '-', LW - 16, 11.5, true);
+  var addrLines = pdfWrap(r.address || '-', LW - 16, 8.5, false);
+  var emailLines = r.email ? pdfWrap(r.email, LW - 16, 7.5, false) : [];
+  var noteLines = r.note ? pdfWrap('Note: ' + r.note, LW - 16, 8, false) : [];
+  var payLines = [];
+  ['Payment: ' + r.method,
+   r.trx ? 'TrxID: ' + r.trx : '',
+   r.sender ? 'Sender: ' + r.sender : ''].forEach(function(line){
+    if(line) payLines = payLines.concat(pdfWrap(line, LW, 8, false));
+  });
+  var itemRows = r.items.map(function(it){
+    var meta = [it.size ? 'Size ' + it.size : '', it.colour]
+      .filter(Boolean).join(' - ');
+    return {it: it,
+            name: pdfWrap(it.name, RW - 118, 9, true),
+            meta: meta ? pdfWrap(meta, RW - 118, 7.5, false) : []};
+  });
+  var totals = [['Subtotal', pdfTk(r.subtotal), false, 8.5]];
+  if(r.discount > 0)
+    totals.push(['Discount' + (r.coupon ? ' (' + r.coupon + ')' : ''),
+                 '-' + pdfTk(r.discount), false, 8.5]);
+  totals.push(['Delivery charge',
+               r.delivery === 0 ? 'FREE' : pdfTk(r.delivery), false, 8.5]);
+  totals.push(['Total', pdfTk(r.total), true, 10.5]);
+  if(r.advance > 0)
+    totals.push(['Advance paid', '-' + pdfTk(r.advance), false, 8.5]);
+  /* Measure first: the page is exactly as tall as the receipt,
+     one wide sheet like the saved PNG. */
+  var headH = Math.max(21 + r.storeLines.length * 10, 38) + 2;
+  var boxH = 8 + 9 + nameLines.length * 14 + (r.phone ? 14 : 0)
+    + addrLines.length * 11 + emailLines.length * 10
+    + noteLines.length * 10.5 + 8;
+  var leftH = boxH + 6 + payLines.length * 10.5;
+  var rightH = 15;
+  itemRows.forEach(function(row){
+    rightH += row.name.length * 11.5 + row.meta.length * 10 + 9;
+  });
+  rightH += 2;
+  totals.forEach(function(t){
+    rightH += (t[0] === 'Total' ? 5 : 0) + t[3] + 4.5;
+  });
+  var bodyH = Math.max(leftH, rightH) + 4;
+  var pageH = Math.ceil(14 + headH + 10 + bodyH + 10 + 36 + 10 + 16);
+  var doc = createTextPdf(pageW, pageH);
+  /* header */
+  var y = 14;
+  doc.text(M, y, r.logoText, {size:17, bold:true});
+  y += 21;
+  r.storeLines.forEach(function(line){
+    doc.text(M, y, line, {size:7.5, color:GRAY});
+    y += 10;
+  });
+  doc.text(M + CW, 14, 'Delivery Receipt',
+    {size:12, bold:true, align:'right'});
+  doc.text(M + CW, 30, 'Order ID: ' + r.id,
+    {size:8.5, bold:true, align:'right'});
+  if(r.date)
+    doc.text(M + CW, 42, fmtDate(r.date),
+      {size:7.5, color:GRAY, align:'right'});
+  y = 14 + headH;
+  doc.rect(M, y, CW, 1.6, BLACK);
+  y += 10;
+  var topY = y;
+  /* left column: customer box + payment */
+  doc.roundRect(LX, y, LW, boxH, 7, BOX);
+  var cy = y + 8;
+  doc.text(LX + 8, cy, 'CUSTOMER', {size:6, bold:true, color:FAINT});
+  cy += 9;
+  nameLines.forEach(function(line){
+    doc.text(LX + 8, cy, line, {size:11.5, bold:true});
+    cy += 14;
+  });
+  if(r.phone){
+    doc.text(LX + 8, cy, r.phone, {size:11, bold:true});
+    cy += 14;
+  }
+  addrLines.forEach(function(line){
+    doc.text(LX + 8, cy, line, {size:8.5});
+    cy += 11;
+  });
+  emailLines.forEach(function(line){
+    doc.text(LX + 8, cy, line, {size:7.5});
+    cy += 10;
+  });
+  noteLines.forEach(function(line){
+    doc.text(LX + 8, cy, line, {size:8, color:GRAY});
+    cy += 10.5;
+  });
+  var payY = y + boxH + 6;
+  payLines.forEach(function(line){
+    doc.text(LX, payY, line, {size:8, color:GRAY});
+    payY += 10.5;
+  });
+  /* right column: items table + totals */
+  var ry = topY;
+  doc.text(RX, ry, 'ITEM', {size:6.5, bold:true});
+  doc.text(colQty, ry, 'QTY', {size:6.5, bold:true, align:'right'});
+  doc.text(colPrice, ry, 'PRICE', {size:6.5, bold:true, align:'right'});
+  doc.text(colAmt, ry, 'AMOUNT', {size:6.5, bold:true, align:'right'});
+  ry += 9;
+  doc.rect(RX, ry, RW, 1, BLACK);
+  ry += 6;
+  itemRows.forEach(function(row){
+    var startY = ry;
+    row.name.forEach(function(line){
+      doc.text(RX, ry, line, {size:9, bold:true});
+      ry += 11.5;
+    });
+    row.meta.forEach(function(line){
+      doc.text(RX, ry, line, {size:7.5, color:FAINT});
+      ry += 10;
+    });
+    doc.text(colQty, startY, String(row.it.qty),
+      {size:9, align:'right'});
+    doc.text(colPrice, startY, pdfTk(row.it.price),
+      {size:9, align:'right'});
+    doc.text(colAmt, startY, pdfTk(row.it.amount),
+      {size:9, bold:true, align:'right'});
+    ry += 4;
+    doc.line(RX, ry, RX + RW, ry, RULE);
+    ry += 5;
+  });
+  var tx = RX + RW - 152;
+  ry += 2;
+  totals.forEach(function(t){
+    if(t[0] === 'Total'){
+      doc.rect(tx, ry, colAmt - tx, 1.2, BLACK);
+      ry += 5;
+    }
+    /* A long label (e.g. a long coupon code) shrinks to fit
+       instead of running into the amount. */
+    var labelSize = t[3];
+    while(labelSize > 6.5
+          && pdfTextWidth(t[0], labelSize, t[2]) > 92)
+      labelSize -= 0.5;
+    doc.text(tx, ry, t[0], {size:labelSize, bold:t[2]});
+    doc.text(colAmt, ry, t[1], {size:t[3], bold:t[2], align:'right'});
+    ry += t[3] + 4.5;
+  });
+  /* due box across the full width */
+  var dueY = topY + bodyH + 10, dueH = 36;
+  if(r.due > 0){
+    doc.roundRect(M, dueY, CW, dueH, 8, BLACK);
+    doc.text(M + 12, dueY + 7, 'Due on delivery',
+      {size:10.5, bold:true, color:WHITE});
+    doc.text(M + 12, dueY + 21, 'CASH TO COLLECT',
+      {size:6.5, color:DUE_SUB});
+    doc.text(M + CW - 12, dueY + 8, pdfTk(r.due),
+      {size:19, bold:true, color:WHITE, align:'right'});
+  } else {
+    doc.roundRect(M, dueY, CW, dueH, 8, WHITE, BLACK, 1.4);
+    doc.text(M + 12, dueY + 7, 'Paid', {size:10.5, bold:true});
+    doc.text(M + 12, dueY + 21, 'Nothing to collect on delivery',
+      {size:7.5, color:GRAY});
+    doc.text(M + CW - 12, dueY + 8, pdfTk(0),
+      {size:19, bold:true, align:'right'});
+  }
+  /* footer */
+  var footY = dueY + dueH + 10;
+  for(var dx = M; dx < M + CW; dx += 7)
+    doc.rect(dx, footY, 3.5, 0.8, DUE_SUB);
+  doc.text(pageW / 2, footY + 6,
+    'Thank you for shopping with ' + r.logoText,
+    {size:7.5, color:GRAY, align:'center'});
+  return doc.finish();
+}
+/* Fallback receipt PDF for the cases buildReceiptVectorPdf
+   cannot draw as text: the original receipt design itself — the
+   same wide sheet as the preview and the saved PNG, NOT an Excel
+   table — embedded at hi-res (6600px wide) on A5 landscape.
+   (The Excel-style table is only for the sales statement.) */
+function buildReceiptImagePdf(canvas){
+  var pageW = 595, pageH = 421; /* A5 landscape, points */
+  var margin = 18;
+  var fit = Math.min((pageW - margin * 2) / canvas.width,
+                     (pageH - margin * 2) / canvas.height);
+  var w = canvas.width * fit, h = canvas.height * fit;
   var x = (pageW - w) / 2, y = (pageH - h) / 2;
-  function n(v){ return Math.round(v * 100) / 100; }
-  var content = 'q ' + n(w) + ' 0 0 ' + n(h) + ' ' + n(x) + ' ' + n(y)
-    + ' cm /Im0 Do Q';
+  function num(v){ return Math.round(v * 100) / 100; }
+  /* Near-lossless JPEG of the hi-res canvas: at this resolution
+     the text edges stay clean, and the file stays small enough
+     to share / print from the phone. */
+  var jpegB64 = canvas.toDataURL('image/jpeg', 0.98).split(',')[1] || '';
+  var jpeg = atob(jpegB64);
+  var content = 'q ' + num(w) + ' 0 0 ' + num(h) + ' ' + num(x) + ' '
+    + num(y) + ' cm /Im1 Do Q';
   var objs = [
     '<</Type /Catalog /Pages 2 0 R>>',
     '<</Type /Pages /Kids [3 0 R] /Count 1>>',
     '<</Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH
-      + '] /Resources <</XObject <</Im0 4 0 R>>>> /Contents 5 0 R>>',
-    '<</Type /XObject /Subtype /Image /Width ' + iw + ' /Height ' + ih
-      + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode'
-      + ' /Length ' + bin.length + '>>\nstream\n' + bin + '\nendstream',
-    '<</Length ' + content.length + '>>\nstream\n' + content + '\nendstream'
+      + '] /Resources <</XObject <</Im1 5 0 R>>>> /Contents 4 0 R>>',
+    '<</Length ' + content.length + '>>\nstream\n' + content + '\nendstream',
+    '<</Type /XObject /Subtype /Image /Width ' + canvas.width
+      + ' /Height ' + canvas.height
+      + ' /ColorSpace /DeviceRGB /BitsPerComponent 8'
+      + ' /Filter /DCTDecode /Length ' + jpeg.length + '>>\nstream\n'
+      + jpeg + '\nendstream'
   ];
-  var pdf = '%PDF-1.4\n', offsets = [];
+  var pdf = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', offsets = [];
   objs.forEach(function(body, i){
     offsets.push(pdf.length);
     pdf += (i + 1) + ' 0 obj\n' + body + '\nendobj\n';
@@ -3675,82 +4700,27 @@ function receiptPdfFromJpeg(jpegBase64, iw, ih){
   });
   pdf += 'trailer\n<</Size ' + (objs.length + 1) + ' /Root 1 0 R>>'
     + '\nstartxref\n' + xref + '\n%%EOF';
-  /* btoa in chunks whose length is a multiple of 3, so the
-     pieces join without padding in the middle. */
   var b64 = '';
   for(var i = 0; i < pdf.length; i += 32766)
     b64 += btoa(pdf.slice(i, i + 32766));
   return b64;
 }
 function buildReceiptPdf(cb){
-  if(!receiptPngUrl){ cb(null); return; }
-  var img = new Image(), settled = false;
-  function finish(b64){ if(!settled){ settled = true; cb(b64); } }
-  img.onload = function(){
-    try{
-      var iw = img.naturalWidth || 2200, ih = img.naturalHeight || 920;
-      var canvas = document.createElement('canvas');
-      canvas.width = iw; canvas.height = ih;
-      var ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, iw, ih);
-      ctx.drawImage(img, 0, 0, iw, ih);
-      var jpeg = canvas.toDataURL('image/jpeg', 0.92);
-      finish(receiptPdfFromJpeg(jpeg.split(',')[1] || '', iw, ih));
-    }catch(e){ finish(null); }
-  };
-  img.onerror = function(){ finish(null); };
-  img.src = receiptPngUrl;
-  setTimeout(function(){ finish(null); }, 4000);
-}
-function printReceiptNative(){
-  /* Native bridge present: Android's own print dialog, receipt
-     only (the print CSS already isolates #receiptPrint). */
-  if(window.AndroidPrint && window.AndroidPrint.printReceipt){
-    try{
-      window.AndroidPrint.printReceipt();
-      toast('ছাপার অপশন খুলছে…');
-      return;
-    }catch(e){ /* fall through to the PDF path */ }
-  }
-  var plugins = receiptPlugins();
-  toast('ছাপার জন্য PDF তৈরি হচ্ছে…');
-  buildReceiptPdf(function(b64){
-    if(!b64){
-      toast('ছাপার PDF তৈরি হয়নি — Share করে সেভ করে Gallery থেকে ছাপান');
-      return;
-    }
-    var pdfName = receiptPngFilename.replace(/\.png$/i, '') + '.pdf';
-    if(plugins.Filesystem && plugins.Share){
-      plugins.Filesystem.writeFile({
-        path: pdfName, data: b64, directory: 'CACHE'
-      }).then(function(res){
-        return plugins.Share.share({
-          title: 'SARN. ডেলিভারি রিসিট',
-          dialogTitle: 'রিসিট ছাপুন — Print / প্রিন্টার অ্যাপ বেছে নিন',
-          files: [res.uri]
-        });
-      }).catch(function(){
-        /* Closing the sheet also lands here — stay quiet. */
-      });
-      return;
-    }
-    /* No native plugins (shouldn't happen in the APK): hand the
-       PDF to the browser as a download instead of doing nothing. */
-    try{
-      var blob = receiptDataUrlToBlob('data:application/pdf;base64,' + b64);
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = pdfName;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function(){ a.remove(); }, 400);
-      toast('রিসিটের PDF Download হচ্ছে — ওটা খুলে ছাপান');
-    }catch(e){
-      toast('ছাপা খুলল না — Share করে সেভ করে Gallery থেকে ছাপান');
-    }
+  var order = receiptOrder;
+  if(!order){ cb(null); return; }
+  /* Real-text PDF first: clear at any zoom, like the statement.
+     Only when that cannot carry the receipt (Bangla text, custom
+     logo image) does the hi-res image PDF take over. */
+  try{
+    var b64 = buildReceiptVectorPdf(order);
+    if(b64){ cb(b64); return; }
+  }catch(e){ /* fall through to the image PDF */ }
+  receiptCanvasAsync(order, function(canvas){
+    if(!canvas){ cb(null); return; }
+    try{ cb(buildReceiptImagePdf(canvas)); }
+    catch(e){ cb(null); }
   });
 }
-
 /* Build the receipt PNG and show it inside the sheet. The image is
    shown as a data URL (not a blob URL): in-app browsers like the
    Muse app's often ignore programmatic downloads AND blob images,
@@ -3764,67 +4734,45 @@ function generateReceiptPng(order, scroll, onDone){
     if(receiptOrder === order) failReceiptPng();
     if(onDone) onDone(null);
   }
-  function save(logoImg){
-    var draw = function(){
-      if(receiptOrder !== order) return; /* sheet closed / changed */
-      var canvas;
-      try{ canvas = drawReceiptPNG(order, logoImg); }
-      catch(err){ fail(); return; }
-      var dataUrl = null;
-      try{ dataUrl = canvas.toDataURL('image/png'); }catch(e){}
-      if(dataUrl){
-        /* Show the image at once — it is the first thing in the
-           sheet and long-pressing it is the save path. The blob
-           copy for the Share button follows when ready. */
-        showReceiptPng(dataUrl, filename, null, scroll);
-        if(onDone) onDone(dataUrl, filename);
-        if(canvas.toBlob){
-          try{ canvas.toBlob(function(blob){
-            if(!blob || receiptOrder !== order || receiptPngUrl !== dataUrl) return;
-            if(typeof File !== 'undefined'){
-              try{ receiptPngFile = new File([blob], filename, {type:'image/png'}); }catch(e){}
-            }
-            receiptPngBlob = blob;
-            updateReceiptShareBtn();
-          }, 'image/png'); }catch(e){}
-        }
-        return;
-      }
-      var finish = function(blob){
-        if(receiptOrder !== order) return;
-        if(blob){
-          try{ dataUrl = URL.createObjectURL(blob); }catch(e){}
-        }
-        if(!dataUrl){ fail(); return; }
-        showReceiptPng(dataUrl, filename, blob, scroll);
-        if(onDone) onDone(dataUrl, filename);
-      };
+  /* Same hi-res canvas as the fallback print PDF (6600px wide),
+     so the saved / shared receipt image is crystal clear too. */
+  receiptCanvasAsync(order, function(canvas){
+    if(receiptOrder !== order) return; /* sheet closed / changed */
+    if(!canvas){ fail(); return; }
+    var dataUrl = null;
+    try{ dataUrl = canvas.toDataURL('image/png'); }catch(e){}
+    if(dataUrl){
+      /* Show the image at once — it is the first thing in the
+         sheet and long-pressing it is the save path. The blob
+         copy for the Share button follows when ready. */
+      showReceiptPng(dataUrl, filename, null, scroll);
+      if(onDone) onDone(dataUrl, filename);
       if(canvas.toBlob){
-        try{ canvas.toBlob(function(blob){ finish(blob || null); }, 'image/png'); }
-        catch(e){ finish(null); }
-      } else finish(null);
+        try{ canvas.toBlob(function(blob){
+          if(!blob || receiptOrder !== order || receiptPngUrl !== dataUrl) return;
+          if(typeof File !== 'undefined'){
+            try{ receiptPngFile = new File([blob], filename, {type:'image/png'}); }catch(e){}
+          }
+          receiptPngBlob = blob;
+          updateReceiptShareBtn();
+        }, 'image/png'); }catch(e){}
+      }
+      return;
+    }
+    var finish = function(blob){
+      if(receiptOrder !== order) return;
+      if(blob){
+        try{ dataUrl = URL.createObjectURL(blob); }catch(e){}
+      }
+      if(!dataUrl){ fail(); return; }
+      showReceiptPng(dataUrl, filename, blob, scroll);
+      if(onDone) onDone(dataUrl, filename);
     };
-    /* Wait (briefly) for Poppins so the PNG is drawn in the receipt
-       font, not the fallback; draw anyway if it is slow / offline —
-       the image must appear promptly when the receipt opens. */
-    if(document.fonts && document.fonts.load){
-      var loads = [400, 600, 700, 800, 900].map(function(w){
-        return document.fonts.load(w + ' 32px Poppins');
-      });
-      Promise.race([Promise.all(loads),
-        new Promise(function(res){ setTimeout(res, 800); })])
-        .then(draw, draw);
-    } else draw();
-  }
-  var logo = String(state.settings.logoImage || '');
-  if(!logo){ save(null); return; }
-  var img = new Image(), settled = false;
-  var finishLogo = function(ok){ if(!settled){ settled = true; save(ok ? img : null); } };
-  img.onload = function(){ finishLogo(true); };
-  img.onerror = function(){ finishLogo(false); };
-  if(logo.indexOf('data:') !== 0) img.crossOrigin = 'anonymous';
-  img.src = logo;
-  setTimeout(function(){ finishLogo(false); }, 1200);
+    if(canvas.toBlob){
+      try{ canvas.toBlob(function(blob){ finish(blob || null); }, 'image/png'); }
+      catch(e){ finish(null); }
+    } else finish(null);
+  });
 }
 /* Download: in the APK the plain link is ignored by the
    WebView, so the PNG is written to the phone through the
@@ -3840,25 +4788,15 @@ $('receiptPngDownloadLink').addEventListener('click', function(e){
     return;
   }
   if(env.inFrame || env.webView)
-    toast('এই অ্যাপের ভেতরে Download কাজ করে না — উপরের সেভ / Share বোতাম চাপুন');
-  else toast('রিসিট Download হচ্ছে — Downloads / Gallery-তে দেখুন');
-});
-/* "Open the image separately" is also a dead link in the APK
-   WebView (no new tab) — there it opens the Android share
-   sheet with the receipt instead. */
-$('receiptPngOpenLink').addEventListener('click', function(e){
-  var env = receiptSaveEnv();
-  if(env.native){
-    e.preventDefault();
-    saveReceiptPng();
-  }
+    toast('Try Share');
+  else toast('Downloading…');
 });
 $('receiptRetryBtn').addEventListener('click', function(){
   if(!receiptOrder) return;
   var order = receiptOrder;
   resetReceiptPng();
   generateReceiptPng(order, true, function(url){
-    if(!url) toast('রিসিটের ছবি তৈরি হয়নি — নিচের রিসিটটা Print করা যাবে');
+    if(!url) toast('Try Print');
   });
 });
 </script>
@@ -5422,26 +6360,28 @@ function fbDocUrl(){
   return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(state.settings.firebaseProjectId.trim())
     + '/databases/(default)/documents/store/main?key=' + encodeURIComponent(state.settings.firebaseApiKey.trim());
 }
-function fbOrderDocUrl(id){
+function fbOrderDocUrl(id, fieldPaths){
+  var paths = (fieldPaths && fieldPaths.length)
+    ? fieldPaths : ['status', 'statusUpdatedAt'];
   return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(state.settings.firebaseProjectId.trim())
     + '/databases/(default)/documents/orders/' + encodeURIComponent(id)
-    + '?updateMask.fieldPaths=status&updateMask.fieldPaths=statusUpdatedAt&currentDocument.exists=true'
+    + '?' + paths.map(function(p){
+        return 'updateMask.fieldPaths=' + encodeURIComponent(p);
+      }).join('&')
+    + '&currentDocument.exists=true'
     + '&key=' + encodeURIComponent(state.settings.firebaseApiKey.trim());
 }
-/* Write one order's status to its Firestore document. Resolves
-   true only when Firestore accepted it. */
-function pushOrderStatusToFirebase(order, status){
+/* Write fields to one order's Firestore document. Resolves true
+   only when Firestore accepted it. */
+function pushOrderFieldsToFirebase(order, fields){
   if(!fbConfigured() || !order || !order.id) return Promise.resolve(false);
   function send(retried){
     return ensureFbAuth().then(function(){
       var headers = {'Content-Type':'application/json'};
       Object.assign(headers, fbAuthHeaders());
-      return fetch(fbOrderDocUrl(order.id), {
+      return fetch(fbOrderDocUrl(order.id, Object.keys(fields)), {
         method:'PATCH', headers:headers,
-        body:JSON.stringify({fields:{
-          status:{stringValue:status},
-          statusUpdatedAt:{stringValue:new Date().toISOString()}
-        }})
+        body:JSON.stringify({fields:fields})
       });
     }).then(function(r){
       if(r.status === 401 && fbRefreshToken && !retried){
@@ -5452,6 +6392,28 @@ function pushOrderStatusToFirebase(order, status){
     });
   }
   return send(false).catch(function(){ return false; });
+}
+/* Write one order's status to its Firestore document. */
+function pushOrderStatusToFirebase(order, status){
+  return pushOrderFieldsToFirebase(order, {
+    status:{stringValue:status},
+    statusUpdatedAt:{stringValue:new Date().toISOString()}
+  });
+}
+/* Write an order's Final Submission lock to its Firestore
+   document. The status written is the locked one, unchanged, so
+   the customer website keeps showing exactly that status. */
+function pushOrderFinalToFirebase(order){
+  var lockedStatus = (order && STATUSES.indexOf(order.finalStatus) !== -1)
+    ? order.finalStatus : orderStatus(order);
+  var finalAt = (order && order.finalSubmittedAt) || new Date().toISOString();
+  return pushOrderFieldsToFirebase(order, {
+    status:{stringValue:lockedStatus},
+    statusUpdatedAt:{stringValue:finalAt},
+    finalSubmitted:{booleanValue:true},
+    finalSubmittedAt:{stringValue:finalAt},
+    finalStatus:{stringValue:lockedStatus}
+  });
 }
 function fbOrdersUrl(){
   return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(state.settings.firebaseProjectId.trim())
@@ -5617,6 +6579,7 @@ function pullFromFirebase(){
    those orders badge on the next open instead. */
 var ORDER_POLL_MS = 30000;
 var orderPollTimer = null, orderPollInFlight = false, orderPollLastAt = 0;
+var finalSyncRetryAt = {}; /* order id -> last Final Submission re-send */
 function pollOrdersNow(force){
   if(!orderAlertUnlocked) return;
   if(!force && Date.now() - orderPollLastAt < 8000) return;
@@ -5653,7 +6616,7 @@ function pullOrdersFromFirebase(fromPull){
       var docs = (res && res.documents) || [];
       var byId = {};
       state.orders.forEach(function(o){ byId[o.id] = o; });
-      var fetched = [], addedOrders = [], changedOrders = false;
+      var fetched = [], addedOrders = [], changedOrders = false, finalSyncNeeded = [];
       docs.forEach(function(d){
         try{
           if(!d.fields) return;
@@ -5670,7 +6633,21 @@ function pullOrdersFromFirebase(fromPull){
               /* Refresh the known copy too — a status confirmed on
                  another device (or the advance payment details)
                  must show here, not the stale local copy. */
+              /* A Final Submission lock made on this device wins
+                 over a remote copy that does not have it yet (its
+                 Firebase write failed or has not landed): keep the
+                 locked status here, and retry sending the lock. */
+              var localFinal = isFinalSubmitted(byId[o.id]) ? {
+                status: byId[o.id].finalStatus || byId[o.id].status,
+                finalSubmitted: true,
+                finalSubmittedAt: byId[o.id].finalSubmittedAt,
+                finalStatus: byId[o.id].finalStatus || byId[o.id].status
+              } : null;
               Object.assign(byId[o.id], o);
+              if(localFinal){
+                Object.assign(byId[o.id], localFinal);
+                if(!isFinalSubmitted(o)) finalSyncNeeded.push(byId[o.id]);
+              }
               changedOrders = true;
             }
           }
@@ -5683,6 +6660,13 @@ function pullOrdersFromFirebase(fromPull){
         });
         fbSuppress = true; saveState(); fbSuppress = false;
       }
+      /* Re-send any Final Submission lock Firebase has not got
+         yet (at most once every five minutes per order). */
+      finalSyncNeeded.forEach(function(o){
+        if(Date.now() - (finalSyncRetryAt[o.id] || 0) < 5 * 60 * 1000) return;
+        finalSyncRetryAt[o.id] = Date.now();
+        pushOrderFinalToFirebase(o);
+      });
       /* Rings/badges for genuinely new orders; silent baseline on
          the very first fetch. */
       registerFetchedOrders(
@@ -6208,6 +7192,7 @@ function renderAll(){
   renderDashboard();
   renderProducts();
   renderOrders();
+  renderSales();
   renderPayment();
   renderCoupons();
   renderDiscounts();
