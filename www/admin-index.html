@@ -38,7 +38,7 @@ h1,h2,h3,h4{margin:0}
 .btn.ghost{background:rgba(255,255,255,.65);color:var(--ink);border-color:#cfcfc6}
 .btn.small{padding:7px 13px;min-height:34px;font-size:9px}
 .btn.danger{background:transparent;color:#b3261e;border-color:#e3b3b0}
-input[type=text],input[type=tel],input[type=email],input[type=number],input[type=url],input[type=password],input[type=date],select,textarea{width:100%;border:1px solid #d8d8cf;border-radius:12px;padding:10px 13px;background:#fbfbf8;outline:none;font-size:14px;min-height:42px;transition:border-color .15s,background .15s}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=url],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid #d8d8cf;border-radius:12px;padding:10px 13px;background:#fbfbf8;outline:none;font-size:14px;min-height:42px;transition:border-color .15s,background .15s}
 textarea{min-height:64px;resize:vertical;line-height:1.55}
 input:focus,select:focus,textarea:focus{border-color:#111;background:#fff;outline:none;box-shadow:none}
 label.f{display:block;font-size:9.5px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;margin:0 0 6px;color:#55554e}
@@ -46,6 +46,13 @@ label.f{display:block;font-size:9.5px;font-weight:600;letter-spacing:1.1px;text-
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .help{font-size:11px;line-height:1.7;color:var(--muted)}
+.size-stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.size-stock-item{display:block;border:1px solid #e2e2d8;border-radius:12px;padding:7px 8px 8px;background:#fbfbf8}
+.size-stock-item span{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#55554e;text-align:center;margin-bottom:5px;overflow-wrap:anywhere}
+.size-stock-item input{text-align:center;padding:7px 6px;min-height:38px;background:#fff}
+.size-stock-item.zero{border-color:#e3b3b0;background:#fdf3f2}
+.size-stock-item.zero span{color:#b3261e}
+.pinfo .meta .sz-out{color:#b3261e;font-weight:700}
 /* PIN gate: a frosted-glass card floating over a warm near-black
    backdrop — serif brand, champagne hairlines, glass tile keys.
    No prompt text on a normal unlock; the prompt line only
@@ -339,6 +346,13 @@ body.order-selecting main{padding-bottom:150px}
 .copy-trx{border:1px solid #d8c690;background:#fff;border-radius:999px;padding:3px 11px;font-size:10.5px;font-weight:700;color:#8a5d00;margin-left:8px;min-height:28px;vertical-align:middle}
 .confirm-btn{min-height:44px;padding:11px 22px;font-size:11px}
 .confirm-btn[disabled]{opacity:.55}
+/* Send button on the admin order card: the admin sends the
+   message, not the customer. Tapping it opens WhatsApp to the
+   customer's own number with the short confirmation question
+   already written — the admin only taps Send there.
+   Styled like the other buttons (the black .btn), not green. */
+.wa-send-btn{min-height:44px;padding:11px 20px;text-decoration:none}
+.wa-send-btn svg{width:15px;height:15px;display:block;flex:0 0 auto}
 /* Final Submission: locking an order's status for good. */
 .final-pill{background:#0a0a0a;color:#fff;border-color:#0a0a0a;font-weight:700}
 .final-locked{display:inline-flex;align-items:center;gap:7px;border:1px solid #0a0a0a;background:#0a0a0a;color:#fff;border-radius:999px;padding:9px 15px;font-size:11px;font-weight:700;min-height:42px}
@@ -556,6 +570,36 @@ footer{max-width:1180px;margin:0 auto;padding:0 4% 32px;font-size:9.5px;letter-s
 /* Delivery option switches (charge-only, free delivery) reuse the
    payment switch rows; an OFF delivery area dims its fields. */
 .del-toggle-list{display:grid;gap:8px;margin-bottom:14px}
+/* District-wise delivery charge: all districts live inside one
+   minimised box — tap its head (or type in the search) to expand
+   the list, tap again to minimise it. The expanded list scrolls
+   inside the box instead of stretching the whole page. */
+.dist-box{border:1px solid var(--line);border-radius:16px;background:#fdfdfa;overflow:hidden}
+.dist-box-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:transparent;padding:13px 14px 11px;min-height:56px;text-align:left;color:var(--ink)}
+.dist-box-title{font-size:14.5px;font-weight:800;line-height:1.35}
+.dist-box-title small{display:block;font-size:11.5px;font-weight:400;color:var(--muted);margin-top:2px}
+.dist-chev{flex:0 0 auto;width:34px;height:34px;border:1px solid #d4d4ca;border-radius:50%;display:grid;place-items:center;background:#fff;transition:transform .25s,background .18s,color .18s}
+.dist-chev svg{width:16px;height:16px;display:block}
+.dist-box.open .dist-chev{transform:rotate(180deg);background:var(--ink);color:#fff;border-color:var(--ink)}
+.dist-tools{padding:0 12px 12px}
+.dist-tools input[type=search]{width:100%;min-width:0;background:#fff}
+.dist-box-body{border-top:1px solid var(--line)}
+.dist-box-body[hidden]{display:none}
+.dist-scroll{max-height:min(52vh,440px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px}
+.dist-scroll .empty{padding:10px 2px}
+.dist-bulk{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line)}
+.dist-bulk input{flex:1 1 130px;min-width:0;background:#fff}
+@media(prefers-reduced-motion:reduce){.dist-chev{transition:none}}
+.dist-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dist-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:#fff;min-height:52px}
+.dist-row.off{opacity:.45}
+.dist-row[hidden]{display:none}
+.dist-name{flex:1;min-width:0;font-size:13.5px;font-weight:700;line-height:1.35}
+.dist-name small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.dist-charge{flex:0 0 96px;display:flex;align-items:center;gap:5px}
+.dist-charge input{text-align:center;font-weight:700;padding:9px 6px}
+.dist-charge span{font-weight:700;color:#55554e}
+@media(max-width:640px){.dist-grid{grid-template-columns:1fr}.dist-charge{flex-basis:88px}}
 .list-item.zone-off .grid3{opacity:.45}
 input:disabled{opacity:.45;background:#f0f0ea}
 .pay-state{font-size:9px;letter-spacing:1.4px;font-weight:700;color:#1e6b34;min-width:23px;text-align:right}
@@ -615,6 +659,9 @@ input:disabled{opacity:.45;background:#f0f0ea}
 .coupon-meta{font-size:11.5px;color:var(--muted);line-height:1.7;margin:-4px 0 12px}
 .qr-prev{width:132px;height:132px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;margin-bottom:10px;padding:8px;text-align:center}
 .qr-prev img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logo-prev{min-height:84px;background:var(--paper,#f5f5f2);border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;margin-top:10px;padding:10px;text-align:center}
+.logo-prev img{max-width:min(240px,100%);max-height:72px;object-fit:contain;display:block}
+.logo-saved{font-size:12px;line-height:1.7;color:#1e6b34;margin:8px 0 0}
 .img-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .img-row input[type=file]{flex:1 1 180px;min-width:0}
 .img-row .btn{flex:0 0 auto}
@@ -904,8 +951,7 @@ input:disabled{opacity:.45;background:#f0f0ea}
         <div class="field"><label class="f">ছাড়ের পর দাম</label>
           <p class="help" id="pDiscountPreview" style="margin:0;padding-top:10px;font-size:13px;color:#333"></p></div>
       </div>
-      <div class="grid3">
-        <div class="field"><label class="f" for="pStock">Stock</label><input type="number" id="pStock" min="0"></div>
+      <div class="grid2">
         <div class="field"><label class="f" for="pColour">Main colour</label><input type="text" id="pColour" placeholder="Black"></div>
         <div class="field"><label class="f" for="pTone">Drawing tone</label>
           <select id="pTone"><option value="black">Black</option><option value="white">Off white</option><option value="dark">Charcoal</option><option value="light">Stone</option><option value="grey">Grey</option><option value="stone">Sand</option></select></div>
@@ -913,6 +959,12 @@ input:disabled{opacity:.45;background:#f0f0ea}
       <div class="grid2">
         <div class="field"><label class="f" for="pSizes">Sizes (comma separated)</label><input type="text" id="pSizes" placeholder="M, L, XL, XXL"></div>
         <div class="field"><label class="f" for="pColours">Colours (comma separated)</label><input type="text" id="pColours" placeholder="Black, Off White"></div>
+      </div>
+      <div class="field">
+        <label class="f">Stock — সাইজ অনুযায়ী (সাইটে দেখাবে না)</label>
+        <div class="size-stock-grid" id="pSizeStock"></div>
+        <div id="pStockSingle"><input type="number" id="pStock" min="0" aria-label="Stock"></div>
+        <p class="help" id="pStockTotal" style="margin:7px 0 0"></p>
       </div>
       <div class="grid2">
         <div class="field"><label class="f" for="pFeatured">Featured product? (হোমপেজে আগে দেখাবে)</label>
@@ -1074,7 +1126,7 @@ function defaultContent(){
     wishlistHeading:'Wishlist', wishlistEmptyText:'Nothing saved yet. Tap the heart on any product to save it here.',
     checkoutSubtext:'Fill in your details and choose how to pay. We confirm every order on WhatsApp.',
     checkoutNameLabel:'Your name', checkoutPhoneLabel:'Phone / WhatsApp number', checkoutEmailLabel:'Email (optional)',
-    checkoutAddressLabel:'Full address', checkoutZoneLabel:'Delivery area', checkoutNoteLabel:'Note (optional)',
+    checkoutAddressLabel:'Full address', checkoutZoneLabel:'District', checkoutNoteLabel:'Note (optional)',
     checkoutPaymentHeading:'Payment method', checkoutSummaryHeading:'Order summary',
     orderSuccessHeading:'Order placed!', orderSuccessText:'Thank you. Tap the button below to send your order to us on WhatsApp so we can confirm it right away.',
     orderWhatsAppText:'Send order on WhatsApp ↗',
@@ -1085,7 +1137,7 @@ function defaultContent(){
     contactText:'Questions about size, delivery or an order? Message us on WhatsApp — that is the fastest way to reach us.',
     contactHours:'Every day, 9am – 10pm (Bangladesh time)', contactMapText:'', contactMapLink:'',
     deliveryEyebrow:'Delivery & returns', deliveryHeading:'Delivery information',
-    deliveryText:'Inside Dhaka delivery takes 1–2 working days. Outside Dhaka takes 2–4 working days. When free delivery is switched on, delivery is free on every order — no minimum amount.',
+    deliveryText:'Delivery charge depends on your district — shown at checkout. Free delivery on orders at or above the free-delivery amount.',
     returnsHeading:'Returns & exchange',
     returnsText:'Size problem? Exchange within 7 days of delivery, as long as the item is unused and tags are attached. Message us on WhatsApp with your order number and we will arrange it. Delivery charge for exchange is paid by the customer unless we sent the wrong item.',
     faqEyebrow:'Good to know', faqHeading:'Frequently asked questions',
@@ -1101,17 +1153,96 @@ function defaultContent(){
     termsText:'Prices are in Bangladeshi Taka and may change without notice. An order is confirmed only after we reply on WhatsApp. If a product is out of stock after you order, we will inform you and refund any advance payment in full.'
   };
 }
+/* District-wise delivery charge. Customer checkout reads
+   settings.deliveryDistricts: [{id, name, nameBn, charge, eta, on}]
+   (on 'show'/'hide'; a 'hide' district is not offered), plus
+   settings.deliveryDistrictCharges {districtName: charge} for ON
+   districts. Dhaka first, then A–Z. */
+var BD_DISTRICTS = [
+  ['dhaka','Dhaka','ঢাকা'],
+  ['bagerhat','Bagerhat','বাগেরহাট'],
+  ['bandarban','Bandarban','বান্দরবান'],
+  ['barguna','Barguna','বরগুনা'],
+  ['barishal','Barishal','বরিশাল'],
+  ['bhola','Bhola','ভোলা'],
+  ['bogura','Bogura','বগুড়া'],
+  ['brahmanbaria','Brahmanbaria','ব্রাহ্মণবাড়িয়া'],
+  ['chandpur','Chandpur','চাঁদপুর'],
+  ['chapainawabganj','Chapainawabganj','চাঁপাইনবাবগঞ্জ'],
+  ['chattogram','Chattogram','চট্টগ্রাম'],
+  ['chuadanga','Chuadanga','চুয়াডাঙ্গা'],
+  ['coxs-bazar','Cox\'s Bazar','কক্সবাজার'],
+  ['cumilla','Cumilla','কুমিল্লা'],
+  ['dinajpur','Dinajpur','দিনাজপুর'],
+  ['faridpur','Faridpur','ফরিদপুর'],
+  ['feni','Feni','ফেনী'],
+  ['gaibandha','Gaibandha','গাইবান্ধা'],
+  ['gazipur','Gazipur','গাজীপুর'],
+  ['gopalganj','Gopalganj','গোপালগঞ্জ'],
+  ['habiganj','Habiganj','হবিগঞ্জ'],
+  ['jamalpur','Jamalpur','জামালপুর'],
+  ['jashore','Jashore','যশোর'],
+  ['jhalokati','Jhalokati','ঝালকাঠি'],
+  ['jhenaidah','Jhenaidah','ঝিনাইদহ'],
+  ['joypurhat','Joypurhat','জয়পুরহাট'],
+  ['khagrachhari','Khagrachhari','খাগড়াছড়ি'],
+  ['khulna','Khulna','খুলনা'],
+  ['kishoreganj','Kishoreganj','কিশোরগঞ্জ'],
+  ['kurigram','Kurigram','কুড়িগ্রাম'],
+  ['kushtia','Kushtia','কুষ্টিয়া'],
+  ['lakshmipur','Lakshmipur','লক্ষ্মীপুর'],
+  ['lalmonirhat','Lalmonirhat','লালমনিরহাট'],
+  ['madaripur','Madaripur','মাদারীপুর'],
+  ['magura','Magura','মাগুরা'],
+  ['manikganj','Manikganj','মানিকগঞ্জ'],
+  ['meherpur','Meherpur','মেহেরপুর'],
+  ['moulvibazar','Moulvibazar','মৌলভীবাজার'],
+  ['munshiganj','Munshiganj','মুন্সীগঞ্জ'],
+  ['mymensingh','Mymensingh','ময়মনসিংহ'],
+  ['naogaon','Naogaon','নওগাঁ'],
+  ['narail','Narail','নড়াইল'],
+  ['narayanganj','Narayanganj','নারায়ণগঞ্জ'],
+  ['narsingdi','Narsingdi','নরসিংদী'],
+  ['natore','Natore','নাটোর'],
+  ['netrokona','Netrokona','নেত্রকোণা'],
+  ['nilphamari','Nilphamari','নীলফামারী'],
+  ['noakhali','Noakhali','নোয়াখালী'],
+  ['pabna','Pabna','পাবনা'],
+  ['panchagarh','Panchagarh','পঞ্চগড়'],
+  ['patuakhali','Patuakhali','পটুয়াখালী'],
+  ['pirojpur','Pirojpur','পিরোজপুর'],
+  ['rajbari','Rajbari','রাজবাড়ী'],
+  ['rajshahi','Rajshahi','রাজশাহী'],
+  ['rangamati','Rangamati','রাঙ্গামাটি'],
+  ['rangpur','Rangpur','রংপুর'],
+  ['satkhira','Satkhira','সাতক্ষীরা'],
+  ['shariatpur','Shariatpur','শরীয়তপুর'],
+  ['sherpur','Sherpur','শেরপুর'],
+  ['sirajganj','Sirajganj','সিরাজগঞ্জ'],
+  ['sunamganj','Sunamganj','সুনামগঞ্জ'],
+  ['sylhet','Sylhet','সিলেট'],
+  ['tangail','Tangail','টাঙ্গাইল'],
+  ['thakurgaon','Thakurgaon','ঠাকুরগাঁও']
+];
+function defaultDeliveryDistricts(insideCharge, outsideCharge){
+  return BD_DISTRICTS.map(function(d){
+    var dhaka = d[0] === 'dhaka';
+    return {id:d[0], name:d[1], nameBn:d[2],
+            charge:Math.max(0, Number(dhaka ? insideCharge : outsideCharge) || 0),
+            eta:dhaka ? '1–2 working days' : '2–4 working days', on:'show'};
+  });
+}
 function seedState(){
   return {
     products: [
-      {id:1,name:'The Form Tee — Black',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Off White','Graphite'],sizes:['M','L','XL','XXL'],stock:24,tone:'black',img:'',desc:'Our signature heavyweight tee with a clean, structured drape. Pre-shrunk cotton that keeps its form wash after wash.'},
-      {id:2,name:'The Form Tee — Off White',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Off White',colours:['Off White','Black','Graphite'],sizes:['M','L','XL','XXL'],stock:18,tone:'white',img:'',desc:'The Form Tee in a soft off-white. Heavyweight cotton, relaxed shoulders, made to pair with everything.'},
-      {id:3,name:'Relaxed Shirt — Charcoal',brand:'NORTH / 01',category:'Shirts',price:1850,oldPrice:0,tag:'SELECTED LABEL',colour:'Charcoal',colours:['Charcoal','Stone'],sizes:['M','L','XL'],stock:12,tone:'dark',img:'',desc:'A relaxed-fit shirt from NORTH / 01 in deep charcoal. Breathable weave, easy collar, everyday polish.'},
-      {id:4,name:'Everyday Overshirt — Stone',brand:'STUDIO / 02',category:'Shirts',price:2250,oldPrice:0,tag:'SELECTED LABEL',colour:'Stone',colours:['Stone','Charcoal'],sizes:['M','L','XL'],stock:9,tone:'light',img:'',desc:'STUDIO / 02 overshirt in warm stone. Layer it open over a tee or button it up — one piece, many moods.'},
-      {id:5,name:'Relaxed Short — Black',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Stone'],sizes:['30','32','34','36'],stock:20,tone:'black',img:'',desc:'SARN. relaxed short in black with an elastic waist and deep pockets. Built for Dhaka summers.'},
-      {id:6,name:'Straight Trouser — Grey',brand:'NORTH / 01',category:'Bottoms',price:2450,oldPrice:0,tag:'SELECTED LABEL',colour:'Grey',colours:['Grey','Black'],sizes:['30','32','34','36'],stock:7,tone:'grey',img:'',desc:'Straight-leg trouser from NORTH / 01 in mid grey. Clean front, tapered finish, office-to-evening ready.'},
-      {id:7,name:'Essential Tee — Graphite',brand:'STUDIO / 02',category:'T-Shirts',price:1150,oldPrice:0,tag:'SELECTED LABEL',colour:'Graphite',colours:['Graphite','Black','Off White'],sizes:['M','L','XL'],stock:15,tone:'dark',img:'',desc:'STUDIO / 02 essential tee in graphite. Lightweight, breathable and cut for daily rotation.'},
-      {id:8,name:'Relaxed Short — Stone',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Stone',colours:['Stone','Black'],sizes:['30','32','34','36'],stock:4,tone:'stone',img:'',desc:'The SARN. relaxed short in stone — soft twill, easy waist, goes with every tee you own.'}
+      {id:1,name:'The Form Tee — Black',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Off White','Graphite'],sizes:['M','L','XL','XXL'],stock:24,sizeStock:{M:6,L:8,XL:6,XXL:4},tone:'black',img:'',desc:'Our signature heavyweight tee with a clean, structured drape. Pre-shrunk cotton that keeps its form wash after wash.'},
+      {id:2,name:'The Form Tee — Off White',brand:'SARN.',category:'T-Shirts',price:1290,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Off White',colours:['Off White','Black','Graphite'],sizes:['M','L','XL','XXL'],stock:18,sizeStock:{M:4,L:6,XL:5,XXL:3},tone:'white',img:'',desc:'The Form Tee in a soft off-white. Heavyweight cotton, relaxed shoulders, made to pair with everything.'},
+      {id:3,name:'Relaxed Shirt — Charcoal',brand:'NORTH / 01',category:'Shirts',price:1850,oldPrice:0,tag:'SELECTED LABEL',colour:'Charcoal',colours:['Charcoal','Stone'],sizes:['M','L','XL'],stock:12,sizeStock:{M:4,L:5,XL:3},tone:'dark',img:'',desc:'A relaxed-fit shirt from NORTH / 01 in deep charcoal. Breathable weave, easy collar, everyday polish.'},
+      {id:4,name:'Everyday Overshirt — Stone',brand:'STUDIO / 02',category:'Shirts',price:2250,oldPrice:0,tag:'SELECTED LABEL',colour:'Stone',colours:['Stone','Charcoal'],sizes:['M','L','XL'],stock:9,sizeStock:{M:3,L:4,XL:2},tone:'light',img:'',desc:'STUDIO / 02 overshirt in warm stone. Layer it open over a tee or button it up — one piece, many moods.'},
+      {id:5,name:'Relaxed Short — Black',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Black',colours:['Black','Stone'],sizes:['30','32','34','36'],stock:20,sizeStock:{'30':4,'32':6,'34':6,'36':4},tone:'black',img:'',desc:'SARN. relaxed short in black with an elastic waist and deep pockets. Built for Dhaka summers.'},
+      {id:6,name:'Straight Trouser — Grey',brand:'NORTH / 01',category:'Bottoms',price:2450,oldPrice:0,tag:'SELECTED LABEL',colour:'Grey',colours:['Grey','Black'],sizes:['30','32','34','36'],stock:7,sizeStock:{'30':1,'32':3,'34':2,'36':1},tone:'grey',img:'',desc:'Straight-leg trouser from NORTH / 01 in mid grey. Clean front, tapered finish, office-to-evening ready.'},
+      {id:7,name:'Essential Tee — Graphite',brand:'STUDIO / 02',category:'T-Shirts',price:1150,oldPrice:0,tag:'SELECTED LABEL',colour:'Graphite',colours:['Graphite','Black','Off White'],sizes:['M','L','XL'],stock:15,sizeStock:{M:5,L:6,XL:4},tone:'dark',img:'',desc:'STUDIO / 02 essential tee in graphite. Lightweight, breathable and cut for daily rotation.'},
+      {id:8,name:'Relaxed Short — Stone',brand:'SARN.',category:'Bottoms',price:1650,oldPrice:0,tag:'SARN. ORIGINAL',colour:'Stone',colours:['Stone','Black'],sizes:['30','32','34','36'],stock:4,sizeStock:{'30':1,'32':1,'34':1,'36':1},tone:'stone',img:'',desc:'The SARN. relaxed short in stone — soft twill, easy waist, goes with every tee you own.'}
     ],
     settings: {
       storeName:'SARN.', tagline:'Independent fashion, considered essentials and selected labels — made to be worn your own way.',
@@ -1124,19 +1255,19 @@ function seedState(){
       whatsapp:'01560102843', email:'hello@sarn.example', address:'Bangladesh',
       bkash:'01XXXXXXXXX', nagad:'01XXXXXXXXX', rocket:'01XXXXXXXXX',
       deliveryInside:60, deliveryOutside:120,
-      /* Delivery options (Delivery tab). Free delivery is a simple
-         ON/OFF switch with NO amount limit: freeDeliveryOn 'show' =
-         ON, every order gets free delivery whatever its total;
-         'hide' = OFF, every order pays the delivery charge. There
-         is no threshold/amount field — the customer website reads
-         settings.freeDeliveryOn only. deliveryChargeOnly 'show' =
-         the customer sees only the delivery charge amount, with no
-         zone name (Inside / Outside Dhaka) and no delivery time;
-         'hide' = normal. Each deliveryZones entry carries
-         on:'show'/'hide' — a zone set to 'hide' is not offered at
-         checkout. zoneInsideOn / zoneOutsideOn mirror the first
-         two zones' flags. */
+      /* Delivery (Delivery tab). District-wise charge:
+         deliveryDistricts (above). Free delivery: freeDeliveryOn
+         'show'/'hide' + freeDeliveryMinAmount — orders at or above
+         that amount (subtotal after discount) get free delivery;
+         0 = every order free. freeDeliveryAmount / freeAbove mirror
+         the same amount. deliveryChargeOnly 'show' = customer sees
+         only the charge amount, no district name / delivery time.
+         deliveryZones / deliveryInside / deliveryOutside stay in
+         sync (Dhaka / most common other charge) for older pages. */
       freeDeliveryOn:'show', deliveryChargeOnly:'hide',
+      freeDeliveryMinAmount:0, freeDeliveryAmount:0, freeAbove:0,
+      deliveryDistricts:defaultDeliveryDistricts(60, 120),
+      deliveryDistrictCharges:{},
       zoneInsideOn:'show', zoneOutsideOn:'show',
       facebook:'', instagram:'', tiktok:'',
       currency:'৳', themeInk:'#090909', themePaper:'#f5f5f2', themeAccent:'#090909',
@@ -1211,19 +1342,67 @@ function normShowHide(v, fallback){
   if(v === false || v === 'hide' || v === 'off' || v === 'no') return 'hide';
   return fallback;
 }
-/* Free delivery is ON/OFF only (freeDeliveryOn, no amount limit),
-   so drop the old threshold fields from saved data; the customer
-   website reads settings.freeDeliveryOn only. zoneInsideOn /
-   zoneOutsideOn mirror the first two zones. */
+/* Keep every delivery field in step: free-delivery amount mirrors,
+   all 64 districts present, the charge map, and the legacy
+   Inside/Outside Dhaka zones (Dhaka charge / most common charge
+   among the other ON districts). */
 function syncDeliverySettings(settings){
   if(!settings) return;
   settings.freeDeliveryOn = normShowHide(settings.freeDeliveryOn, 'show');
   settings.deliveryChargeOnly = normShowHide(settings.deliveryChargeOnly, 'hide');
-  delete settings.freeDeliveryAmount;
-  delete settings.freeAbove;
-  var zones = settings.deliveryZones || [];
-  if(zones[0]) settings.zoneInsideOn = normShowHide(zones[0].on, 'show');
-  if(zones[1]) settings.zoneOutsideOn = normShowHide(zones[1].on, 'show');
+  var minAmt = settings.freeDeliveryMinAmount;
+  if(minAmt == null) minAmt = settings.freeDeliveryAmount;
+  if(minAmt == null) minAmt = settings.freeAbove;
+  settings.freeDeliveryMinAmount = Math.max(0, Number(minAmt) || 0);
+  settings.freeDeliveryAmount = settings.freeDeliveryMinAmount;
+  settings.freeAbove = settings.freeDeliveryMinAmount;
+  var inside = Math.max(0, Number(settings.deliveryInside) || 60);
+  var outside = Math.max(0, Number(settings.deliveryOutside) || 120);
+  var saved = {};
+  (Array.isArray(settings.deliveryDistricts) ? settings.deliveryDistricts : [])
+    .forEach(function(d){ if(d && d.id) saved[String(d.id)] = d; });
+  var districts = BD_DISTRICTS.map(function(d){
+    var old = saved[d[0]] || {};
+    delete saved[d[0]];
+    return {id:d[0], name:d[1], nameBn:d[2],
+            charge:old.charge != null ? Math.max(0, Number(old.charge) || 0)
+                   : (d[0] === 'dhaka' ? inside : outside),
+            eta:String(old.eta || (d[0] === 'dhaka' ? '1–2 working days' : '2–4 working days')),
+            on:normShowHide(old.on, 'show')};
+  });
+  Object.keys(saved).forEach(function(id){ /* extra districts stay */
+    var d = saved[id];
+    districts.push({id:id, name:String(d.name || id), nameBn:String(d.nameBn || ''),
+      charge:Math.max(0, Number(d.charge) || 0), eta:String(d.eta || ''),
+      on:normShowHide(d.on, 'show')});
+  });
+  settings.deliveryDistricts = districts;
+  var charges = {};
+  districts.forEach(function(d){ if(d.on !== 'hide') charges[d.name] = d.charge; });
+  settings.deliveryDistrictCharges = charges;
+  var dhaka = districts[0];
+  var counts = {}, outsideCharge = outside, best = -1;
+  districts.slice(1).forEach(function(d){
+    if(d.on === 'hide') return;
+    counts[d.charge] = (counts[d.charge] || 0) + 1;
+    if(counts[d.charge] > best){ best = counts[d.charge]; outsideCharge = d.charge; }
+  });
+  var anyOutside = districts.slice(1).some(function(d){ return d.on !== 'hide'; });
+  settings.deliveryInside = dhaka.charge;
+  settings.deliveryOutside = outsideCharge;
+  if(!Array.isArray(settings.deliveryZones)) settings.deliveryZones = [];
+  if(!settings.deliveryZones[0])
+    settings.deliveryZones[0] = {id:'inside', name:'Inside Dhaka', charge:dhaka.charge, eta:dhaka.eta, on:dhaka.on};
+  if(!settings.deliveryZones[1])
+    settings.deliveryZones[1] = {id:'outside', name:'Outside Dhaka', charge:outsideCharge, eta:'2–4 working days', on:anyOutside ? 'show' : 'hide'};
+  settings.deliveryZones[0].charge = dhaka.charge;
+  settings.deliveryZones[0].on = dhaka.on;
+  settings.deliveryZones[1].charge = outsideCharge;
+  settings.deliveryZones[1].on = anyOutside ? 'show' : 'hide';
+  settings.zoneInsideName = settings.deliveryZones[0].name;
+  settings.zoneOutsideName = settings.deliveryZones[1].name;
+  settings.zoneInsideOn = dhaka.on;
+  settings.zoneOutsideOn = anyOutside ? 'show' : 'hide';
 }
 function normalize(s){
   var base = seedState();
@@ -1235,13 +1414,16 @@ function normalize(s){
      never had them. */
   var perfumeMigrationDone = s.settings.perfumeCategoryAdded === 'yes';
   var shoesAccessoriesMigrationDone = s.settings.shoesAccessoriesCategoriesAdded === 'yes';
-  /* Same reason: very old saved data only has freeAbove (0 = free
-     delivery was off). Read it before the seed defaults merge over
-     it, so freeDeliveryOn starts from what the admin actually had
-     set. The amount itself is gone — free delivery has no limit. */
+  /* Same reason: very old saved data only has freeAbove. Read it
+     before the seed defaults merge over it. */
   var hadFreeDelivery = s.settings.freeDeliveryOn != null;
   var oldFreeAbove = Number(s.settings.freeAbove);
+  var hadDistricts = Array.isArray(s.settings.deliveryDistricts)
+    && s.settings.deliveryDistricts.length > 0;
   s.settings = Object.assign(base.settings, s.settings);
+  /* No districts saved yet: drop the seed list so sync builds it
+     from the saved Inside/Outside Dhaka charges instead. */
+  if(!hadDistricts){ delete s.settings.deliveryDistricts; delete s.settings.deliveryDistrictCharges; }
   /* A missing/invalid PIN — or the old shipped default still sitting
      in saved data — means the owner sets a fresh PIN at the gate. */
   if(!/^\d{4,8}$/.test(String(s.settings.adminPin || ''))
@@ -1355,20 +1537,27 @@ function normalize(s){
     s.settings.zoneOutsideName = s.settings.deliveryZones[1].name;
     s.settings.deliveryOutside = s.settings.deliveryZones[1].charge;
   }
-  /* free delivery: migrate the old freeAbove-only setting to the
-     plain ON/OFF switch, then drop the old amount fields */
+  /* free delivery: very old data only had freeAbove (amount above
+     which delivery was free; 0 = off) — keep that amount as the
+     free-delivery limit. Newer data has the ON/OFF switch and no
+     amount, so the limit starts at 0 (every order free, as before). */
   if(!hadFreeDelivery){
-    if(isFinite(oldFreeAbove) && oldFreeAbove > 0)
+    if(isFinite(oldFreeAbove) && oldFreeAbove > 0){
       s.settings.freeDeliveryOn = 'show';
-    else if(oldFreeAbove === 0)
+      if(s.settings.freeDeliveryMinAmount == null)
+        s.settings.freeDeliveryMinAmount = oldFreeAbove;
+    } else if(oldFreeAbove === 0)
       s.settings.freeDeliveryOn = 'hide';
   }
   syncDeliverySettings(s.settings);
   /* The old default delivery-page text promised free delivery above
      an amount; swap that exact default for the no-limit wording.
      Admin-edited text is left untouched. */
-  if(s.settings.content.deliveryText === 'Inside Dhaka delivery takes 1–2 working days. Outside Dhaka takes 2–4 working days. Delivery is free on orders above the free-delivery amount shown at checkout.\n\nPlease check your parcel in front of the delivery person and tell us on WhatsApp the same day if anything is wrong.')
+  if(s.settings.content.deliveryText === 'Inside Dhaka delivery takes 1–2 working days. Outside Dhaka takes 2–4 working days. Delivery is free on orders above the free-delivery amount shown at checkout.\n\nPlease check your parcel in front of the delivery person and tell us on WhatsApp the same day if anything is wrong.'
+     || s.settings.content.deliveryText === 'Inside Dhaka delivery takes 1–2 working days. Outside Dhaka takes 2–4 working days. When free delivery is switched on, delivery is free on every order — no minimum amount.')
     s.settings.content.deliveryText = defaultContent().deliveryText;
+  if(s.settings.content.checkoutZoneLabel === 'Delivery area')
+    s.settings.content.checkoutZoneLabel = 'District';
   /* The parcel-check sentence was removed at the owner's request:
      strip it from any saved delivery note / delivery-page text. */
   var parcelLine = 'Please check your parcel in front of the delivery person and tell us on WhatsApp the same day if anything is wrong.';
@@ -1390,6 +1579,27 @@ function normalize(s){
     if(pr.featured == null) pr.featured = false;
     if(pr.visible == null) pr.visible = true;
     pr.discountPercent = clampPercent(pr.discountPercent);
+    /* Per-size stock: sizeStock {M:5, L:0, …} is admin-only detail —
+       the numbers are never shown on the customer website. The plain
+       stock field stays as the total (sum of the sizes) for anything
+       still reading it. Products saved before per-size stock existed
+       have no sizeStock and keep their single total until the admin
+       splits it by size in the product editor. */
+    if(!Array.isArray(pr.sizes)) pr.sizes = [];
+    pr.sizes = pr.sizes.map(function(z){ return String(z || '').trim(); }).filter(Boolean);
+    if(pr.sizeStock && typeof pr.sizeStock === 'object' && !Array.isArray(pr.sizeStock) && pr.sizes.length){
+      var cleanStock = {}, stockSum = 0;
+      pr.sizes.forEach(function(z){
+        if(cleanStock[z] != null) return;
+        cleanStock[z] = Math.max(0, Math.floor(Number(pr.sizeStock[z]) || 0));
+        stockSum += cleanStock[z];
+      });
+      pr.sizeStock = cleanStock;
+      pr.stock = stockSum;
+    } else {
+      delete pr.sizeStock;
+      pr.stock = Math.max(0, Math.floor(Number(pr.stock) || 0));
+    }
     /* Multiple photos: images[] holds every photo, first = main.
        Older products only have img — lift it into the array, and
        keep img synced to the first photo for anything still
@@ -1437,9 +1647,12 @@ function loadState(){
 }
 var state = loadState();
 function saveState(){
+  if(state && state.settings) syncDeliverySettings(state.settings);
+  var ok = true;
   try{ localStorage.setItem(DB_KEY, JSON.stringify(state)); }
-  catch(e){ toast('Storage full — remove a large product image'); }
+  catch(e){ ok = false; toast('Storage full — remove a large product image'); }
   if(typeof scheduleFbPush === 'function') scheduleFbPush();
+  return ok;
 }
 
 /* ---------- helpers ---------- */
@@ -1464,6 +1677,41 @@ function effectiveDiscount(p){
 function discountedPrice(p){
   var d = effectiveDiscount(p);
   return Math.round(Number(p.price || 0) * (100 - d.percent) / 100);
+}
+/* ---------- per-size stock ----------
+   sizeStock {M:5, L:0, …} holds each size's own stock, admin-only:
+   the customer website must never show these numbers (at most it
+   uses them to know a size is unavailable). product.stock is kept
+   as the total across sizes. A product with sizes but no sizeStock
+   is a legacy product whose stock was never split by size. */
+function uniqueSizes(list){
+  var seen = {}, out = [];
+  (list || []).forEach(function(z){
+    z = String(z || '').trim();
+    if(z && !seen[z]){ seen[z] = 1; out.push(z); }
+  });
+  return out;
+}
+function hasSizeStock(p){
+  return !!(p && p.sizeStock && typeof p.sizeStock === 'object'
+    && !Array.isArray(p.sizeStock) && uniqueSizes(p.sizes).length);
+}
+function sizeStockQty(p, z){
+  return Math.max(0, Math.floor(Number(p.sizeStock[z]) || 0));
+}
+function productStockTotal(p){
+  if(hasSizeStock(p))
+    return uniqueSizes(p.sizes).reduce(function(s, z){ return s + sizeStockQty(p, z); }, 0);
+  return Math.max(0, Number(p && p.stock) || 0);
+}
+function outOfStockSizes(p){
+  if(!hasSizeStock(p)) return [];
+  return uniqueSizes(p.sizes).filter(function(z){ return sizeStockQty(p, z) === 0; });
+}
+/* Alert when the total runs low, or when any single size is out
+   even though other sizes still have stock. */
+function productNeedsStockAlert(p){
+  return productStockTotal(p) <= 5 || outOfStockSizes(p).length > 0;
 }
 var toastTimer;
 function toast(msg){
@@ -2059,8 +2307,8 @@ function renderDashboard(){
   var live = state.orders.filter(function(o){ return o.status !== 'Cancelled'; });
   var revenue = live.reduce(function(s,o){ return s + Number(o.total||0); }, 0);
   var pending = state.orders.filter(function(o){ return o.status === 'Pending'; }).length;
-  var units = state.products.reduce(function(s,p){ return s + Number(p.stock||0); }, 0);
-  var low = state.products.filter(function(p){ return Number(p.stock||0) <= 5; }).length;
+  var units = state.products.reduce(function(s,p){ return s + productStockTotal(p); }, 0);
+  var low = state.products.filter(productNeedsStockAlert).length;
   $('statCards').innerHTML =
     stat('Revenue', tk(revenue))
     + stat('Orders', state.orders.length)
@@ -2070,11 +2318,13 @@ function renderDashboard(){
     return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>';
   }
 
-  var alerts = state.products.filter(function(p){ return Number(p.stock||0) <= 5; })
-    .sort(function(a,b){ return a.stock - b.stock; });
+  var alerts = state.products.filter(productNeedsStockAlert)
+    .sort(function(a,b){ return productStockTotal(a) - productStockTotal(b); });
   $('stockAlerts').innerHTML = alerts.length ? alerts.map(function(p){
-    var pill = Number(p.stock) === 0 ? '<span class="pill bad">Out of stock</span>'
-      : '<span class="pill warn">'+p.stock+' left</span>';
+    var total = productStockTotal(p), outSizes = outOfStockSizes(p);
+    var pill = total === 0 ? '<span class="pill bad">Out of stock</span>'
+      : outSizes.length ? '<span class="pill bad">'+esc(outSizes.join(', '))+' out</span>'
+      : '<span class="pill warn">'+total+' left</span>';
     return '<div class="rowline"><div>'+esc(p.name)+'<small>'+esc(p.brand)+' · '+esc(p.category)+' · '+tk(p.price)+'</small></div>'+pill+'</div>';
   }).join('') : '<p class="empty">All products are well stocked.</p>';
 
@@ -2106,16 +2356,27 @@ function renderProducts(){
   var q = ($('productSearch').value || '').trim().toLowerCase();
   var f = $('productFilter').value;
   var list = state.products.filter(function(p){
-    if(f === 'low' && Number(p.stock||0) > 5) return false;
-    if(f === 'out' && Number(p.stock||0) !== 0) return false;
+    if(f === 'low' && !productNeedsStockAlert(p)) return false;
+    if(f === 'out' && productStockTotal(p) !== 0) return false;
     if((f === 'SARN. ORIGINAL' || f === 'SELECTED LABEL') && p.tag !== f) return false;
     if(q && (p.name+' '+p.brand+' '+p.category).toLowerCase().indexOf(q) === -1) return false;
     return true;
   });
   $('productList').innerHTML = list.length ? list.map(function(p){
-    var stockPill = Number(p.stock) === 0 ? '<span class="pill bad">Out of stock</span>'
-      : Number(p.stock) <= 5 ? '<span class="pill warn">'+p.stock+' in stock</span>'
-      : '<span class="pill ok">'+p.stock+' in stock</span>';
+    var stockTotal = productStockTotal(p), outSizes = outOfStockSizes(p);
+    var stockPill = stockTotal === 0 ? '<span class="pill bad">Out of stock</span>'
+      : stockTotal <= 5 ? '<span class="pill warn">'+stockTotal+' in stock</span>'
+      : '<span class="pill ok">'+stockTotal+' in stock</span>';
+    if(outSizes.length && stockTotal > 0)
+      stockPill += ' <span class="pill bad">'+esc(outSizes.join(', '))+' out</span>';
+    /* Admin-only per-size numbers, e.g. "Stock: M 6 · L 0 · XL 3" —
+       a size at 0 is red. Legacy products show their sizes only. */
+    var sizesLine = hasSizeStock(p)
+      ? 'Stock: ' + uniqueSizes(p.sizes).map(function(z){
+          var q = sizeStockQty(p, z);
+          return esc(z) + ' ' + (q === 0 ? '<span class="sz-out">0</span>' : q);
+        }).join(' · ')
+      : 'Sizes: ' + esc(uniqueSizes(p.sizes).join(', ') || '—');
     var disc = effectiveDiscount(p);
     var photoCount = (p.images || []).length;
     return '<article class="pcard">'
@@ -2128,7 +2389,7 @@ function renderProducts(){
       + (photoCount > 1 ? ' <span class="pill">'+photoCount+' ছবি</span>' : '')
       + '<h4>'+esc(p.name)+'</h4>'
       + '<div class="meta">'+esc(p.brand)+' · '+esc(p.category)+'<br>'
-      + 'Sizes: '+esc((p.sizes||[]).join(', ') || '—')+'<br>'
+      + sizesLine+'<br>'
       + 'Colours: '+esc((p.colours||[]).join(', ') || '—')+'</div>'
       + '<div class="price">'
       + (disc.percent > 0
@@ -2139,7 +2400,7 @@ function renderProducts(){
       + '<div style="margin-top:8px">'+stockPill+'</div>'
       + '<div class="pactions">'
       + '<button class="btn ghost small" type="button" data-edit="'+p.id+'">Edit</button>'
-      + '<button class="btn ghost small" type="button" data-stock="'+p.id+'">+10 stock</button>'
+      + '<button class="btn ghost small" type="button" data-stock="'+p.id+'">'+(hasSizeStock(p) ? 'Stock' : '+10 stock')+'</button>'
       + '<button class="btn ghost small" type="button" data-dup="'+p.id+'">Copy</button>'
       + '<button class="btn ghost small" type="button" data-up="'+p.id+'" aria-label="Move up">↑</button>'
       + '<button class="btn ghost small" type="button" data-down="'+p.id+'" aria-label="Move down">↓</button>'
@@ -2178,7 +2439,10 @@ $('productList').addEventListener('click', function(e){
   if(edit) openProductEditor(Number(edit.dataset.edit));
   if(stock){
     var p = state.products.find(function(x){ return x.id === Number(stock.dataset.stock); });
-    if(p){ p.stock = Number(p.stock||0) + 10; saveState(); renderAll(); toast(p.name+' — stock now '+p.stock); }
+    /* Per-size stock is edited size by size in the editor; the quick
+       +10 only applies to products with a single stock total. */
+    if(p && hasSizeStock(p)) openProductEditor(p.id);
+    else if(p){ p.stock = Number(p.stock||0) + 10; saveState(); renderAll(); toast(p.name+' — stock now '+p.stock); }
   }
   if(del){
     var id = Number(del.dataset.del);
@@ -2271,6 +2535,50 @@ function refreshDiscountPreview(){
   el.innerHTML = '<strong>' + tk(Math.round(price * (100 - percent) / 100)) + '</strong>'
     + ' <s style="color:#999">' + tk(price) + '</s> — ' + percent + '% ছাড় (' + source + ')';
 }
+/* Per-size stock being edited: size -> value as typed ('' = blank).
+   A legacy product (sizes but no sizeStock yet) starts blank; saving
+   with every size blank keeps its old total untouched, filling any
+   size switches it to per-size stock (blank sizes count as 0). */
+var editingSizeStock = {};
+var editingLegacyStock = 0;
+var editingHadSizeStock = false;
+function editorSizes(){ return uniqueSizes(splitList($('pSizes').value)); }
+function renderSizeStockInputs(){
+  var sizes = editorSizes();
+  var grid = $('pSizeStock'), single = $('pStockSingle');
+  if(sizes.length){
+    single.style.display = 'none';
+    grid.style.display = '';
+    grid.innerHTML = sizes.map(function(z){
+      var v = editingSizeStock[z];
+      var zero = v != null && String(v).trim() !== '' && Number(v) === 0;
+      return '<label class="size-stock-item' + (zero ? ' zero' : '') + '"><span>' + esc(z) + '</span>'
+        + '<input type="number" min="0" step="1" inputmode="numeric" data-size-stock="' + esc(z) + '"'
+        + ' value="' + esc(v == null ? '' : v) + '" placeholder="0" aria-label="' + esc(z) + ' stock"></label>';
+    }).join('');
+  } else {
+    /* No sizes (perfume, accessories…): one plain stock total. */
+    grid.style.display = 'none';
+    grid.innerHTML = '';
+    single.style.display = '';
+  }
+  refreshStockTotal();
+}
+function refreshStockTotal(){
+  var sizes = editorSizes(), el = $('pStockTotal');
+  if(!sizes.length){ el.textContent = ''; return; }
+  var anyFilled = sizes.some(function(z){
+    return String(editingSizeStock[z] == null ? '' : editingSizeStock[z]).trim() !== '';
+  });
+  if(!anyFilled && !editingHadSizeStock && editingLegacyStock > 0){
+    el.textContent = 'আগের মোট স্টক ' + editingLegacyStock + ' — সাইজ অনুযায়ী ভাগ করে বসান। খালি রাখলে আগেরটাই থাকবে।';
+    return;
+  }
+  var total = sizes.reduce(function(sum, z){
+    return sum + Math.max(0, Math.floor(Number(editingSizeStock[z]) || 0));
+  }, 0);
+  el.textContent = 'মোট: ' + total;
+}
 function openProductEditor(id){
   editingId = id || null;
   var p = id ? state.products.find(function(x){ return x.id === id; }) : null;
@@ -2291,10 +2599,16 @@ function openProductEditor(id){
   $('pPrice').value = p ? p.price : '';
   $('pOldPrice').value = p && p.oldPrice ? p.oldPrice : '';
   $('pDiscountPercent').value = p && p.discountPercent ? p.discountPercent : '';
-  $('pStock').value = p ? p.stock : 10;
+  $('pStock').value = p ? productStockTotal(p) : 10;
   $('pColour').value = p ? (p.colour || '') : '';
   $('pTone').value = p ? (p.tone || 'black') : 'black';
-  $('pSizes').value = p ? (p.sizes||[]).join(', ') : 'M, L, XL';
+  $('pSizes').value = p ? uniqueSizes(p.sizes).join(', ') : 'M, L, XL';
+  editingHadSizeStock = !!(p && hasSizeStock(p));
+  editingLegacyStock = p ? Math.max(0, Number(p.stock) || 0) : 0;
+  editingSizeStock = {};
+  if(editingHadSizeStock)
+    uniqueSizes(p.sizes).forEach(function(z){ editingSizeStock[z] = sizeStockQty(p, z); });
+  renderSizeStockInputs();
   $('pColours').value = p ? (p.colours||[]).join(', ') : '';
   $('pDesc').value = p ? (p.desc || '') : '';
   renderGallery();
@@ -2312,6 +2626,15 @@ $('productBackdrop').addEventListener('click', function(e){ if(e.target === $('p
 $('pCategory').addEventListener('change', function(){ refreshImgPreview(); refreshDiscountPreview(); });
 $('pTone').addEventListener('change', refreshImgPreview);
 $('pPrice').addEventListener('input', refreshDiscountPreview);
+$('pSizes').addEventListener('input', renderSizeStockInputs);
+$('pSizeStock').addEventListener('input', function(e){
+  var inp = e.target.closest('[data-size-stock]');
+  if(!inp) return;
+  editingSizeStock[inp.dataset.sizeStock] = inp.value;
+  inp.closest('.size-stock-item').classList.toggle('zero',
+    inp.value.trim() !== '' && Number(inp.value) === 0);
+  refreshStockTotal();
+});
 $('pDiscountPercent').addEventListener('input', refreshDiscountPreview);
 $('pImgUrlAdd').addEventListener('click', function(){
   var url = $('pImgUrl').value.trim();
@@ -2374,6 +2697,29 @@ $('productForm').addEventListener('submit', function(e){
   if(pendingUrl && editingImages.indexOf(pendingUrl) === -1
      && editingImages.length < MAX_PRODUCT_PHOTOS) editingImages.push(pendingUrl);
   var colours = splitList($('pColours').value);
+  /* Per-size stock: sizeStock {M:5, L:0, …} is saved with the
+     product for the admin only — the numbers never show on the
+     customer website. stock stays as the total across sizes.
+     A legacy product saved with every size blank keeps its old
+     total and stays un-split; no sizes at all means one total. */
+  var sizes = editorSizes();
+  var sizeStock = null, stockTotal;
+  if(sizes.length){
+    var anySizeFilled = sizes.some(function(z){
+      return String(editingSizeStock[z] == null ? '' : editingSizeStock[z]).trim() !== '';
+    });
+    if(anySizeFilled || editingHadSizeStock){
+      sizeStock = {};
+      sizes.forEach(function(z){
+        sizeStock[z] = Math.max(0, Math.floor(Number(editingSizeStock[z]) || 0));
+      });
+      stockTotal = sizes.reduce(function(sum, z){ return sum + sizeStock[z]; }, 0);
+    } else {
+      stockTotal = editingLegacyStock;
+    }
+  } else {
+    stockTotal = Math.max(0, Math.floor(Number($('pStock').value) || 0));
+  }
   var data = {
     name: name,
     brand: $('pBrand').value.trim() || 'SARN.',
@@ -2382,10 +2728,10 @@ $('productForm').addEventListener('submit', function(e){
     price: price,
     oldPrice: Number($('pOldPrice').value) || 0,
     discountPercent: clampPercent($('pDiscountPercent').value),
-    stock: Math.max(0, Number($('pStock').value) || 0),
+    stock: stockTotal,
     colour: $('pColour').value.trim() || colours[0] || '',
     colours: colours.length ? colours : ([$('pColour').value.trim()].filter(Boolean)),
-    sizes: splitList($('pSizes').value),
+    sizes: sizes,
     tone: $('pTone').value,
     featured: $('pFeatured').value === 'yes',
     visible: $('pVisible').value !== 'hide',
@@ -2393,9 +2739,10 @@ $('productForm').addEventListener('submit', function(e){
     img: editingImages[0] || '',
     desc: $('pDesc').value.trim()
   };
+  if(sizeStock) data.sizeStock = sizeStock;
   if(editingId){
     var p = state.products.find(function(x){ return x.id === editingId; });
-    if(p) Object.assign(p, data);
+    if(p){ Object.assign(p, data); if(!sizeStock) delete p.sizeStock; }
     toast('Product updated: '+name);
   } else {
     data.id = state.products.reduce(function(m,x){ return Math.max(m, Number(x.id)||0); }, 0) + 1;
@@ -2450,6 +2797,9 @@ function advancePayHTML(o){
    card stays clean. This label never goes on the receipt — the
    receipt shows just the delivery charge amount. */
 function enabledDeliveryZoneCount(){
+  var districts = (state.settings && state.settings.deliveryDistricts) || [];
+  if(districts.length)
+    return districts.filter(function(d){ return d && d.on !== 'hide'; }).length;
   var zones = (state.settings && state.settings.deliveryZones) || [];
   if(zones.length)
     return zones.filter(function(z){ return z && z.on !== 'hide'; }).length;
@@ -2460,6 +2810,12 @@ function enabledDeliveryZoneCount(){
 }
 function orderZoneName(o){
   var c = (o && o.customer) || {};
+  var district = String(c.districtName || c.district || (o && o.district) || '').trim();
+  if(district){
+    var matchD = ((state.settings && state.settings.deliveryDistricts) || [])
+      .find(function(d){ return d && (String(d.id) === district || d.name === district); });
+    return matchD ? matchD.name : district;
+  }
   var saved = String(c.zoneName || (o && o.zoneName) || '').trim();
   if(saved) return saved;
   var id = String(c.zone || (o && o.zone) || '').trim();
@@ -2514,6 +2870,35 @@ function exitOrderSelectMode(){
   clearTimeout(orderDeleteArmTimer);
   renderOrders();
 }
+/* ---------- WhatsApp Send (admin sends the message) ----------
+   The Send button lives here in the admin panel, on the face of
+   each order card — not on the customer's side. Tapping it opens
+   WhatsApp to the customer's own number with this message already
+   written, using that customer's name and order ID; the admin
+   taps Send in WhatsApp. Nothing opens or sends by itself. */
+function adminOrderMessage(o){
+  var name = String(((o && o.customer) || {}).name || '').trim();
+  return 'Hello' + (name ? ' ' + name : '') + ', this is SARN.\n'
+    + 'Your order (Order ID: ' + o.id + ') is pending.\n\n'
+    + 'To confirm your order, reply (Yes), and to cancel, reply (No).\n'
+    + 'Thank you.';
+}
+function customerWaSendLink(o){
+  var digits = String(((o && o.customer) || {}).phone || '').replace(/\D/g, '');
+  if(!digits) return '';
+  var num = digits.charAt(0) === '0' ? '88' + digits : digits;
+  return 'https://wa.me/' + num + '?text='
+    + encodeURIComponent(adminOrderMessage(o));
+}
+function waSendBtnHTML(o, extraClass){
+  var link = customerWaSendLink(o);
+  if(!link) return '';
+  return '<a class="btn wa-send-btn' + (extraClass ? ' ' + extraClass : '')
+    + '" href="' + esc(link) + '" target="_blank" rel="noopener"'
+    + ' aria-label="WhatsApp-এ কাস্টমারকে মেসেজ পাঠান">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>'
+    + 'WhatsApp Send</a>';
+}
 function renderOrders(){
   var f = $('orderFilter').value;
   /* Drop selections whose order is gone (deleted / refreshed away);
@@ -2534,8 +2919,6 @@ function renderOrders(){
      items, subtotal, delivery, payment / TrxID) is in Details. */
   $('orderList').innerHTML = list.length ? list.map(function(o){
     var c = o.customer || {};
-    var phoneDigits = String(c.phone||'').replace(/\D/g,'');
-    var wa = phoneDigits ? 'https://wa.me/' + (phoneDigits.charAt(0)==='0' ? '88'+phoneDigits : phoneDigits) : '';
     var status = orderStatus(o);
     var locked = isFinalSubmitted(o);
     var opts = statusOptionsHTML(status);
@@ -2551,12 +2934,13 @@ function renderOrders(){
       + (c.name ? '<div class="oname">'+esc(c.name)+'</div>' : '')
       + '<div class="ototal">Total '+tk(o.total)+'</div></div>'
       + '<div class="oactions">'
+      /* Send first: the admin messages the customer from here. */
+      + waSendBtnHTML(o)
       + (status === 'Pending' && !locked
           ? '<button class="btn confirm-btn" type="button" data-confirm-order="'+esc(o.id)+'">Confirm</button>' : '')
       + '<button class="btn ghost small receipt-btn" type="button" data-receipt-order="'+esc(o.id)+'">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>'
       + 'রিসিট / Receipt</button>'
-      + (wa ? '<a class="btn ghost small" href="'+wa+'" target="_blank" rel="noopener">WhatsApp customer</a>' : '')
       + (locked ? finalLockedHTML()
           : '<select class="status-sel" data-status="'+esc(o.id)+'" aria-label="Order status">'+opts+'</select>')
       + finalConfirmHTML(o)
@@ -3470,8 +3854,6 @@ function orderDetailsHTML(o){
   var status = orderStatus(o);
   var zone = orderZoneName(o);
   var phoneDigits = String(c.phone || '').replace(/\D/g, '');
-  var wa = phoneDigits ? 'https://wa.me/'
-    + (phoneDigits.charAt(0) === '0' ? '88' + phoneDigits : phoneDigits) : '';
   var opts = statusOptionsHTML(status);
   var locked = isFinalSubmitted(o);
   var items = (o.items || []).map(function(it){
@@ -3552,8 +3934,8 @@ function orderDetailsHTML(o){
           + '<p class="help" style="margin:10px 0 0">মেনু থেকে <b>Final Submission</b> বাছলে এই status-টাই লক হয়ে যাবে — এরপর আর বদলানো যাবে না।</p>')
     + '</div>'
     + '<div class="od-actions">'
+    + waSendBtnHTML(o)
     + '<button class="btn" type="button" data-receipt-order="'+esc(o.id)+'">রিসিট / Receipt</button>'
-    + (wa ? '<a class="btn ghost" href="'+wa+'" target="_blank" rel="noopener">WhatsApp customer</a>' : '')
     + '</div>';
 }
 function openOrderDetails(o){
@@ -4848,6 +5230,16 @@ var PAY_QR = {
 };
 var openPayQr = '';
 var openCustomQrId = '';
+/* District list box (Delivery tab): minimised by default, kept
+   open across re-renders once the admin expands it. */
+var distListOpen = false;
+function setDistListOpen(open){
+  distListOpen = !!open;
+  var box = $('distBox'), body = $('distBoxBody'), head = $('distBoxToggle');
+  if(box) box.classList.toggle('open', distListOpen);
+  if(body) body.hidden = !distListOpen;
+  if(head) head.setAttribute('aria-expanded', String(distListOpen));
+}
 function qrIconSVG(){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
     + '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/>'
@@ -4915,16 +5307,15 @@ function bindPayToggles(scope){
     });
   });
 }
-/* Delivery option switches (Delivery tab): deliveryChargeOnly and
-   freeDeliveryOn, stored 'show' (ON) / 'hide' (OFF) like the payment
-   switches. Flipping one saves immediately and auto-pushes to
-   Firebase; no Save button needed. Each delivery zone has its own
-   switch on its card (zone.on). */
-function freeDeliveryStatusText(){
+/* Delivery switches (Delivery tab), stored 'show'/'hide' like the
+   payment switches. Flipping one saves + auto-pushes at once. */
+function freeDeliveryStatusText(amount){
   var st = state.settings;
-  if(st.freeDeliveryOn !== 'show')
-    return 'বন্ধ আছে — সব অর্ডারেই ডেলিভারি চার্জ লাগবে। ON করলে কোনো লিমিট ছাড়াই সব অর্ডারে ডেলিভারি ফ্রি হবে।';
-  return 'চালু আছে — কোনো লিমিট ছাড়াই সব অর্ডারে ডেলিভারি ফ্রি।';
+  var min = amount != null ? Math.max(0, Number(amount) || 0)
+    : Math.max(0, Number(st.freeDeliveryMinAmount) || 0);
+  if(st.freeDeliveryOn !== 'show') return 'বন্ধ — সব অর্ডারে চার্জ লাগবে।';
+  if(min > 0) return 'চালু — ' + tk(min) + ' বা তার বেশি অর্ডারে ফ্রি, কম হলে জেলার চার্জ।';
+  return 'চালু — সব অর্ডারে ফ্রি।';
 }
 function delToggleHTML(key, label, desc, descId){
   var on = state.settings[key] === 'show';
@@ -4937,31 +5328,23 @@ function delToggleHTML(key, label, desc, descId){
     + '</div>';
 }
 function bindDeliveryToggles(scope){
-  /* Inside / Outside Dhaka (and any extra area) ON/OFF */
-  scope.querySelectorAll('[data-zone-toggle]').forEach(function(btn){
+  /* District ON/OFF */
+  scope.querySelectorAll('[data-dist-toggle]').forEach(function(btn){
     btn.addEventListener('click', function(){
-      collectSettings(); /* keep typed name / charge */
-      var i = Number(btn.dataset.zoneToggle);
-      var z = state.settings.deliveryZones[i];
-      if(!z) return;
-      var on = z.on === 'hide'; /* state after the flip */
-      z.on = on ? 'show' : 'hide';
-      syncLegacyZones(); /* legacy names/charges + zoneInsideOn/OutsideOn */
+      collectSettings(); /* keep typed charges */
+      var i = Number(btn.dataset.distToggle);
+      var d = state.settings.deliveryDistricts[i];
+      if(!d) return;
+      var on = d.on === 'hide'; /* state after the flip */
+      d.on = on ? 'show' : 'hide';
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-checked', String(on));
-      var stateEl = scope.querySelector('[data-zone-state="' + i + '"]');
-      if(stateEl){
-        stateEl.textContent = on ? 'ON' : 'OFF';
-        stateEl.style.color = on ? '#1e6b34' : '#b3261e';
-      }
-      var card = scope.querySelector('[data-zone-card="' + i + '"]');
-      if(card) card.classList.toggle('zone-off', !on);
-      var title = scope.querySelector('[data-zone-title="' + i + '"]');
-      if(title) title.textContent = 'এলাকা ' + (i + 1) + ' — ' + z.name;
+      var row = scope.querySelector('[data-dist-row="' + i + '"]');
+      if(row) row.classList.toggle('off', !on);
       saveState(); /* local save + auto-push to Firebase */
-      var anyOn = state.settings.deliveryZones.some(function(zz){ return zz.on !== 'hide'; });
-      if(!anyOn) toast('সব ডেলিভারি এলাকা OFF — কাস্টমার ডেলিভারি এলাকা বেছে নিতে পারবে না');
-      else toast(z.name + (on ? ' ON' : ' OFF')
+      var anyOn = state.settings.deliveryDistricts.some(function(dd){ return dd.on !== 'hide'; });
+      if(!anyOn) toast('সব জেলা OFF — কাস্টমার জেলা বেছে নিতে পারবে না');
+      else toast(d.name + (on ? ' ON' : ' OFF')
         + (fbHasSession() ? ' — Firebase-এ পাঠানো হচ্ছে' : ' — Save হয়েছে'));
     });
   });
@@ -5019,6 +5402,34 @@ function bindPayQrButtons(scope){
 function imgDefaultBtn(target){
   return '<button class="btn ghost small" type="button" data-img-default="'+target+'">Default</button>';
 }
+/* Saved-logo preview under the upload row. A file input always
+   goes back to "No file chosen" when the page re-renders (Save
+   settings), which looked like the logo had vanished — this box
+   shows the logo that is actually saved, before and after Save. */
+var logoUnsaved = false; /* true when the last save ran out of room */
+function logoPreviewHTML(){
+  var img = String(state.settings.logoImage || '');
+  if(!img)
+    return '<p class="help" style="margin:8px 0 0">এখনো লোগো ছবি দেওয়া হয়নি — ওয়েবসাইটের উপরে Logo text দেখাবে।</p>';
+  if(logoUnsaved)
+    return '<div class="logo-prev"><img src="'+esc(img)+'" alt="Logo"></div>'
+      + '<p class="logo-saved" style="color:#b3261e">⚠ লোগো বসেছে, কিন্তু এই ফোনে সেভ হয়নি — জায়গা ভরে গেছে। '
+      + 'বড় ছবি মুছে আবার Save settings দিন, না হলে অ্যাপ বন্ধ করলে লোগো চলে যাবে।</p>';
+  return '<div class="logo-prev"><img src="'+esc(img)+'" alt="Saved logo"></div>'
+    + '<p class="logo-saved">✓ লোগো সেভ আছে — Save settings দিলেও এটা থাকবে, ওয়েবসাইটের উপরে এই ছবিটাই দেখাবে। '
+    + 'বদলাতে নতুন ছবি দিন, মুছতে Default চাপুন।</p>';
+}
+function updateLogoPreview(){
+  var box = $('logoPreview');
+  if(box) box.innerHTML = logoPreviewHTML();
+  var pv = $('pvLogoWrap');
+  if(pv){
+    var st = state.settings;
+    pv.innerHTML = st.logoImage
+      ? '<img src="'+esc(st.logoImage)+'" alt="Logo" style="height:30px;max-width:140px;object-fit:contain">'
+      : '<span class="pv-logo">'+esc(st.logoText || st.storeName)+'</span>';
+  }
+}
 function bindImgDefaultButtons(scope){
   scope.querySelectorAll('[data-img-default]').forEach(function(btn){
     btn.addEventListener('click', function(){ resetImageToDefault(btn.dataset.imgDefault); });
@@ -5029,6 +5440,7 @@ function resetImageToDefault(target){
   var dc = defaultContent(), ds = seedState().settings;
   if(target === 'logo'){
     state.settings.logoImage = ds.logoImage || '';
+    logoUnsaved = false;
   } else if(target.indexOf('content:') === 0){
     var key = target.slice(8);
     state.settings.content[key] = dc[key] || '';
@@ -5528,26 +5940,16 @@ function renderSettings(){
   + '<button class="btn ghost" type="button" id="addCatBtn">+ নতুন ক্যাটাগরি যোগ করুন</button>';
 
   var st = state.settings;
-  var zonesHtml = (st.deliveryZones || []).map(function(z, i){
-    var zoneOn = z.on !== 'hide';
-    return '<div class="list-item'+(zoneOn ? '' : ' zone-off')+'" data-zone-card="'+i+'">'
-      + '<div class="li-head"><strong data-zone-title="'+i+'">এলাকা '+(i+1)+' — '+esc(z.name)+'</strong>'
-      + '<span class="li-actions" style="align-items:center">'
-      + '<span class="pay-state" data-zone-state="'+i+'" style="color:'+(zoneOn ? '#1e6b34' : '#b3261e')+'">'+(zoneOn ? 'ON' : 'OFF')+'</span>'
-      + '<button type="button" class="switch'+(zoneOn ? ' on' : '')+'" role="switch" aria-checked="'+zoneOn
-      + '" aria-label="'+esc(z.name)+' ডেলিভারি" data-zone-toggle="'+i+'"><i></i></button>'
-      + '<button class="btn ghost mini" type="button" data-zone-act="up" data-zone-i="'+i+'">↑ উপরে</button>'
-      + '<button class="btn ghost mini" type="button" data-zone-act="down" data-zone-i="'+i+'">↓ নিচে</button>'
-      + '<button class="btn danger mini" type="button" data-zone-act="del" data-zone-i="'+i+'">মুছুন</button>'
-      + '</span></div>'
-      + '<div class="grid3">'
-      + '<div class="field"><label class="f" for="zone-name-'+i+'">Area name (এলাকার নাম)</label>'
-      + '<input type="text" id="zone-name-'+i+'" data-zone-name="'+i+'" value="'+esc(z.name)+'"></div>'
-      + '<div class="field"><label class="f" for="zone-charge-'+i+'">Delivery charge ৳ (ডেলিভারি চার্জ)</label>'
-      + '<input type="number" id="zone-charge-'+i+'" data-zone-charge="'+i+'" min="0" value="'+esc(z.charge)+'"></div>'
-      + '<div class="field" style="margin-bottom:0"><label class="f" for="zone-eta-'+i+'">Delivery time (কত দিনে পৌঁছাবে)</label>'
-      + '<input type="text" id="zone-eta-'+i+'" data-zone-eta="'+i+'" value="'+esc(z.eta)+'" placeholder="1–2 working days"></div>'
-      + '</div></div>';
+  var districtsHtml = (st.deliveryDistricts || []).map(function(d, i){
+    var on = d.on !== 'hide';
+    return '<div class="dist-row'+(on ? '' : ' off')+'" data-dist-row="'+i+'"'
+      + ' data-dist-search="'+esc((d.name+' '+(d.nameBn||'')).toLowerCase())+'">'
+      + '<span class="dist-name">'+esc(d.name)+'<small>'+esc(d.nameBn||'')+'</small></span>'
+      + '<span class="dist-charge"><input type="number" min="0" inputmode="numeric"'
+      + ' data-dist-charge="'+i+'" value="'+esc(d.charge)+'" aria-label="'+esc(d.name)+' ডেলিভারি চার্জ"><span>৳</span></span>'
+      + '<button type="button" class="switch'+(on ? ' on' : '')+'" role="switch" aria-checked="'+on
+      + '" aria-label="'+esc(d.name)+' ডেলিভারি" data-dist-toggle="'+i+'"><i></i></button>'
+      + '</div>';
   }).join('');
   var codSelect = '<div class="field">' + payToggleHTML('payCodOn','COD') + '</div>';
   var preview = '<div class="panel"><h3>Live preview — এখন কেমন দেখাচ্ছে</h3>'
@@ -5555,7 +5957,7 @@ function renderSettings(){
     + '<div class="preview">'
     + (st.showAnnouncement !== 'hide' ? '<div class="pv-ann" style="background:'+esc(st.themeInk)+';color:'+esc(st.themePaper)+'">'+esc(st.announcement)+'</div>' : '')
     + '<div class="pv-nav" style="background:'+esc(st.themePaper)+';color:'+esc(st.themeInk)+'"><span>'+esc(c.navNew)+' · '+esc(c.navShop)+'</span>'
-    + (st.logoImage ? '<img src="'+esc(st.logoImage)+'" alt="Logo" style="height:30px;max-width:140px;object-fit:contain">' : '<span class="pv-logo">'+esc(st.logoText || st.storeName)+'</span>')
+    + '<span id="pvLogoWrap">' + (st.logoImage ? '<img src="'+esc(st.logoImage)+'" alt="Logo" style="height:30px;max-width:140px;object-fit:contain">' : '<span class="pv-logo">'+esc(st.logoText || st.storeName)+'</span>') + '</span>'
     + '<span>'+esc(c.navBag)+'</span></div>'
     + (st.showHero !== 'hide' ? '<div class="pv-hero" style="background:'+esc(st.themeInk)+';color:'+esc(st.themePaper)+';'
       + (c.heroImage ? 'background-image:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('+esc(c.heroImage)+');background-size:cover;background-position:center' : '')+'">'
@@ -5572,7 +5974,8 @@ function renderSettings(){
     + '<div class="grid2">' + sField('storeName','Store / brand name') + sField('logoText','Logo text') + '</div>'
     + '<div class="field"><label class="f" for="logoFile">Logo image upload (লোগোর ছবি — না দিলে Logo text দেখাবে)</label>'
     + '<div class="img-row"><input type="file" id="logoFile" accept="image/*">'
-    + imgDefaultBtn('logo') + '</div></div>'
+    + imgDefaultBtn('logo') + '</div>'
+    + '<div id="logoPreview">' + logoPreviewHTML() + '</div></div>'
     + '<div class="grid2">' + sField('announcement','Announcement bar text') + sField('announcementLink','Announcement link (চাপ দিলে কোথায় যাবে)','url','https://… বা #shop') + '</div>'
     + '<div class="field"><label class="f" for="set-tagline">Tagline</label><textarea id="set-tagline" data-setting="tagline">'+esc(state.settings.tagline)+'</textarea></div>'
     + cField('pageTitle','Browser tab title')
@@ -5652,23 +6055,35 @@ function renderSettings(){
     + sField('tiktok','TikTok link','url','https://tiktok.com/@…') + '</div>'
     + '</div>';
 
-  var deliveryPanel = '<div class="panel" id="panel-delivery"><h3>Delivery areas — ডেলিভারি এলাকা</h3>'
-    + '<p class="sub">Inside Dhaka, Outside Dhaka — প্রতিটা এলাকা আলাদা করে ON/OFF করা যাবে। '
-    + 'OFF থাকলে কাস্টমার চেকআউটে সেই এলাকা দেখতে পাবে না। সুইচ বদলালেই Save হয়ে যাবে।</p>'
-    + zonesHtml
-    + '<button class="btn ghost" type="button" id="addZoneBtn">+ নতুন ডেলিভারি এলাকা যোগ করুন</button>'
+  var deliveryPanel = '<div class="panel" id="panel-delivery"><h3>জেলা অনুযায়ী চার্জ — District charge</h3>'
+    + '<div class="dist-box' + (distListOpen ? ' open' : '') + '" id="distBox">'
+    + '<button class="dist-box-head" type="button" id="distBoxToggle" aria-expanded="' + distListOpen + '" aria-controls="distBoxBody">'
+    + '<span class="dist-box-title">জেলার তালিকা<small>' + (st.deliveryDistricts || []).length + 'টি জেলা — চাপলেই খুলবে / বন্ধ হবে</small></span>'
+    + '<span class="dist-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span>'
+    + '</button>'
+    + '<div class="dist-tools"><input type="search" id="distSearch" placeholder="জেলা খুঁজুন…" aria-label="জেলা খুঁজুন" autocomplete="off"></div>'
+    + '<div class="dist-box-body" id="distBoxBody"' + (distListOpen ? '' : ' hidden') + '>'
+    + '<div class="dist-scroll"><div class="dist-grid">' + districtsHtml + '</div>'
+    + '<p class="empty" id="distEmpty" hidden>জেলা পাওয়া যায়নি।</p></div>'
+    + '<div class="dist-bulk"><input type="number" id="distBulkCharge" min="0" inputmode="numeric" placeholder="সব জেলায় ৳" aria-label="সব জেলায় এক চার্জ">'
+    + '<button class="btn ghost" type="button" id="distBulkBtn">সব জেলায় বসান</button>'
+    + '<button class="btn ghost" type="button" id="distResetBtn">ঢাকা ৳60 · বাকি ৳120</button></div>'
+    + '</div></div>'
     + '</div>'
-    + '<div class="panel" id="panel-delivery-charge"><h3>Delivery charge &amp; free delivery — চার্জ ও ফ্রি ডেলিভারি</h3>'
+    + '<div class="panel" id="panel-delivery-charge"><h3>ফ্রি ডেলিভারি — Free delivery</h3>'
     + '<div class="del-toggle-list">'
-    + delToggleHTML('deliveryChargeOnly','শুধু ডেলিভারি চার্জ দেখান — Charge only',
-        'ON থাকলে কাস্টমার শুধু ডেলিভারি চার্জের টাকাটাই দেখবে — এলাকার নাম (Inside / Outside Dhaka) আর ডেলিভারির সময় দেখাবে না।')
     + delToggleHTML('freeDeliveryOn','ফ্রি ডেলিভারি — Free delivery',
         freeDeliveryStatusText(), 'freeDeliveryStatus')
+    + delToggleHTML('deliveryChargeOnly','শুধু চার্জ দেখান — Charge only',
+        'ON থাকলে কাস্টমার শুধু চার্জের টাকাটাই দেখবে।')
     + '</div>'
+    + '<div class="field"><label class="f" for="set-freeDeliveryMinAmount">ফ্রি ডেলিভারির সীমা ৳ (0 = সব অর্ডারে ফ্রি)</label>'
+    + '<input type="number" id="set-freeDeliveryMinAmount" data-setting="freeDeliveryMinAmount" min="0" inputmode="numeric"'
+    + ' value="'+(Math.max(0, Number(st.freeDeliveryMinAmount) || 0) || '')+'" placeholder="0"></div>'
     + codSelect
-    + sSelect('advanceDeliveryChargeRequired','Advance delivery charge required? — অগ্রিম ডেলিভারি চার্জ লাগবে?', [['off','No — লাগবে না'],['on','Yes — অর্ডারের আগে ডেলিভারি চার্জ পাঠাতে হবে']])
-    + '<div class="field"><label class="f" for="set-deliveryNote">Delivery note (ডেলিভারি নোট — চেকআউটে কাস্টমার দেখবে)</label><textarea id="set-deliveryNote" data-setting="deliveryNote">'+esc(state.settings.deliveryNote)+'</textarea></div>'
-    + '<div class="field"><label class="f" for="set-advanceDeliveryText">Advance charge instruction (অগ্রিম চার্জের নির্দেশনা)</label><textarea id="set-advanceDeliveryText" data-setting="advanceDeliveryText">'+esc(state.settings.advanceDeliveryText)+'</textarea></div>'
+    + sSelect('advanceDeliveryChargeRequired','অগ্রিম ডেলিভারি চার্জ লাগবে?', [['off','No — লাগবে না'],['on','Yes — অর্ডারের আগে পাঠাতে হবে']])
+    + '<div class="field"><label class="f" for="set-deliveryNote">Delivery note (চেকআউটে দেখাবে)</label><textarea id="set-deliveryNote" data-setting="deliveryNote">'+esc(state.settings.deliveryNote)+'</textarea></div>'
+    + '<div class="field"><label class="f" for="set-advanceDeliveryText">অগ্রিম চার্জের নির্দেশনা</label><textarea id="set-advanceDeliveryText" data-setting="advanceDeliveryText">'+esc(state.settings.advanceDeliveryText)+'</textarea></div>'
     + '<div class="grid2">' + sField('checkoutHeading','Checkout heading') + sField('orderButtonText','Place-order button text') + '</div>'
     + '</div>';
 
@@ -5696,32 +6111,49 @@ function renderSettings(){
   $('changePinBtn').addEventListener('click', changePin);
   bindImageUpload('heroFile', function(data){ state.settings.content.heroImage = data; });
   bindImageUpload('storyFile', function(data){ state.settings.content.storyImage = data; });
-  bindImageUpload('logoFile', function(data){ state.settings.logoImage = data; });
+  bindImageUpload('logoFile', function(data){ state.settings.logoImage = data; },
+    {max:600, png:true, onDone:function(saved){ logoUnsaved = !saved; updateLogoPreview(); }});
   bindPayToggles($('deliveryBody')); /* the COD switch beside delivery */
-  bindDeliveryToggles($('deliveryBody')); /* zone / charge-only / free-delivery switches */
-  var addZone = $('addZoneBtn');
-  if(addZone) addZone.addEventListener('click', function(){
-    collectSettings();
-    state.settings.deliveryZones.push({id:'zone' + Date.now(), name:'নতুন এলাকা', charge:0, eta:'', on:'show'});
-    saveState(); renderAll(); showView('delivery'); scrollToPanel('panel-delivery');
-    toast('নতুন এলাকা যোগ হয়েছে — নাম আর চার্জ বসিয়ে Save করুন');
+  bindDeliveryToggles($('deliveryBody')); /* district / charge-only / free-delivery switches */
+  var distBoxToggle = $('distBoxToggle');
+  if(distBoxToggle) distBoxToggle.addEventListener('click', function(){
+    setDistListOpen(!distListOpen);
   });
-  document.querySelectorAll('[data-zone-act]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      collectSettings();
-      var zones = state.settings.deliveryZones;
-      var i = Number(btn.dataset.zoneI), act = btn.dataset.zoneAct;
-      if(act === 'del'){
-        if(zones.length <= 1){ toast('অন্তত একটা ডেলিভারি এলাকা থাকতে হবে'); return; }
-        zones.splice(i, 1);
-      } else {
-        var j = act === 'up' ? i - 1 : i + 1;
-        if(j < 0 || j >= zones.length) return;
-        var t = zones[i]; zones[i] = zones[j]; zones[j] = t;
-      }
-      syncLegacyZones();
-      saveState(); renderAll(); showView('delivery'); scrollToPanel('panel-delivery');
+  var distSearch = $('distSearch');
+  if(distSearch) distSearch.addEventListener('input', function(){
+    var q = distSearch.value.trim().toLowerCase(), shown = 0;
+    if(q && !distListOpen) setDistListOpen(true); /* searching opens the box */
+    document.querySelectorAll('[data-dist-row]').forEach(function(row){
+      var hit = !q || row.dataset.distSearch.indexOf(q) > -1;
+      row.hidden = !hit;
+      if(hit) shown++;
     });
+    var empty = $('distEmpty');
+    if(empty) empty.hidden = shown > 0;
+  });
+  var distBulkBtn = $('distBulkBtn');
+  if(distBulkBtn) distBulkBtn.addEventListener('click', function(){
+    var v = $('distBulkCharge').value.trim();
+    if(v === ''){ toast('আগে টাকা বসান'); return; }
+    collectSettings();
+    var charge = Math.max(0, Number(v) || 0);
+    state.settings.deliveryDistricts.forEach(function(d){ d.charge = charge; });
+    saveState(); renderAll(); showView('delivery'); scrollToPanel('panel-delivery');
+    toast('সব জেলায় ' + tk(charge) + ' বসেছে — Save হয়েছে');
+  });
+  var distResetBtn = $('distResetBtn');
+  if(distResetBtn) distResetBtn.addEventListener('click', function(){
+    collectSettings();
+    state.settings.deliveryDistricts.forEach(function(d){
+      d.charge = d.id === 'dhaka' ? 60 : 120;
+    });
+    saveState(); renderAll(); showView('delivery'); scrollToPanel('panel-delivery');
+    toast('ঢাকা ৳60 · বাকি ৳120 — Save হয়েছে');
+  });
+  var freeLimit = $('set-freeDeliveryMinAmount');
+  if(freeLimit) freeLimit.addEventListener('input', function(){
+    var status = $('freeDeliveryStatus');
+    if(status) status.textContent = freeDeliveryStatusText(freeLimit.value);
   });
   ['brandBody','websiteBody','categoriesBody','headingsBody'].forEach(function(id){
     bindImgDefaultButtons($(id));
@@ -5760,15 +6192,6 @@ function scrollToPanel(id){
   if(el) el.scrollIntoView({block:'start'});
 }
 function syncLegacyZones(){
-  var zones = state.settings.deliveryZones || [];
-  if(zones[0]){
-    state.settings.zoneInsideName = zones[0].name;
-    state.settings.deliveryInside = zones[0].charge;
-  }
-  if(zones[1]){
-    state.settings.zoneOutsideName = zones[1].name;
-    state.settings.deliveryOutside = zones[1].charge;
-  }
   syncDeliverySettings(state.settings);
 }
 function qrFieldHTML(key, label){
@@ -5828,24 +6251,50 @@ function bindQrUpload(input){
     input.value = '';
   });
 }
-function bindImageUpload(id, apply){
+/* opts: {max} caps the longest side; {png:true} keeps transparency
+   (the logo — JPEG would turn a transparent background black) and
+   shrinks further if the PNG is too heavy for the store document;
+   {onDone} runs after the image is applied and saved. A file the
+   browser cannot read says so instead of silently doing nothing. */
+function bindImageUpload(id, apply, opts){
+  opts = opts || {};
   var input = $(id);
   if(!input) return;
   input.addEventListener('change', function(){
     var file = input.files && input.files[0];
     if(!file) return;
+    function fail(){
+      input.value = '';
+      toast('ছবিটা পড়া যায়নি — JPG বা PNG ছবি দিয়ে আবার চেষ্টা করুন');
+    }
     var reader = new FileReader();
+    reader.onerror = fail;
     reader.onload = function(){
       var img = new Image();
+      img.onerror = fail;
       img.onload = function(){
-        var max = 1200, scale = Math.min(1, max / Math.max(img.width, img.height));
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        apply(canvas.toDataURL('image/jpeg', 0.82));
-        saveState();
-        toast(fbHasSession() ? 'ছবি Save হয়েছে — Firebase-এ পাঠানো হচ্ছে' : 'ছবি Save হয়েছে এই ব্রাউজারে');
+        function encode(max){
+          var scale = Math.min(1, max / Math.max(img.width, img.height));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          return opts.png ? canvas.toDataURL('image/png')
+                          : canvas.toDataURL('image/jpeg', 0.82);
+        }
+        var max = opts.max || 1200;
+        var data = encode(max);
+        while(opts.png && data.length > 420000 && max > 300){
+          max = Math.round(max * 0.7);
+          data = encode(max);
+        }
+        apply(data);
+        var saved = saveState();
+        if(opts.onDone) opts.onDone(saved);
+        if(!saved)
+          toast('ছবি বসেছে, কিন্তু এই ফোনে জায়গা ভরে গেছে — বড় ছবি মুছে আবার Save করুন');
+        else
+          toast(fbHasSession() ? 'ছবি Save হয়েছে — Firebase-এ পাঠানো হচ্ছে' : 'ছবি Save হয়েছে এই ব্রাউজারে');
       };
       img.src = reader.result;
     };
@@ -5857,7 +6306,7 @@ function collectSettings(){
     var key = input.dataset.setting;
     if(QR_KEYS.indexOf(key) > -1 && !input.value.trim()
        && String(state.settings[key] || '').indexOf('data:') === 0) return;
-    if(['deliveryInside','deliveryOutside'].indexOf(key) > -1)
+    if(['deliveryInside','deliveryOutside','freeDeliveryMinAmount'].indexOf(key) > -1)
       state.settings[key] = Math.max(0, Number(input.value) || 0);
     else
       state.settings[key] = input.value.trim();
@@ -5896,17 +6345,9 @@ function collectSettings(){
     var f = state.settings.content.faqs[Number(input.dataset.faqA)];
     if(f) f.a = input.value;
   });
-  document.querySelectorAll('[data-zone-name]').forEach(function(input){
-    var z = state.settings.deliveryZones[Number(input.dataset.zoneName)];
-    if(z) z.name = input.value.trim() || z.name;
-  });
-  document.querySelectorAll('[data-zone-charge]').forEach(function(input){
-    var z = state.settings.deliveryZones[Number(input.dataset.zoneCharge)];
-    if(z) z.charge = Math.max(0, Number(input.value) || 0);
-  });
-  document.querySelectorAll('[data-zone-eta]').forEach(function(input){
-    var z = state.settings.deliveryZones[Number(input.dataset.zoneEta)];
-    if(z) z.eta = input.value.trim();
+  document.querySelectorAll('[data-dist-charge]').forEach(function(input){
+    var d = state.settings.deliveryDistricts[Number(input.dataset.distCharge)];
+    if(d) d.charge = Math.max(0, Number(input.value) || 0);
   });
   /* custom payment methods (Payment tab) */
   var customs = state.settings.customPayments || (state.settings.customPayments = []);
@@ -5992,12 +6433,16 @@ function collectSettings(){
 function saveSettings(){
   var y = window.scrollY;
   collectSettings();
-  saveState();
+  var saved = saveState();
+  logoUnsaved = !saved && !!state.settings.logoImage;
   applyTheme();
   renderAll();
   jumpScroll(y); /* stay where you were in the long form */
-  toast(fbHasSession() ? 'Save হয়েছে — Firebase-এ পাঠানো হচ্ছে, কাস্টমার সাইটে নিজে নিজে বদলাবে'
-                       : 'Save হয়েছে এই ব্রাউজারে — কাস্টমার সাইটে পাঠাতে Firebase সেকশনে Admin login করুন');
+  if(!saved)
+    toast('এই ফোনে Save হয়নি — জায়গা ভরে গেছে, বড় ছবি মুছে আবার Save করুন');
+  else
+    toast(fbHasSession() ? 'Save হয়েছে — Firebase-এ পাঠানো হচ্ছে, কাস্টমার সাইটে নিজে নিজে বদলাবে'
+                         : 'Save হয়েছে এই ব্রাউজারে — কাস্টমার সাইটে পাঠাতে Firebase সেকশনে Admin login করুন');
 }
 function changePin(){
   var a = $('newPin').value.trim(), b = $('newPin2').value.trim();
