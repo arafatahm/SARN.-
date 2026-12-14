@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "922217758389",
+    "project_id": "sarn-website-01",
+    "storage_bucket": "sarn-website-01.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:922217758389:android:1ef1cac49e8350061008fc",
+        "android_client_info": {
+          "package_name": "com.sarn.admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "922217758389-rlurtnvhjg2l1v1l2g2k6vsussd2ippf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAnEIkbwG_e4EUVXOqyBTs3o8ThUBDDPHQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "922217758389-rlurtnvhjg2l1v1l2g2k6vsussd2ippf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
