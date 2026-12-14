@@ -10,7 +10,22 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - run: npm install
+      - name: Admin final file bosano
+        run: |
+          if [ -f www/admin-index.html ]; then
+            cp www/admin-index.html www/index.html
+            echo "admin-index.html theke www/index.html banano hoyeche"
+          fi
       - run: npx cap add android
+      - name: Firebase notification file bosano
+        run: |
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
+            echo "google-services.json android/app e bosano hoyeche"
+          else
+            echo "google-services.json pawa jay nai"
+            exit 1
+          fi
       - run: |
           if [ -f resources/icon.png ]; then
             npm install @capacitor/assets
