@@ -4107,22 +4107,91 @@ function couponList(){
   });
   return out;
 }
-/* A presented gift code is checked on its own: the private
-   Firestore giftCards collection holds one document per issued
-   code, with the code itself as the document ID
-   ({amount, on, used, expiry}), so the site only ever fetches the
-   one code the customer typed — the full list is never sent here
-   and cannot be listed. One code, one use only. */
+/* A presented gift code is checked on its own — the full list of
+   issued codes is never sent here. The admin saves an issued code
+   on the order it was bought with (giftCardCode + giftCardCodes
+   [{code, amount, expiry, status}]), so checkout looks the typed
+   code up on that order; a giftCards/{code} document, when one
+   exists, is checked too. A code already spent on an order
+   (redeemedGiftCardCode) never works twice. */
 var giftRedeem=null;
-function lookupGiftCardCode(code){
+function giftEntryFromOrder(o,code){
+  if(!o||typeof o!=='object') return null;
+  var entry=null;
+  [o.giftCardCodes,o.giftCards].forEach(function(list){
+    if(entry||!Array.isArray(list)) return;
+    list.forEach(function(x){
+      if(entry) return;
+      if(typeof x==='string'){
+        if(x.trim().toUpperCase()===code) entry={code:code};
+      }else if(x&&typeof x==='object'
+          &&String(x.code||'').trim().toUpperCase()===code) entry=x;
+    });
+  });
+  if(!entry){
+    var single=String(o.giftCardCode||o.giftCode||'').trim().toUpperCase();
+    if(single!==code) return null;
+    entry={code:code};
+  }
+  var amount=Number(entry.amount!==undefined?entry.amount
+    :(entry.value!==undefined?entry.value
+    :(o.giftCardAmount!==undefined?o.giftCardAmount:o.giftCardTotal)));
+  if(!isFinite(amount)||amount<=0) return null;
+  var status=String(entry.status||'').trim().toLowerCase();
+  return {code:code,amount:amount,
+    on:String(o.status||'').trim().toLowerCase()!=='cancelled'
+      &&status!=='pending',
+    used:entry.used===true||entry.redeemed===true
+      ||status==='used'||status==='redeemed'||status==='spent',
+    expiry:String(entry.expiry||'').trim()};
+}
+function fsOrdersQuery(fieldPath,value,limit){
   var cfg=firebaseConfig();
-  if(!cfg||typeof fetch!=='function') return Promise.resolve(null);
-  var fields=['amount','balance','value','on','used','redeemed','expiry','status'];
+  if(!cfg||typeof fetch!=='function') return Promise.resolve([]);
+  var fields=['id','status','giftCardCode','giftCode','giftCardCodes',
+    'giftCards','giftCardAmount','giftCardTotal','redeemedGiftCardCode'];
   var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)
+    +'/databases/(default)/documents:runQuery?key='+encodeURIComponent(cfg.apiKey);
+  var body={structuredQuery:{
+    select:{fields:fields.map(function(f){ return {fieldPath:f}; })},
+    from:[{collectionId:cfg.ordersCollection}],
+    where:{fieldFilter:{field:{fieldPath:fieldPath},op:'EQUAL',
+      value:{stringValue:value}}},
+    limit:limit||5
+  }};
+  return fsFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)})
+    .then(function(r){
+      if(!r.ok) throw new Error('Firestore '+r.status);
+      return r.json();
+    })
+    .then(function(rows){
+      return (Array.isArray(rows)?rows:[])
+        .filter(function(row){ return row&&row.document&&row.document.fields; })
+        .map(function(row){ return fsFields(row.document.fields); });
+    });
+}
+function lookupGiftCardCode(rawCode){
+  var code=String(rawCode||'').replace(/\s+/g,'').toUpperCase();
+  if(!code) return Promise.resolve(null);
+  var cfg=firebaseConfig();
+  /* This device's own orders may already carry the code. */
+  var local=null, localRedeemed=false;
+  (state.orders||[]).forEach(function(o){
+    if(!local) local=giftEntryFromOrder(o,code);
+    if(String((o&&o.redeemedGiftCardCode)||'').trim().toUpperCase()===code)
+      localRedeemed=true;
+  });
+  if(!cfg||typeof fetch!=='function')
+    return Promise.resolve(local&&localRedeemed
+      ?{code:code,amount:local.amount,on:local.on,used:true,expiry:local.expiry}
+      :local);
+  var fields=['amount','balance','value','on','used','redeemed','expiry','status'];
+  var docUrl='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)
     +'/databases/(default)/documents/giftCards/'+encodeURIComponent(code)
     +'?key='+encodeURIComponent(cfg.apiKey)
     +fields.map(function(f){ return '&mask.fieldPaths='+f; }).join('');
-  return fsFetch(url)
+  var fromDoc=fsFetch(docUrl)
     .then(function(r){
       if(r.status===404) return null;
       if(!r.ok) throw new Error('Firestore '+r.status);
@@ -4135,10 +4204,42 @@ function lookupGiftCardCode(code){
       if(!isFinite(amount)||amount<=0) return null;
       var status=String(c.status||'').trim().toLowerCase();
       return {code:code,amount:amount,
-        on:onOff(c.on,true),
+        on:onOff(c.on,true)&&status!=='pending',
         used:onOff(c.used!==undefined?c.used:c.redeemed,false)
           ||status==='used'||status==='redeemed'||status==='spent',
         expiry:String(c.expiry||'').trim()};
+    })
+    .catch(function(){ return null; });
+  /* The order the admin issued this code on. */
+  var fromOrder=fsOrdersQuery('giftCardCode',code,5)
+    .then(function(orders){
+      var found=null;
+      orders.forEach(function(o){ if(!found) found=giftEntryFromOrder(o,code); });
+      return found;
+    })
+    .catch(function(){ return null; });
+  /* Second/third codes of a multi-card order live only inside
+     giftCardCodes, so the buyer's own orders are searched too. */
+  var email=(currentUser&&currentUser.email)?currentUser.email:'';
+  var fromOwn=email
+    ?fsOrdersQuery('account.email',email,50)
+      .then(function(orders){
+        var found=null;
+        orders.forEach(function(o){ if(!found) found=giftEntryFromOrder(o,code); });
+        return found;
+      })
+      .catch(function(){ return null; })
+    :Promise.resolve(null);
+  /* Already spent on an earlier order — one code, one use. */
+  var redeemed=fsOrdersQuery('redeemedGiftCardCode',code,1)
+    .then(function(orders){ return orders.length>0; })
+    .catch(function(){ return false; });
+  return Promise.all([fromDoc,fromOrder,fromOwn,redeemed])
+    .then(function(parts){
+      var found=parts[0]||parts[1]||parts[2]||local;
+      if(!found) return null;
+      if(parts[3]||localRedeemed) found.used=true;
+      return found;
     });
 }
 function couponCheck(code){
@@ -4625,7 +4726,7 @@ function renderCheckout(){
   var applyBtn=$('couponApply'), removeBtn=$('couponRemove'), couponInput=$('coCoupon');
   function rerenderKeeping(){ var keep=keepCheckoutInputs(); renderCheckout(); restoreCheckoutInputs(keep); }
   if(applyBtn) applyBtn.onclick=function(){
-    var code=(couponInput?couponInput.value:'').trim().toUpperCase();
+    var code=(couponInput?couponInput.value:'').replace(/\s+/g,'').toUpperCase();
     if(!code){ couponMsg='Please enter a code.'; rerenderKeeping(); return; }
     var r=couponCheck(code);
     if(r.ok){ checkout.couponCode=code; couponMsg=''; rerenderKeeping(); return; }
