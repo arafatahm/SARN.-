@@ -1,32 +1,25 @@
 name: Build APK
 on: [push, workflow_dispatch]
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - run: npm install
-
       - name: Admin final file bosano
         run: |
           if [ -f www/admin-index.html ]; then
             cp www/admin-index.html www/index.html
             echo "admin-index.html theke www/index.html banano hoyeche"
           fi
-
       - run: npx cap add android
-
       - name: Firebase notification file bosano
         run: |
           if [ -f google-services.json ]; then
@@ -36,17 +29,15 @@ jobs:
             echo "google-services.json pawa jay nai"
             exit 1
           fi
-
       - name: Generate Android launcher icons
         run: |
           if [ -f resources/icon.png ]; then
             npm install @capacitor/assets
-            npx capacitor-assets generate --android
+            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#000000'
           else
             echo "ERROR: resources/icon.png not found"
             exit 1
           fi
-
       - name: Verify Android launcher icons
         run: |
           echo "Checking generated launcher icons..."
@@ -54,10 +45,8 @@ jobs:
             echo "ERROR: Launcher icons not found"
             exit 1
           }
-
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
-
       - uses: actions/upload-artifact@v4
         with:
           name: sarn-admin-apk
