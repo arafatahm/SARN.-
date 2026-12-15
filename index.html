@@ -1020,13 +1020,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0!import
 }
 /* Admin logo image at the top of the website (header brand):
    only the uploaded logo (settings.logoImage) shows, with no
-   store-name text beside it. */
-.brand{display:inline-flex;align-items:center;gap:10px;min-width:0}
+   store-name text beside it. The brand starts hidden
+   (.brand-waiting, in the markup) and JS reveals it only once the
+   logo image — or, with no logo uploaded, the name — is ready:
+   painting the name text first and swapping the image in after
+   the live settings load flashed "SARN." on every entry. */
+.brand{display:inline-flex;align-items:center;gap:10px;min-width:0;min-height:40px}
+.brand.brand-waiting{opacity:0!important;visibility:hidden;pointer-events:none}
 .brand-logo-img{height:40px;width:auto;max-width:110px;object-fit:contain;display:block;flex:none}
 .brand-name{white-space:nowrap}
 .brand.has-logo{font-size:25px;letter-spacing:4px}
 @media(max-width:860px){
-  .brand{gap:8px}
+  .brand{gap:8px;min-height:34px}
   .brand-logo-img{height:34px;max-width:84px}
   .brand.has-logo{font-size:22px;letter-spacing:4px}
 }
@@ -1992,7 +1997,7 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
 <div class="announce" id="announceBar"></div>
 <header class="nav">
   <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-  <a class="brand" id="brandName" href="#/" aria-label="Store home">SARN.</a>
+  <a class="brand brand-waiting" id="brandName" href="#/" aria-label="Store home">SARN.</a>
   <nav class="navlinks" aria-label="Main">
     <a href="#/" data-nav="0" data-route="home">Home</a><a href="#/shop" data-nav="1" data-route="shop">Shop</a><a href="#/about" data-nav="2" data-route="about">About</a><a href="#/contact" data-nav="3" data-route="contact">Contact</a><a href="#/faq" data-nav="4" data-route="faq">FAQ</a>
   </nav>
@@ -2283,14 +2288,14 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
           <p id="contactDeliveryText">We deliver across Bangladesh — inside and outside Dhaka.</p>
           <a class="subtle-link" href="#/faq">Delivery &amp; returns</a>
         </div>
-        <div class="contact-card">
+        <div class="contact-card" id="contactSocialCard">
           <span class="eyebrow">Follow</span>
           <h3>SARN. on social</h3>
           <p>New drops and selected labels, first on social.</p>
-          <p style="display:flex;gap:18px;flex-wrap:wrap;margin:0">
-            <a class="subtle-link" id="contactFb" href="#" target="_blank" rel="noopener">Facebook</a>
-            <a class="subtle-link" id="contactIg" href="#" target="_blank" rel="noopener">Instagram</a>
-            <a class="subtle-link" id="contactTt" href="#" target="_blank" rel="noopener">TikTok</a>
+          <p style="display:flex;gap:18px;flex-wrap:wrap;margin:0" id="contactSocialLinks">
+            <a class="subtle-link" href="#" target="_blank" rel="noopener">Facebook</a>
+            <a class="subtle-link" href="#" target="_blank" rel="noopener">Instagram</a>
+            <a class="subtle-link" href="#" target="_blank" rel="noopener">TikTok</a>
           </p>
         </div>
       </div>
@@ -2444,7 +2449,7 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
     <div class="footer-links">
       <div><strong id="footDiscoverHead">DISCOVER</strong><a id="footLinkHome" href="#/">Home</a><a id="footLinkShop" href="#/shop">Shop</a><a id="footLinkWishlist" href="#/wishlist">Wishlist</a><a id="footLinkBag" href="#/bag">Bag</a></div>
       <div><strong id="footSupportHead">SUPPORT</strong><a id="footLinkAbout" href="#/about">About SARN.</a><a id="footLinkContact" href="#/contact">Contact</a><a id="footLinkFaq" href="#/faq">FAQ · Delivery &amp; returns</a><a id="footLinkSizeGuide" href="#/size-guide">Size guide</a><a id="footLinkOrders" href="#/orders">Track your order</a><a id="footLinkLiveChat" href="#">Live chat</a><a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp order</a><a id="footerMail" href="#">Contact by email</a></div>
-      <div><strong id="footFollowHead">FOLLOW</strong><a id="socialFb" href="#" target="_blank" rel="noopener">Facebook</a><a id="socialIg" href="#" target="_blank" rel="noopener">Instagram</a><a id="socialTt" href="#" target="_blank" rel="noopener">TikTok</a></div>
+      <div id="footerFollowCol"><strong id="footFollowHead">FOLLOW</strong><a href="#" target="_blank" rel="noopener">Facebook</a><a href="#" target="_blank" rel="noopener">Instagram</a><a href="#" target="_blank" rel="noopener">TikTok</a></div>
     </div>
   </div>
   <div class="copyright"><span id="footCopyright">© 2026 SARN. All rights reserved.</span><span id="footSlogan">Less. But better.</span></div>
@@ -2744,8 +2749,16 @@ function seedState(){
          the admin pastes once — with it, this device's FCM token
          is saved to pushSubscribers for closed-app offer pushes. */
       pushOn:'show', pushVapidKey:'',
-      /* Extra contact numbers beyond the main WhatsApp number. */
-      contactNumbers:[], contactPhones:[],
+      /* Extra contact numbers beyond the main WhatsApp number.
+         Each entry: {label, number, whatsapp, call} — the two
+         switches ('show'/'hide') turn that number's WhatsApp /
+         Call button on the Contact page on or off; absent = on.
+         The main number's switches are mainWhatsappOn /
+         mainCallOn, exactly as the admin panel saves them. No
+         shipped default may shadow them: a default 'show' here
+         once kept both buttons on whatever the admin chose. */
+      contactNumbers:[], contactPhones:[], contactPhoneDetails:[],
+      whatsappLabel:'',
       /* Issued gift codes live in the private Firestore giftCards
          collection, never in this public settings document. */
       coupons:[], /* admin coupons: {code, type:'percent'|'fixed', value, minOrder, expiry:'YYYY-MM-DD', on} — on + unexpired ones also lead the site-open ad popup as offer slides */
@@ -2753,7 +2766,17 @@ function seedState(){
          categoryDiscounts = {categoryName: percent}, and each product may
          carry its own discountPercent. Highest applicable percent wins. */
       allDiscountPercent:0, categoryDiscounts:{},
+      /* Social links: socialLinks [{name, url}] is the admin
+         panel's full editable list (Facebook / Instagram / TikTok
+         are seeded there, names editable, rows addable/deletable).
+         When it has synced — even as an empty list — the site
+         shows exactly those rows, so deleting or adding a link in
+         the admin is what the customer sees. null = no admin list
+         synced yet; only then do the legacy facebook / instagram /
+         tiktok fields below stand in. */
       facebook:'', instagram:'', tiktok:'',
+      facebookName:'', instagramName:'', tiktokName:'',
+      socialLinks:null,
       firebaseApiKey:'', firebaseProjectId:'',
       content: defaultContent()
     },
@@ -2767,6 +2790,13 @@ function loadState(){
       delete s.settings.adminPin; /* admin PIN never lives on the customer site */
       var seedSettings=seedState().settings;
       Object.keys(seedSettings).forEach(function(k){ if(s.settings[k]===undefined) s.settings[k]=seedSettings[k]; });
+      /* Older caches stored socialLinks:[] beside legacy social
+         URLs; that empty list was a shipped default, not the
+         admin deleting every link (a real delete-all also clears
+         the legacy fields), so fall back to the legacy fields. */
+      if(Array.isArray(s.settings.socialLinks)&&!s.settings.socialLinks.length
+         &&(s.settings.facebook||s.settings.instagram||s.settings.tiktok))
+        s.settings.socialLinks=null;
       if(/Cash on Delivery|Delivery all over Bangladesh/i.test(s.settings.announcement||'')) s.settings.announcement='SARN. — Independent style, considered daily';
       var dc=defaultContent();
       s.settings.content=Object.assign(dc, s.settings.content||{});
@@ -2790,7 +2820,7 @@ var state = loadState();
    customer saved is lost). Never warn the customer about storage —
    there is nothing they can do about it; failing silently just
    means the next visit loads fresh from Firestore. */
-function slimStateForCache(maxDataLen){
+function slimStateForCache(maxDataLen, dropLogo){
   var copy;
   try{ copy = JSON.parse(JSON.stringify(state)); }catch(e){ return null; }
   (function walk(v){
@@ -2798,7 +2828,13 @@ function slimStateForCache(maxDataLen){
     Object.keys(v).forEach(function(k){
       var val = v[k];
       if(typeof val === 'string'){
-        if(val.length > maxDataLen && val.slice(0,5) === 'data:') v[k] = '';
+        /* The header logo is saved small and is the one image kept
+           even in the slim cache: with it on the device, the next
+           visit shows the logo image at once instead of flashing
+           the name text until the live settings arrive. Only a
+           last-resort cache (dropLogo) or an oversized logo goes. */
+        var keepLogo = !dropLogo && k === 'logoImage' && val.length <= 400000;
+        if(!keepLogo && val.length > maxDataLen && val.slice(0,5) === 'data:') v[k] = '';
       } else walk(val);
     });
   })(copy);
@@ -2813,9 +2849,10 @@ function saveState(){
     try{ localStorage.setItem(DB_KEY, JSON.stringify(slim)); return; }catch(e){}
   }
   /* Still no room (other data fills this origin): drop the stale
-     cache so at least the slim copy can land next time. */
+     cache so at least the slim copy can land next time — this
+     last resort drops even the logo image to make it fit. */
   try{ localStorage.removeItem(DB_KEY); }catch(e){}
-  var last = slimStateForCache(512);
+  var last = slimStateForCache(512, true);
   if(last){ try{ localStorage.setItem(DB_KEY, JSON.stringify(last)); }catch(e){} }
 }
 
@@ -2881,6 +2918,11 @@ function firebaseConfig(){
 /* 'live' once store/main has been read, 'unavailable' when Firestore
    cannot be reached / is not set up yet (site keeps cached data). */
 var firebaseStoreStatus = '';
+/* False until the live settings are known (first store/main read,
+   a failed read, or the header-logo wait timeout): while false and
+   no cached logo image exists, the header brand stays hidden
+   rather than flashing the name text before the logo arrives. */
+var brandLogoResolved = false;
 /* Decode one Firestore REST typed value into plain JS data. */
 function fsValue(v){
   if(!v || typeof v !== 'object') return null;
@@ -3132,7 +3174,10 @@ function applyStoreData(data){
    'aiChatOn','aiAssistantOn','showAiChat','aiOn','aiChat','aiChatModel',
    'aiChatGreeting','aiChatInstructions','aiChatFallback',
    'pushOn','pushVapidKey','fcmVapidKey','vapidKey',
-   'contactNumbers','contactPhones',
+   'contactNumbers','contactPhones','contactPhoneDetails',
+   'whatsappButtonOn','callButtonOn','mainWhatsappOn','mainCallOn','whatsappLabel',
+   'socialLinks','socials','extraSocialLinks','customSocialLinks',
+   'facebookName','instagramName','tiktokName','socialNames',
    'ads','siteAds','popupAds','ad','popupAd','adOn','adEnabled','showAd','couponAdOn',
    'adImage','adTitle','adText','adLink','adButton','adButtonText',
    'adButtonLink','adHotspots'].forEach(function(k){
@@ -3144,6 +3189,13 @@ function applyStoreData(data){
   if(incoming || content){
     var merged = Object.assign({}, state.settings, incoming || {});
     delete merged.adminPin; /* strip admin-only secrets from synced data */
+    /* A settings document with no socialLinks list came from an
+       older admin: its facebook / instagram / tiktok fields are
+       the truth, so a stale cached list must not override them.
+       The current admin always sends the list, empty included. */
+    if(data.settings&&typeof data.settings==='object'
+       &&data.settings.socialLinks===undefined&&data.socialLinks===undefined)
+      delete merged.socialLinks;
     /* Older admin data has the free-delivery switch but no amount:
        'show' there meant free on every order — keep it that way
        until the admin sets freeDeliveryMinAmount. */
@@ -3275,19 +3327,32 @@ function renderSyncedStore(){
 var lastFirebaseFetch = 0;
 function refreshFromFirebase(){
   var cfg = firebaseConfig();
-  if(!cfg || typeof fetch !== 'function') return;
+  if(!cfg || typeof fetch !== 'function'){
+    if(!brandLogoResolved){ brandLogoResolved = true;
+      if(typeof renderBrandLogo === 'function') renderBrandLogo(); }
+    return;
+  }
   lastFirebaseFetch = Date.now();
   var path = [cfg.collection, cfg.document].map(function(seg){ return encodeURIComponent(String(seg)); }).join('/');
   var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
             '/databases/(default)/documents/' + path + '?key=' + encodeURIComponent(cfg.apiKey);
   var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
-  fetch(url, ctrl ? {signal: ctrl.signal} : undefined)
+  var fetchOpts = {cache:'no-store'};
+  if(ctrl) fetchOpts.signal = ctrl.signal;
+  fetch(url, fetchOpts)
     .then(function(r){ if(!r.ok) throw new Error('Firestore ' + r.status); return r.json(); })
     .then(function(doc){
       if(timer) clearTimeout(timer);
       firebaseStoreStatus = 'live';
-      if(doc && doc.fields && applyStoreData(fsFields(doc.fields))){
+      /* Live settings are known now, so the header brand can show
+         the logo image (or the name, if none is uploaded) — even
+         when nothing else changed or the repaint below is deferred
+         while the customer is typing. */
+      brandLogoResolved = true;
+      var changed = !!(doc && doc.fields && applyStoreData(fsFields(doc.fields)));
+      if(typeof renderBrandLogo === 'function') renderBrandLogo();
+      if(changed){
         /* Live data changed. Repaint in place — but never while the
            customer is typing, has a panel open, or is on checkout:
            then the repaint waits and runs by itself afterwards. */
@@ -3297,8 +3362,11 @@ function refreshFromFirebase(){
     })
     .catch(function(){
       if(timer) clearTimeout(timer);
-      /* Firestore unreachable / offline: keep built-in + cached data. */
+      /* Firestore unreachable / offline: keep built-in + cached data,
+         and show the cached logo / name instead of a blank brand. */
       if(firebaseStoreStatus!=='live') firebaseStoreStatus='unavailable';
+      if(!brandLogoResolved){ brandLogoResolved = true;
+        if(typeof renderBrandLogo === 'function') renderBrandLogo(); }
     });
 }
 document.addEventListener('visibilitychange', function(){
@@ -5993,7 +6061,14 @@ function positionHeroHotspots(){
    uploaded in the admin panel (settings.logoImage, synced via
    Firebase) shows — no store-name text beside it. With no image
    uploaded (or a broken image) the name shows alone instead, so
-   the header is never empty. */
+   the header is never empty.
+   No name-then-image flash on entry: the brand starts hidden
+   (.brand-waiting). A cached logo image shows as soon as it loads;
+   with no cached image the brand stays hidden until the live
+   settings are read (brandLogoResolved), so the name text only
+   ever appears when there really is no logo. A short timeout
+   reveals the name anyway if the live read never answers. */
+var brandLogoWaitTimer=null;
 function renderBrandLogo(){
   var el=$('brandName'); if(!el) return;
   var s=state.settings||{};
@@ -6001,9 +6076,34 @@ function renderBrandLogo(){
   var src=String(s.logoImage||'').trim();
   var hasLogo=!!(src && /^(data:image\/|https?:\/\/|assets\/)/i.test(src));
   el.setAttribute('aria-label',text+' — Store home');
+  function reveal(){
+    if(brandLogoWaitTimer){ clearTimeout(brandLogoWaitTimer); brandLogoWaitTimer=null; }
+    el.classList.remove('brand-waiting');
+  }
+  function waitHidden(){
+    el.classList.add('brand-waiting');
+    if(brandLogoWaitTimer) return;
+    brandLogoWaitTimer=setTimeout(function(){
+      brandLogoWaitTimer=null;
+      brandLogoResolved=true;
+      var b=$('brandName');
+      if(b && b.querySelector('img.brand-logo-img')) b.classList.remove('brand-waiting');
+      else renderBrandLogo();
+    },3000);
+  }
   var current=el.querySelector('img.brand-logo-img');
   if(hasLogo && current && el.dataset.logoSrc===src){
     el.classList.add('has-logo');
+    if(current.complete && current.naturalWidth>0) reveal();
+    return;
+  }
+  if(!hasLogo && !brandLogoResolved){
+    /* Live settings not read yet — a logo image may still be on
+       its way, so keep the brand hidden instead of painting the
+       name text and swapping it for the image a moment later. */
+    el.dataset.logoSrc='';
+    el.classList.remove('has-logo');
+    waitHidden();
     return;
   }
   el.dataset.logoSrc=hasLogo?src:'';
@@ -6019,17 +6119,22 @@ function renderBrandLogo(){
     var img=document.createElement('img');
     img.className='brand-logo-img';
     img.alt=text;
+    img.onload=function(){ if(el.dataset.logoSrc===src) reveal(); };
     img.onerror=function(){
       if(el.dataset.logoSrc!==src) return;
       el.dataset.logoSrc='';
       el.classList.remove('has-logo');
       if(img.parentNode) img.parentNode.removeChild(img);
       if(!el.querySelector('.brand-name')) showName();
+      reveal();
     };
+    waitHidden(); /* hidden until the image itself is ready */
     img.src=src;
     el.appendChild(img);
+    if(img.complete && img.naturalWidth>0) reveal();
   }else{
     showName();
+    reveal();
   }
 }
 function applyContent(){
@@ -6161,9 +6266,6 @@ function applyContent(){
   setText('sizeGuideIntro',c.sizeGuideIntro||'');
   setText('sizeGuideNote',c.sizeGuideNote||'');
   setText('footLinkSizeGuide',c.footSizeGuideText||'Size guide');
-  setText('socialFb',c.footFbText);
-  setText('socialIg',c.footIgText);
-  setText('socialTt',c.footTtText);
   setText('footCopyright',c.footCopyright);
   setText('footSlogan',c.footSlogan);
 }
@@ -6182,26 +6284,75 @@ function renderAbout(){
   if(payNames.length) setText('aboutPaymentText',payNames.join(', '));
   setText('aboutSupportText','WhatsApp: '+state.settings.whatsapp);
 }
+/* A button switch from the admin: 'hide'/'off'/false/0 = off,
+   anything else (including absent) = on. */
+function switchOn(v){
+  if(v===undefined||v===null||v==='') return true;
+  if(v===false||v===0) return false;
+  return !/^(hide|off|false|no|0)$/i.test(String(v).trim());
+}
+function firstDefined(obj,keys){
+  for(var i=0;i<keys.length;i++) if(obj[keys[i]]!==undefined) return obj[keys[i]];
+  return undefined;
+}
+/* The main number's WhatsApp switch, as the admin saves it
+   (mainWhatsappOn; older names only as fallback). */
+function mainWhatsappOn(){
+  var s=state.settings||{};
+  return switchOn(firstDefined(s,
+    ['mainWhatsappOn','whatsappButtonOn','whatsappBtnOn','contactWhatsappOn']));
+}
 /* Every contact number the admin saved: main WhatsApp first,
-   then settings.contactNumbers [{label,number}] extras
-   (settings.contactPhones mirrors the same list). */
+   then settings.contactNumbers [{label,number,whatsapp,call}]
+   extras. contactPhoneDetails mirrors every number with its
+   switches (main first) and contactPhones the plain numbers;
+   both are read so no admin save shape is missed. Each number
+   carries its own WhatsApp / Call button switches; the main
+   number's are settings.mainWhatsappOn / mainCallOn. */
 function contactNumberList(){
   var s=state.settings||{};
-  var out=[], seen={};
-  function add(label,number){
+  var out=[], byDigits={};
+  function add(label,number,waOn,callOn){
     number=String(number||'').trim();
     var digits=number.replace(/\D/g,'');
-    if(digits.length<6||seen[digits]) return;
-    seen[digits]=1;
-    out.push({label:String(label||'').trim()||'Phone',number:number,digits:digits});
+    if(digits.length<6) return;
+    var prev=byDigits[digits];
+    if(prev){ /* same number listed twice: keep the switches/label */
+      if(waOn!==undefined) prev.whatsappOn=switchOn(waOn);
+      if(callOn!==undefined) prev.callOn=switchOn(callOn);
+      if(String(label||'').trim()&&prev.label==='Phone') prev.label=String(label).trim();
+      return;
+    }
+    var entry={label:String(label||'').trim()||'Phone',number:number,digits:digits,
+      whatsappOn:switchOn(waOn),callOn:switchOn(callOn)};
+    byDigits[digits]=entry;
+    out.push(entry);
   }
-  add('WhatsApp',s.whatsapp);
+  add(s.whatsappLabel||s.mainNumberLabel||'WhatsApp',s.whatsapp,
+    firstDefined(s,['mainWhatsappOn','whatsappButtonOn','whatsappBtnOn','contactWhatsappOn']),
+    firstDefined(s,['mainCallOn','callButtonOn','callBtnOn','contactCallOn']));
   (Array.isArray(s.contactNumbers)?s.contactNumbers:[]).forEach(function(c){
-    if(c&&typeof c==='object') add(c.label||'Phone',c.number||c.phone);
+    if(c&&typeof c==='object') add(c.label||c.name||'Phone',c.number||c.phone,
+      firstDefined(c,['whatsappOn','waOn','showWhatsapp','whatsappButtonOn','whatsappBtnOn','whatsapp']),
+      firstDefined(c,['callOn','showCall','callButtonOn','callBtnOn','call']));
     else add('Phone',c);
   });
+  /* The details mirror only fills gaps (a save shape without
+     contactNumbers); it never overrides the main switches or an
+     extra number already read above. */
+  (Array.isArray(s.contactPhoneDetails)?s.contactPhoneDetails:[]).forEach(function(c){
+    if(!c||typeof c!=='object') return;
+    var digits=String(c.number||c.phone||'').replace(/\D/g,'');
+    if(byDigits[digits]) return;
+    add(c.label||c.name||'Phone',c.number||c.phone,
+      firstDefined(c,['whatsapp','whatsappOn','waOn','showWhatsapp']),
+      firstDefined(c,['call','callOn','showCall']));
+  });
   (Array.isArray(s.contactPhones)?s.contactPhones:[]).forEach(function(n){
-    add('Phone',n);
+    if(n&&typeof n==='object') add(n.label||n.name||'Phone',n.number||n.phone,
+      firstDefined(n,['whatsappOn','waOn','showWhatsapp','whatsapp']),
+      firstDefined(n,['callOn','showCall','call']));
+    else add('Phone',n);
   });
   if(!out.length) add('WhatsApp','01560102843');
   return out.slice(0,11);
@@ -6218,19 +6369,113 @@ function renderContact(){
   var box=$('contactNumbers');
   if(box) box.innerHTML=contactNumberList().map(function(c){
     var tel=c.digits.charAt(0)==='0'?'+88'+c.digits:'+'+c.digits;
+    var acts='';
+    if(c.whatsappOn) acts+='<a class="btn wa" href="'+esc(waLinkFor(c.digits))
+      +'" target="_blank" rel="noopener">WhatsApp</a>';
+    if(c.callOn) acts+='<a class="btn outline" href="tel:'+esc(tel)+'">Call</a>';
     return '<div class="contact-number"><span class="who">'+esc(c.label)+'</span>'
       +'<span class="num">'+esc(c.number)+'</span>'
-      +'<span class="acts"><a class="btn wa" href="'+esc(waLinkFor(c.digits))
-      +'" target="_blank" rel="noopener">WhatsApp</a>'
-      +'<a class="btn outline" href="tel:'+esc(tel)+'">Call</a></span></div>';
+      +(acts?'<span class="acts">'+acts+'</span>':'')+'</div>';
   }).join('');
   setText('contactEmail',s.email);
   $('contactMailLink').href='mailto:'+s.email;
   setText('contactAddress',s.address||'Bangladesh');
   setText('contactDeliveryText','We deliver across Bangladesh. '+deliveryText());
-  [['contactFb',s.facebook],['contactIg',s.instagram],['contactTt',s.tiktok]].forEach(function(pair){
-    var el=$(pair[0]); if(pair[1]){ el.href=pair[1]; el.style.opacity='1'; } else { el.href='#'; el.style.opacity='.55'; }
+  renderSocialLinks();
+}
+/* Social links shown on the Contact page and in the footer.
+   settings.socialLinks [{name,url}] is the admin panel's full
+   list — Facebook / Instagram / TikTok start there, names are
+   editable, rows can be added or deleted — so when that list
+   has synced the site shows exactly it (empty list = no social
+   links anywhere). Only before any admin list syncs do the
+   legacy facebook / instagram / tiktok fields stand in. */
+function socialHref(v){
+  v=String(v||'').trim();
+  if(!v||/^(javascript|data|vbscript):/i.test(v)) return '';
+  if(/^(https?:\/\/|mailto:|tel:|#|\/)/i.test(v)) return v;
+  if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(v)) return 'https://'+v.replace(/^\/\//,'');
+  return '';
+}
+function socialLinkList(){
+  var s=state.settings||{}, c=s.content||{};
+  if(Array.isArray(s.socialLinks)){
+    return s.socialLinks.map(function(e){
+      if(typeof e==='string') e={url:e};
+      if(!e||typeof e!=='object') return null;
+      if(!switchOn(firstDefined(e,['on','enabled','show','visible']))) return null;
+      var name=String(e.name||e.label||e.title||'').trim();
+      var href=socialHref(e.url||e.link||e.href||'');
+      if(!name&&!href) return null; /* blank row still being typed in admin */
+      return {name:name||href,href:href};
+    }).filter(Boolean).slice(0,10);
+  }
+  var names=(s.socialNames&&typeof s.socialNames==='object')?s.socialNames:{};
+  var list=[
+    {key:'facebook', name:String(s.facebookName||names.facebook||c.footFbText||'Facebook').trim()||'Facebook', url:s.facebook},
+    {key:'instagram',name:String(s.instagramName||names.instagram||c.footIgText||'Instagram').trim()||'Instagram',url:s.instagram},
+    {key:'tiktok',   name:String(s.tiktokName||names.tiktok||c.footTtText||'TikTok').trim()||'TikTok',   url:s.tiktok}
+  ];
+  var extras=[];
+  ['socials','extraSocialLinks','customSocialLinks'].forEach(function(k){
+    if(Array.isArray(s[k])) extras=extras.concat(s[k]);
   });
+  var hasExtras=false;
+  extras.forEach(function(e){
+    if(!e) return;
+    if(typeof e==='string') e={url:e};
+    if(typeof e!=='object') return;
+    var name=String(e.name||e.label||e.title||'').trim();
+    var url=String(e.url||e.link||e.href||'').trim();
+    if(!name&&!url) return;
+    hasExtras=true;
+    var on=switchOn(firstDefined(e,['on','enabled','show','visible']));
+    /* Same entry as a built-in only when the URL matches, the key
+       matches, or it names the built-in with no URL of its own
+       (a rename/hide instruction). A same-name entry with a
+       different URL is a genuinely extra link (e.g. a Facebook
+       group beside the Page) and is added as its own. */
+    var match=null;
+    list.forEach(function(item){
+      if(match) return;
+      if((e.key&&item.key===String(e.key).toLowerCase())||
+         (url&&item.url&&socialHref(item.url)===socialHref(url))||
+         (!url&&name&&item.name.toLowerCase()===name.toLowerCase())) match=item;
+    });
+    if(match){
+      if(name) match.name=name;
+      if(url) match.url=url;
+      match.off=!on;
+    }else if(on){
+      list.push({key:'',name:name||url,url:url});
+    }
+  });
+  return list.filter(function(item){
+    if(item.off) return false;
+    if(hasExtras&&!socialHref(item.url)) return false;
+    return true;
+  }).map(function(item){
+    return {name:item.name,href:socialHref(item.url)};
+  });
+}
+function renderSocialLinks(){
+  var links=socialLinkList();
+  var contactBox=$('contactSocialLinks'), contactCard=$('contactSocialCard');
+  if(contactBox) contactBox.innerHTML=links.map(function(l){
+    return '<a class="subtle-link" href="'+esc(l.href||'#')+'" target="_blank" rel="noopener"'
+      +(l.href?'':' style="opacity:.55"')+'>'+esc(l.name)+'</a>';
+  }).join('');
+  if(contactCard) contactCard.style.display=links.length?'':'none';
+  var col=$('footerFollowCol');
+  if(col){
+    var c=(state.settings&&state.settings.content)||{};
+    col.style.display=links.length?'':'none';
+    col.innerHTML='<strong id="footFollowHead">'+esc(c.footerFollowHead||'FOLLOW')+'</strong>'
+      +links.map(function(l){
+        return '<a href="'+esc(l.href||'#')+'" target="_blank" rel="noopener"'
+          +(l.href?'':' style="opacity:.55"')+'>'+esc(l.name)+'</a>';
+      }).join('');
+  }
 }
 function renderFaq(){
   var s=state.settings, c=s.content||defaultContent();
@@ -6302,10 +6547,14 @@ function applySettings(){
   var sgWa=$('sgWaLink');
   if(sgWa) sgWa.href='https://wa.me/'+waNumber()+'?text='+encodeURIComponent('Hello '+(s.storeName||'SARN.')+', I need help choosing my size.');
   $('footerMail').href='mailto:'+s.email;
-  [['socialFb',s.facebook],['socialIg',s.instagram],['socialTt',s.tiktok]].forEach(function(pair){
-    var el=$(pair[0]); if(pair[1]){ el.href=pair[1]; el.style.opacity='1'; } else { el.href='#'; el.style.opacity='.55'; }
-  });
   renderAbout(); renderContact(); renderFaq();
+  /* Main WhatsApp button switched OFF in the admin: the footer,
+     FAQ and size-guide WhatsApp buttons go with it (the Contact
+     page number buttons follow their own switches). */
+  var waBtnDisplay=mainWhatsappOn()?'':'none';
+  $('footerWa').style.display=waBtnDisplay;
+  var faqWa=$('faqWaLink'); if(faqWa) faqWa.style.display=waBtnDisplay;
+  if(sgWa) sgWa.style.display=waBtnDisplay;
   if(typeof renderLiveChatVisibility==='function') renderLiveChatVisibility();
   if(typeof renderPushVisibility==='function') renderPushVisibility();
 }
