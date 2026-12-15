@@ -898,9 +898,31 @@ input[type=text],input[type=tel],input[type=email],input[type=number],input[type
 .ad-prev{position:relative;border-radius:16px;overflow:hidden;background:#0a0a0a;color:#fff;min-height:150px;display:grid;place-items:center;margin-bottom:12px;transition:opacity .25s,filter .25s}
 .ad-prev img{width:100%;max-height:300px;object-fit:cover;display:block;animation:thumb-pop .4s cubic-bezier(.22,.8,.28,1) backwards}
 .ad-prev .ad-prev-text{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.78));font-size:16px;font-weight:800;line-height:1.45;text-align:center;white-space:pre-line}
-.ad-prev .ad-prev-empty{padding:34px 16px;font-size:12.5px;color:#b9b9b0;text-align:center;line-height:1.7}
+.ad-prev .ad-prev-empty{display:block;padding:34px 16px;font-size:12.5px;color:#b9b9b0;text-align:center;line-height:1.7}
 .ad-card.off .ad-prev{opacity:.4;filter:grayscale(.7)}
 .ad-card .li-head strong{font-size:13px;letter-spacing:.2px;text-transform:none}
+/* Invisible-link editor: the dashed boxes exist only in Admin —
+   customers see nothing, tapping that spot just opens the link.
+   The stage wraps the picture exactly so % positions line up. */
+.ad-prev-media{position:relative;width:100%;line-height:1.45}
+.ad-prev-media>img{width:100%;height:auto;max-height:none;object-fit:contain}
+.ad-hs{position:absolute;z-index:3;border:2px dashed #fff;outline:1.5px dashed rgba(10,10,10,.85);outline-offset:-4px;border-radius:10px;background:rgba(255,255,255,.16);cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.ad-hs.sel{background:rgba(255,214,64,.34)}
+.ad-hs-num{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;background:#0a0a0a;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;display:grid;place-items:center;pointer-events:none}
+.ad-hs-handle{position:absolute;right:-11px;bottom:-11px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #0a0a0a;cursor:nwse-resize;touch-action:none}
+.ad-hs-handle:after{content:"↘";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0a0a0a}
+.ad-hs-editor{border:1px dashed #cfcfc6;border-radius:14px;padding:12px 14px;margin-top:12px;background:#fdfdfa}
+.ad-hs-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ad-hs-head b{font-size:13.5px}
+.ad-hs-hint{color:var(--muted);font-size:12px;line-height:1.6;margin:4px 0 0}
+.ad-hs-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ad-hs-row .ad-hs-badge{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#0a0a0a;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.ad-hs-row input{flex:1 1 180px;width:auto;min-width:0}
+.ad-hs-row select{flex:0 1 150px;width:auto;min-width:0}
+.ad-link-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ad-link-row input{flex:1 1 180px;width:auto;min-width:0}
+.ad-link-row select{flex:0 1 150px;width:auto;min-width:0}
+.ad-hs-add{margin-top:12px;width:100%}
 /* Product photos zoom in gently under the pointer (and on touch),
    clipped by their rounded frame. */
 .pthumb img,.pthumb svg,.disc-thumb img,.disc-thumb svg,.imgprev img,.imgprev svg{transition:transform .55s cubic-bezier(.22,.8,.28,1)}
@@ -2023,10 +2045,15 @@ function seedState(){
       customPayments:[],
       /* Site-open ads. Customer website reads this array on open and
          shows every ON ad (offer popup): each entry is
-         {id, image, title, text, link, buttonText, on} where image is
-         a data URL or link ('' = text only), title/text may be '',
-         link may be '' (external https://… or internal #shop),
-         buttonText is the button label, on is 'show'/'hide'.
+         {id, image, title, text, link, buttonText, hotspots, on} where
+         image is a data URL or link ('' = text only), title/text may
+         be '', link may be '' (external https://… or internal
+         #/shop?cat=Perfume) and covers the whole picture, buttonText
+         is the button label, on is 'show'/'hide'. hotspots are the
+         invisible links placed anywhere on the card:
+         [{id, x, y, w, h, link}] with x/y/w/h in % of the card
+         (x/y = top-left corner) — customers see no box, tapping
+         that spot opens that hotspot's link.
          Coupon offers (coupons with showInAd 'show') are generated
          into this same array by syncCouponAds() with a couponId, so
          the customer popup shows them beside the manual ads.
@@ -2081,6 +2108,23 @@ function seedState(){
 /* Delivery option flags are stored as 'show' (ON) / 'hide' (OFF),
    the same convention as the payment switches. Accept boolean /
    'on' / 'off' too, so imported or older data still reads right. */
+/* Invisible ad links: keep only well-formed hotspots, positions in
+   % of the ad card, always fully inside it. */
+function cleanHotspots(list){
+  if(!Array.isArray(list)) return [];
+  function pct(v, lo, hi){
+    v = Number(v);
+    if(!isFinite(v)) v = lo;
+    return Math.round(Math.min(hi, Math.max(lo, v)) * 10) / 10;
+  }
+  return list.filter(function(h){ return h && typeof h === 'object'; })
+    .map(function(h, i){
+      var w = pct(h.w, 4, 100), hh = pct(h.h, 4, 100);
+      return {id:String(h.id || ('hs-' + (i + 1))),
+              x:pct(h.x, 0, 100 - w), y:pct(h.y, 0, 100 - hh),
+              w:w, h:hh, link:String(h.link || '')};
+    });
+}
 function normShowHide(v, fallback){
   if(v === true || v === 'show' || v === 'on' || v === 'yes') return 'show';
   if(v === false || v === 'hide' || v === 'off' || v === 'no') return 'hide';
@@ -2286,6 +2330,7 @@ function normalize(s){
             image:String(ad.image || ''), title:String(ad.title || ''),
             text:String(ad.text || ''), link:String(ad.link || ''),
             buttonText:String(ad.buttonText || ''),
+            hotspots:cleanHotspots(ad.hotspots),
             on:ad.on === 'hide' ? 'hide' : 'show'};
     if(ad.couponId) clean.couponId = String(ad.couponId);
     return clean;
@@ -2293,6 +2338,7 @@ function normalize(s){
   if(!s.settings.ads.length
      && (String(s.settings.adImage || '').trim() || String(s.settings.adText || '').trim()))
     s.settings.ads.push({id:'ad-1', image:String(s.settings.adImage || ''),
+      title:'', buttonText:'', hotspots:[],
       text:String(s.settings.adText || ''), link:String(s.settings.adLink || ''),
       on:s.settings.adOn === 'show' ? 'show' : 'hide'});
   /* coupons: keep only well-formed entries */
@@ -2315,6 +2361,10 @@ function normalize(s){
             expiry:/^\d{4}-\d{2}-\d{2}$/.test(String(cp.expiry || '')) ? String(cp.expiry) : '',
             usageLimit:Math.max(0, Math.floor(Number(cp.usageLimit) || 0)),
             usedCount:Math.max(0, Math.floor(Number(cp.usedCount) || 0)),
+            /* ad-card link + invisible links, edited in the Ad tab and
+               copied into the generated coupon ad by syncCouponAds */
+            adLink:String(cp.adLink || ''),
+            adHotspots:cleanHotspots(cp.adHotspots),
             showInAd:cp.showInAd === 'hide' ? 'hide' : 'show',
             on:cp.on === 'hide' ? 'hide' : 'show'};
   });
@@ -2542,8 +2592,10 @@ function syncCouponAds(st){
   var generated = st.coupons.filter(couponAdLive).map(function(cp){
     var offer = couponOfferText(cp, st);
     return {id:'coupon-ad-' + cp.id, couponId:String(cp.id), image:'',
-            title:offer.title, text:offer.text, link:'#shop',
-            buttonText:'কিনুন', on:'show'};
+            title:offer.title, text:offer.text,
+            link:String(cp.adLink || '').trim() || '#shop',
+            buttonText:'কিনুন',
+            hotspots:cleanHotspots(cp.adHotspots), on:'show'};
   });
   st.ads = manual.concat(generated);
 }
@@ -2558,8 +2610,10 @@ function syncAds(st){
   });
   st.adOn = first ? 'show' : 'hide';
   st.adImage = first ? String(first.image || '') : '';
+  st.adTitle = first ? String(first.title || '') : '';
   st.adText = first ? String(first.text || '') : '';
   st.adLink = first ? String(first.link || '') : '';
+  st.adButtonText = first ? String(first.buttonText || '') : '';
 }
 /* Normalise settings.aiChat (fill defaults, ON/OFF as show/hide)
    and mirror it into the flat aiChat* fields the website reads. */
@@ -3497,6 +3551,7 @@ function renderProducts(){
       + '<div style="margin-top:8px">'+stockPill+'</div>'
       + '<div class="pactions">'
       + '<button class="btn ghost small" type="button" data-edit="'+p.id+'">Edit</button>'
+      + '<button class="btn ghost small" type="button" data-copy-link="'+p.id+'">Copy link</button>'
       + '<button class="btn ghost small" type="button" data-stock="'+p.id+'">'+(hasSizeStock(p) ? 'Stock' : '+10 stock')+'</button>'
       + '<button class="btn ghost small" type="button" data-dup="'+p.id+'">Copy</button>'
       + '<button class="btn ghost small" type="button" data-up="'+p.id+'" aria-label="Move up">↑</button>'
@@ -3550,6 +3605,19 @@ $('productSearch').addEventListener('keydown', function(e){
 });
 $('productFilter').addEventListener('change', renderProducts);
 $('productList').addEventListener('click', function(e){
+  var copyLink = e.target.closest('[data-copy-link]');
+  if(copyLink){
+    /* Full customer-site link for this product — paste it into an
+       ad link / invisible-link box, or share it anywhere. */
+    var link = 'https://arafatahm.github.io/sarn/#/product/'
+      + encodeURIComponent(copyLink.dataset.copyLink);
+    copyText(link, 'লিংক copy হয়েছে');
+    copyLink.textContent = 'Copied ✓';
+    setTimeout(function(){
+      if(copyLink.isConnected) copyLink.textContent = 'Copy link';
+    }, 1600);
+    return;
+  }
   var edit = e.target.closest('[data-edit]');
   var del = e.target.closest('[data-del]');
   var stock = e.target.closest('[data-stock]');
@@ -8298,8 +8366,70 @@ function renderPayment(){
 }
 
 /* Site-open ads (settings.ads): add / edit / delete / on-off, each
-   with image, text and link. Save + auto-push like everything else;
-   the customer website shows the ON ads when it opens. */
+   with image, title, text, button, whole-card link and invisible
+   links (hotspots) placed anywhere on the card. Save + auto-push
+   like everything else; the customer website shows the ON ads when
+   it opens. A coupon ad's hotspots/link live on the coupon itself
+   (adHotspots/adLink) because syncCouponAds regenerates the card. */
+function adHotspotOwner(ad){
+  if(ad && ad.couponId){
+    var cp = (state.settings.coupons || []).filter(function(c){
+      return String(c.id) === String(ad.couponId);
+    })[0];
+    if(cp){
+      if(!Array.isArray(cp.adHotspots)) cp.adHotspots = [];
+      return {list:cp.adHotspots, coupon:cp};
+    }
+  }
+  if(!Array.isArray(ad.hotspots)) ad.hotspots = [];
+  return {list:ad.hotspots, coupon:null};
+}
+function adHotspotBoxesHTML(ad, i){
+  return adHotspotOwner(ad).list.map(function(h, j){
+    return '<div class="ad-hs" data-hs-box="'+i+':'+j+'" role="button" tabindex="0"'
+      + ' aria-label="অদৃশ্য লিংক '+(j+1)+' — টেনে সরান"'
+      + ' style="left:'+h.x+'%;top:'+h.y+'%;width:'+h.w+'%;height:'+h.h+'%">'
+      + '<span class="ad-hs-num">'+(j+1)+'</span>'
+      + '<span class="ad-hs-handle" data-hs-handle="1" aria-hidden="true"></span></div>';
+  }).join('');
+}
+function adCategoryKeys(){
+  return (((state.settings.content || {}).categories) || []).map(function(c){
+    return c && c.key ? String(c.key) : '';
+  }).filter(Boolean);
+}
+function adCatOptionsHTML(link){
+  return '<option value="">ক্যাটাগরি…</option>'
+    + adCategoryKeys().map(function(k){
+        return '<option value="'+esc(k)+'"'
+          + (link === '#/shop?cat=' + k ? ' selected' : '') + '>'+esc(k)+'</option>';
+      }).join('');
+}
+function adHotspotEditorHTML(ad, i){
+  var list = adHotspotOwner(ad).list;
+  var rows = list.map(function(h, j){
+    return '<div class="ad-hs-row" data-hs-row="'+i+':'+j+'">'
+      + '<span class="ad-hs-badge">'+(j+1)+'</span>'
+      + '<input type="text" id="ad-hs-link-'+i+'-'+j+'" data-hs-link="'+i+':'+j+'" value="'
+      + esc(h.link) + '" placeholder="#/shop?cat=Perfume বা https://…"'
+      + ' aria-label="অদৃশ্য লিংক '+(j+1)+'">'
+      + '<select data-hs-cat="'+i+':'+j+'" aria-label="অদৃশ্য লিংক '+(j+1)+' ক্যাটাগরি">'
+      + adCatOptionsHTML(h.link)
+      + '</select>'
+      + '<button class="btn danger mini" type="button" data-hs-del="'+i+':'+j+'">মুছুন</button>'
+      + '</div>';
+  }).join('');
+  return '<div class="ad-hs-editor">'
+    + '<div class="ad-hs-head"><b>অদৃশ্য লিংক</b>'
+    + (list.length ? '<span class="pill ok">'+list.length+'টি বসানো</span>' : '')
+    + '</div>'
+    + '<p class="ad-hs-hint">বাক্সটা টেনে যেকোনো জায়গায় বসান, কোণা টেনে বড়-ছোট করুন। '
+    + 'কাস্টমার বাক্স দেখবে না — ওই জায়গায় চাপ দিলেই লিংক খুলবে।</p>'
+    + rows
+    + '<button class="btn ghost small ad-hs-add" type="button" data-hs-add="'+i+'">'
+    + '+ অদৃশ্য লিংক যোগ করুন</button>'
+    + '</div>';
+}
 function renderAd(){
   var ads = state.settings.ads || [];
   var listHTML = ads.map(function(ad, i){
@@ -8314,11 +8444,19 @@ function renderAd(){
         + '<span class="pill ok">Ad-এ চলছে</span>'
         + '<button class="btn ghost mini" type="button" data-goto-coupons="1">Coupons</button>'
         + '</span></div>'
-        + '<div class="ad-prev coupon"><div>'
+        + '<div class="ad-prev coupon"><div class="ad-prev-media">'
         + '<div class="cp-title">'+esc(ad.title || '')+'</div>'
         + (code ? '<span class="coupon-ad-code">'+esc(code)+'</span>' : '')
         + '<div class="cp-text">'+esc(String(ad.text || '').replace(/কোড:\s*\S+\n?/, ''))+'</div>'
-        + '</div></div></div>';
+        + adHotspotBoxesHTML(ad, i)
+        + '</div></div>'
+        + '<div class="field" style="margin-bottom:0"><label class="f" for="ad-coupon-link-'+i+'">লিংক (পুরো কার্ড)</label>'
+        + '<div class="ad-link-row"><input type="text" id="ad-coupon-link-'+i+'" data-ad-coupon-link="'+i+'" value="'+esc(ad.link)
+        + '" placeholder="#/shop?cat=Perfume বা https://…">'
+        + '<select data-ad-coupon-cat="'+i+'" aria-label="পুরো কার্ডের ক্যাটাগরি">'
+        + adCatOptionsHTML(ad.link) + '</select></div></div>'
+        + adHotspotEditorHTML(ad, i)
+        + '</div>';
     }
     return '<div class="list-item ad-card'+(on ? '' : ' off')+'" id="ad-'+i+'">'
       + '<div class="li-head"><strong>Ad '+(i+1)+'</strong>'
@@ -8330,22 +8468,32 @@ function renderAd(){
       + '" aria-label="Ad '+(i+1)+' on/off" data-ad-toggle="'+i+'"><i></i></button>'
       + '<button class="btn danger mini" type="button" data-ad-del="'+i+'">মুছুন</button>'
       + '</span></div>'
-      + '<div class="ad-prev">'
+      + '<div class="ad-prev"><div class="ad-prev-media">'
       + (ad.image ? '<img src="'+esc(ad.image)+'" alt="Ad '+(i+1)+'">'
                   : '<span class="ad-prev-empty">ছবি নেই</span>')
       + (ad.text.trim() ? '<span class="ad-prev-text">'+esc(ad.text.trim())+'</span>' : '')
-      + '</div>'
+      + adHotspotBoxesHTML(ad, i)
+      + '</div></div>'
       + '<div class="field"><label class="f" for="ad-file-'+i+'">ছবি আপলোড</label>'
       + '<div class="img-row"><input type="file" id="ad-file-'+i+'" accept="image/*">'
       + '<button class="btn ghost small" type="button" data-ad-default="'+i+'">Default</button></div></div>'
       + '<div class="field"><label class="f" for="ad-image-url-'+i+'">ছবির লিংক</label>'
       + '<input type="url" id="ad-image-url-'+i+'" data-ad-image-url="'+i+'" value="'
       + esc(ad.image.indexOf('data:') === 0 ? '' : ad.image) + '" placeholder="https://…"></div>'
+      + '<div class="field"><label class="f" for="ad-title-'+i+'">শিরোনাম</label>'
+      + '<input type="text" id="ad-title-'+i+'" data-ad-title="'+i+'" value="'+esc(ad.title || '')
+      + '" placeholder="যেমন: Misteva is now with SARN."></div>'
       + '<div class="field"><label class="f" for="ad-text-'+i+'">লেখা</label>'
       + '<textarea id="ad-text-'+i+'" data-ad-text="'+i+'" placeholder="যেমন: ঈদ অফার — সব পণ্যে ২০% ছাড়">'+esc(ad.text)+'</textarea></div>'
-      + '<div class="field" style="margin-bottom:0"><label class="f" for="ad-link-'+i+'">লিংক</label>'
-      + '<input type="url" id="ad-link-'+i+'" data-ad-link="'+i+'" value="'+esc(ad.link)
-      + '" placeholder="https://… বা #shop"></div>'
+      + '<div class="field"><label class="f" for="ad-button-'+i+'">বাটনের লেখা</label>'
+      + '<input type="text" id="ad-button-'+i+'" data-ad-button="'+i+'" value="'+esc(ad.buttonText || '')
+      + '" placeholder="যেমন: Shop now"></div>'
+      + '<div class="field" style="margin-bottom:0"><label class="f" for="ad-link-'+i+'">লিংক (পুরো ছবি)</label>'
+      + '<div class="ad-link-row"><input type="text" id="ad-link-'+i+'" data-ad-link="'+i+'" value="'+esc(ad.link)
+      + '" placeholder="#/shop?cat=Perfume বা https://…">'
+      + '<select data-ad-cat="'+i+'" aria-label="পুরো ছবির ক্যাটাগরি">'
+      + adCatOptionsHTML(ad.link) + '</select></div></div>'
+      + adHotspotEditorHTML(ad, i)
       + '</div>';
   }).join('');
   $('adBody').innerHTML =
@@ -8361,7 +8509,8 @@ function renderAd(){
   });
   $('addAdBtn').addEventListener('click', function(){
     collectSettings();
-    state.settings.ads.push({id:'ad-' + Date.now(), image:'', text:'', link:'', on:'show'});
+    state.settings.ads.push({id:'ad-' + Date.now(), image:'', title:'', text:'',
+      link:'', buttonText:'', hotspots:[], on:'show'});
     saveState();
     renderAll(); showView('ad');
     scrollToPanel('ad-' + (state.settings.ads.length - 1));
@@ -8429,6 +8578,138 @@ function renderAd(){
       saveState();
       renderAll(); showView('ad'); jumpScroll(y);
       toast(fbHasSession() ? 'Default হয়ে গেছে — Firebase-এ পাঠানো হচ্ছে' : 'Default হয়ে গেছে — Save হয়েছে');
+    });
+  });
+  /* Invisible links: add / delete / pick a category / drag the box
+     anywhere on the card, corner handle resizes. Position + link
+     auto-save (and auto-push) like the on/off switch. */
+  $('adBody').querySelectorAll('[data-hs-add]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      collectSettings();
+      var i = Number(btn.dataset.hsAdd);
+      var ad = state.settings.ads[i];
+      if(!ad) return;
+      var list = adHotspotOwner(ad).list;
+      list.push({id:'hs-' + Date.now(), x:35, y:40, w:30, h:18, link:''});
+      var y = window.scrollY;
+      saveState();
+      renderAll(); showView('ad'); jumpScroll(y);
+      var inp = $('ad-hs-link-' + i + '-' + (list.length - 1));
+      if(inp) inp.focus({preventScroll:true});
+      toast('অদৃশ্য লিংক যোগ হয়েছে — বাক্সটা টেনে জায়গামতো বসান');
+    });
+  });
+  $('adBody').querySelectorAll('[data-hs-del]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      collectSettings();
+      var p = btn.dataset.hsDel.split(':');
+      var ad = state.settings.ads[Number(p[0])];
+      if(!ad) return;
+      adHotspotOwner(ad).list.splice(Number(p[1]), 1);
+      var y = window.scrollY;
+      saveState();
+      renderAll(); showView('ad'); jumpScroll(y);
+      toast('অদৃশ্য লিংক মুছে ফেলা হয়েছে');
+    });
+  });
+  $('adBody').querySelectorAll('[data-hs-cat]').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      if(!sel.value) return;
+      var p = sel.dataset.hsCat.split(':');
+      var inp = $('ad-hs-link-' + p[0] + '-' + p[1]);
+      if(inp) inp.value = '#/shop?cat=' + sel.value;
+      collectSettings();
+      saveState();
+      toast('লিংক বসেছে: ' + sel.value);
+    });
+  });
+  $('adBody').querySelectorAll('[data-ad-cat]').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      if(!sel.value) return;
+      var inp = $('ad-link-' + sel.dataset.adCat);
+      if(inp) inp.value = '#/shop?cat=' + sel.value;
+      collectSettings();
+      saveState();
+      toast('লিংক বসেছে: ' + sel.value);
+    });
+  });
+  $('adBody').querySelectorAll('[data-ad-coupon-cat]').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      if(!sel.value) return;
+      var inp = $('ad-coupon-link-' + sel.dataset.adCouponCat);
+      if(inp) inp.value = '#/shop?cat=' + sel.value;
+      collectSettings();
+      saveState();
+      toast('লিংক বসেছে: ' + sel.value);
+    });
+  });
+  $('adBody').querySelectorAll('[data-hs-box]').forEach(function(box){
+    box.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      if(box.focus) box.focus({preventScroll:true});
+      collectSettings(); /* keep typed title/text/links */
+      var p = box.dataset.hsBox.split(':');
+      var ad = state.settings.ads[Number(p[0])];
+      if(!ad) return;
+      var h = adHotspotOwner(ad).list[Number(p[1])];
+      var stage = box.parentElement;
+      if(!h || !stage) return;
+      $('adBody').querySelectorAll('.ad-hs.sel').forEach(function(b){
+        b.classList.remove('sel');
+      });
+      box.classList.add('sel');
+      var rect = stage.getBoundingClientRect();
+      if(!rect.width || !rect.height) return;
+      var resize = !!(e.target.closest && e.target.closest('[data-hs-handle]'));
+      var sx = e.clientX, sy = e.clientY;
+      var start = {x:h.x, y:h.y, w:h.w, h:h.h};
+      function round1(v){ return Math.round(v * 10) / 10; }
+      function move(ev){
+        var dx = (ev.clientX - sx) / rect.width * 100;
+        var dy = (ev.clientY - sy) / rect.height * 100;
+        if(resize){
+          h.w = round1(Math.min(100 - h.x, Math.max(4, start.w + dx)));
+          h.h = round1(Math.min(100 - h.y, Math.max(4, start.h + dy)));
+        }else{
+          h.x = round1(Math.min(100 - h.w, Math.max(0, start.x + dx)));
+          h.y = round1(Math.min(100 - h.h, Math.max(0, start.y + dy)));
+        }
+        box.style.left = h.x + '%'; box.style.top = h.y + '%';
+        box.style.width = h.w + '%'; box.style.height = h.h + '%';
+      }
+      function up(){
+        box.removeEventListener('pointermove', move);
+        box.removeEventListener('pointerup', up);
+        box.removeEventListener('pointercancel', up);
+        saveState();
+        toast('অদৃশ্য লিংকের জায়গা Save হয়েছে');
+      }
+      if(box.setPointerCapture){
+        try{ box.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      box.addEventListener('pointermove', move);
+      box.addEventListener('pointerup', up);
+      box.addEventListener('pointercancel', up);
+    });
+    /* Arrow keys nudge the selected box (Shift = bigger step). */
+    box.addEventListener('keydown', function(e){
+      var step = e.shiftKey ? 5 : 1, dx = 0, dy = 0;
+      if(e.key === 'ArrowLeft') dx = -step;
+      else if(e.key === 'ArrowRight') dx = step;
+      else if(e.key === 'ArrowUp') dy = -step;
+      else if(e.key === 'ArrowDown') dy = step;
+      else return;
+      e.preventDefault();
+      collectSettings();
+      var p = box.dataset.hsBox.split(':');
+      var ad = state.settings.ads[Number(p[0])];
+      if(!ad) return;
+      var h = adHotspotOwner(ad).list[Number(p[1])];
+      if(!h) return;
+      h.x = Math.round(Math.min(100 - h.w, Math.max(0, h.x + dx)) * 10) / 10;
+      h.y = Math.round(Math.min(100 - h.h, Math.max(0, h.y + dy)) * 10) / 10;
+      box.style.left = h.x + '%'; box.style.top = h.y + '%';
+      saveState();
     });
   });
   ads.forEach(function(ad, i){
@@ -9815,13 +10096,36 @@ function collectSettings(){
   });
   /* site-open ads (Ad tab) */
   var ads = state.settings.ads || (state.settings.ads = []);
+  document.querySelectorAll('[data-ad-title]').forEach(function(input){
+    var ad = ads[Number(input.dataset.adTitle)];
+    if(ad) ad.title = input.value.trim();
+  });
   document.querySelectorAll('[data-ad-text]').forEach(function(input){
     var ad = ads[Number(input.dataset.adText)];
     if(ad) ad.text = input.value.trim();
   });
+  document.querySelectorAll('[data-ad-button]').forEach(function(input){
+    var ad = ads[Number(input.dataset.adButton)];
+    if(ad) ad.buttonText = input.value.trim();
+  });
   document.querySelectorAll('[data-ad-link]').forEach(function(input){
     var ad = ads[Number(input.dataset.adLink)];
     if(ad) ad.link = input.value.trim();
+  });
+  /* coupon ad card: whole-card link lives on the coupon */
+  document.querySelectorAll('[data-ad-coupon-link]').forEach(function(input){
+    var ad = ads[Number(input.dataset.adCouponLink)];
+    if(!ad) return;
+    var owner = adHotspotOwner(ad);
+    if(owner.coupon) owner.coupon.adLink = input.value.trim();
+  });
+  /* invisible links (hotspots) on every ad card */
+  document.querySelectorAll('[data-hs-link]').forEach(function(input){
+    var p = input.dataset.hsLink.split(':');
+    var ad = ads[Number(p[0])];
+    if(!ad) return;
+    var h = adHotspotOwner(ad).list[Number(p[1])];
+    if(h) h.link = input.value.trim();
   });
   document.querySelectorAll('[data-ad-image-url]').forEach(function(input){
     var ad = ads[Number(input.dataset.adImageUrl)];
@@ -10511,6 +10815,48 @@ function pullFromFirebase(){
    those orders badge on the next open instead. */
 var ORDER_POLL_MS = 30000;
 var orderPollTimer = null, orderPollInFlight = false, orderPollLastAt = 0;
+/* A background refresh (new/changed order from the poll) must never
+   interrupt typing: while a field is focused or was typed in a
+   moment ago, only the badges update and the full re-render waits
+   until the admin stops editing. */
+var bgRenderPending = false, bgRenderTimer = null, lastTypedAt = 0;
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'
+      || t.tagName === 'SELECT' || t.isContentEditable))
+    lastTypedAt = Date.now();
+}, true);
+function userIsEditing(){
+  var a = document.activeElement;
+  if(a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT'
+      || a.isContentEditable
+      || (a.tagName === 'INPUT' && a.type !== 'button'
+          && a.type !== 'submit' && a.type !== 'reset')))
+    return true;
+  return Date.now() - lastTypedAt < 4000;
+}
+function backgroundRenderAll(){
+  if(userIsEditing()){
+    bgRenderPending = true;
+    renderOrderAlerts();
+    clearTimeout(bgRenderTimer);
+    bgRenderTimer = setTimeout(function(){
+      if(bgRenderPending) backgroundRenderAll();
+    }, 2000);
+    return;
+  }
+  bgRenderPending = false;
+  var y = window.scrollY;
+  renderAll();
+  if(y) jumpScroll(y);
+}
+document.addEventListener('focusout', function(){
+  if(!bgRenderPending) return;
+  clearTimeout(bgRenderTimer);
+  bgRenderTimer = setTimeout(function(){
+    if(bgRenderPending) backgroundRenderAll();
+  }, 600);
+});
 var finalSyncRetryAt = {}; /* order id -> last Final Submission re-send */
 function pollOrdersNow(force){
   if(!orderAlertUnlocked) return;
@@ -10561,7 +10907,12 @@ function pullOrdersFromFirebase(fromPull){
             fetched.push(o);
             if(!byId[o.id]){ addedOrders.push(o); byId[o.id] = o; }
             else if(!(typeof orderStatusSyncing !== 'undefined' && orderStatusSyncing[o.id])
-                    && JSON.stringify(byId[o.id]) !== JSON.stringify(o)){
+                    /* Compare the merged copy, not the raw fetched one:
+                       local-only fields on the known order would
+                       otherwise read as "changed" on every poll and
+                       re-render the whole admin every 30 seconds. */
+                    && JSON.stringify(Object.assign({}, byId[o.id], o))
+                       !== JSON.stringify(byId[o.id])){
               /* Refresh the known copy too — a status confirmed on
                  another device (or the advance payment details)
                  must show here, not the stale local copy. */
@@ -10606,7 +10957,7 @@ function pullOrdersFromFirebase(fromPull){
          the very first fetch. */
       registerFetchedOrders(
         fetched.map(function(o){ return o.id; }), addedOrders);
-      if(addedOrders.length || changedOrders || redeemedGiftChanged) renderAll();
+      if(addedOrders.length || changedOrders || redeemedGiftChanged) backgroundRenderAll();
       else renderOrderAlerts();
       if(fromPull){
         showView('firebase');
@@ -11528,7 +11879,18 @@ $('subscriberList').addEventListener('click', function(e){
 });
 
 /* ---------- init ---------- */
+/* Rebuilding every section must never throw the admin out of the
+   field they are typing in or scroll the page back: remember the
+   focused field (value + caret) and the scroll position, then put
+   them back after the render. */
 function renderAll(){
+  var ae = document.activeElement, keep = null;
+  if(ae && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'
+      || ae.tagName === 'SELECT') && ae.type !== 'file'){
+    keep = {id:ae.id, value:ae.value, checked:ae.checked,
+            ss:ae.selectionStart, se:ae.selectionEnd};
+  }
+  var keepY = window.scrollY;
   applyTheme();
   fbUpdateSessionPill();
   $('tabProductCount').textContent = state.products.length;
@@ -11561,6 +11923,18 @@ function renderAll(){
   renderPushNotify();
   renderEmailOffer();
   applyHiddenRules();
+  if(keep){
+    var el = $(keep.id);
+    if(el){
+      if(el.value !== keep.value) el.value = keep.value;
+      if(el.type === 'checkbox' || el.type === 'radio') el.checked = keep.checked;
+      if(document.activeElement !== el) el.focus({preventScroll:true});
+      if(keep.ss != null && el.setSelectionRange){
+        try{ el.setSelectionRange(keep.ss, keep.se); }catch(e){}
+      }
+    }
+  }
+  if(keepY && Math.abs(window.scrollY - keepY) > 2) jumpScroll(keepY);
 }
 /* ---------- live chat (Firestore chats collection) ----------
    One document per customer conversation, written by the customer
