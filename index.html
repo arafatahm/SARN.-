@@ -3,6 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Boot route + entry gate, set before first paint. Entry order is
+   fixed: the site-open ad comes first, then home; with no ad, home
+   comes straight away. The gate veil (critical CSS below) covers
+   the header, page and footer from the first paint — so the
+   newsletter/footer can never flash first on a slow connection —
+   until the main script knows whether an ad exists: a cached ad
+   opens at once, otherwise the first live store read decides, and
+   a short deadline reveals home if that read is too slow. The
+   page named by the hash is marked so CSS lays it out under the
+   veil, ready to reveal; route() removes the mark once it takes
+   over. Checkout is never gated and never gets the ad. */
+(function(){
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  var h=location.hash||'#/';
+  var legacy={'#':'#/','#home':'#/','#new':'#/shop','#shop':'#/shop','#labels':'#/about','#story':'#/about'};
+  if(legacy.hasOwnProperty(h)) h=legacy[h];
+  var name='notfound';
+  if(h.indexOf('#/')===0){
+    var rest=h.slice(2), q=rest.indexOf('?');
+    var first=(q>-1?rest.slice(0,q):rest).split('/').filter(Boolean)[0]||'';
+    if(!first) name='home';
+    else if(first==='product') name='product';
+    else if(first==='cart') name='bag';
+    else if(first==='order-placed') name='order';
+    else if(['shop','wishlist','bag','checkout','orders','gift-cards','reviews','about','contact','faq','size-guide'].indexOf(first)>-1) name=first;
+  }
+  document.documentElement.setAttribute('data-boot-route',name);
+  if(name!=='checkout'){
+    document.documentElement.setAttribute('data-entry-gate','waiting');
+    window.__sarnEntryGateDeadline=Date.now()+4000;
+    /* Last resort: if the main script never takes over (very slow
+       device, script error), lift the veil instead of leaving a
+       blank page. An open ad keeps its veil until it is closed. */
+    setTimeout(function(){
+      if(document.documentElement.getAttribute('data-entry-gate')
+         &&!document.getElementById('siteAd'))
+        document.documentElement.removeAttribute('data-entry-gate');
+    },4500);
+  }
+})();
+</script>
+<style id="sarn-entry-gate">
+/* Entry veil: plain paper + one quiet dot while the ad-or-home
+   decision is made. It sits above the header/page/footer (z 50)
+   and below the ad popup (z 80), so the ad is the first thing
+   seen; closing it fades the veil away onto home. No words. */
+html[data-entry-gate="waiting"],html[data-entry-gate="ad"],
+html[data-entry-gate="waiting"] body,html[data-entry-gate="ad"] body{
+  overflow:hidden;overscroll-behavior:none}
+html[data-entry-gate] body::before{
+  content:"";position:fixed;inset:0;z-index:70;background:#f4f3ef;
+  opacity:1;transition:opacity .28s ease}
+html[data-entry-gate="leaving"] body::before{opacity:0;pointer-events:none}
+html[data-entry-gate="waiting"] body::after{
+  content:"";position:fixed;left:50%;top:50%;z-index:71;
+  width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:#090909;animation:sarnEntryDot 1s ease-in-out infinite}
+@keyframes sarnEntryDot{0%,100%{transform:scale(.65);opacity:.35}
+  50%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  html[data-entry-gate] body::before{transition:none}
+  html[data-entry-gate="waiting"] body::after{animation:none}}
+</style>
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#090909">
 <meta name="description" content="SARN. is an online fashion store in Bangladesh. Shop t-shirts, shirts, bottoms, shoes, perfume and accessories with cash on delivery across Bangladesh.">
@@ -676,6 +740,28 @@ button:hover,.cta:hover,.filter:hover,.add:hover,.subscribe button:hover{transfo
 /* multi-page views (hash routes) */
 .page{display:none}
 .page.active{display:block}
+/* First paint, before the main script runs route(): lay out the
+   page the boot script in <head> named, under the entry veil, so
+   it is ready the moment the ad closes — or straight away when
+   there is no ad. The footer/newsletter never paint first. */
+html[data-boot-route="home"] #page-home,
+html[data-boot-route="shop"] #page-shop,
+html[data-boot-route="product"] #page-product,
+html[data-boot-route="wishlist"] #page-wishlist,
+html[data-boot-route="bag"] #page-bag,
+html[data-boot-route="checkout"] #page-checkout,
+html[data-boot-route="order"] #page-order,
+html[data-boot-route="orders"] #page-orders,
+html[data-boot-route="gift-cards"] #page-gift-cards,
+html[data-boot-route="reviews"] #page-reviews,
+html[data-boot-route="about"] #page-about,
+html[data-boot-route="contact"] #page-contact,
+html[data-boot-route="faq"] #page-faq,
+html[data-boot-route="size-guide"] #page-size-guide,
+html[data-boot-route="notfound"] #page-notfound{display:block}
+/* Never let scroll anchoring keep the footer in view by shifting
+   the page when content above it grows during load. */
+html,body{overflow-anchor:none}
 .page-section{padding-top:64px}
 .page-title{font-size:clamp(36px,5vw,58px);letter-spacing:-2px;line-height:1.02;margin:12px 0 0;font-weight:800}
 .page-title .count{vertical-align:middle;margin-left:10px;min-width:30px;height:30px;font-size:13px}
@@ -2923,6 +3009,14 @@ var firebaseStoreStatus = '';
    no cached logo image exists, the header brand stays hidden
    rather than flashing the name text before the logo arrives. */
 var brandLogoResolved = false;
+/* Entry gate (see the boot script in <head>): true while the veil
+   covers the site waiting for the ad-or-home decision, and while
+   the entry ad is open over it. Closing the ad — or finding there
+   is no ad — reveals home. entrySyncDone marks the first live
+   store read, which is what settles the decision when no cached
+   ad exists. */
+var entryGateWaiting = false, entryGateTimer = null, entrySyncDone = false;
+var entryGateInertEls = [];
 /* Decode one Firestore REST typed value into plain JS data. */
 function fsValue(v){
   if(!v || typeof v !== 'object') return null;
@@ -3330,6 +3424,9 @@ function refreshFromFirebase(){
   if(!cfg || typeof fetch !== 'function'){
     if(!brandLogoResolved){ brandLogoResolved = true;
       if(typeof renderBrandLogo === 'function') renderBrandLogo(); }
+    /* No live read is coming: cached data alone settles entry —
+       ad first if one is cached, otherwise home. */
+    if(typeof finishEntryGateSync === 'function') finishEntryGateSync();
     return;
   }
   lastFirebaseFetch = Date.now();
@@ -3352,6 +3449,10 @@ function refreshFromFirebase(){
       brandLogoResolved = true;
       var changed = !!(doc && doc.fields && applyStoreData(fsFields(doc.fields)));
       if(typeof renderBrandLogo === 'function') renderBrandLogo();
+      /* First live read settles entry before any repaint: an ad
+         opens over the veil at once, no ad reveals home. This
+         runs even when nothing changed or the repaint defers. */
+      if(typeof finishEntryGateSync === 'function') finishEntryGateSync();
       if(changed){
         /* Live data changed. Repaint in place — but never while the
            customer is typing, has a panel open, or is on checkout:
@@ -3367,6 +3468,9 @@ function refreshFromFirebase(){
       if(firebaseStoreStatus!=='live') firebaseStoreStatus='unavailable';
       if(!brandLogoResolved){ brandLogoResolved = true;
         if(typeof renderBrandLogo === 'function') renderBrandLogo(); }
+      /* Live read failed: entry settles on cached data — a cached
+         ad still opens first, otherwise home shows. */
+      if(typeof finishEntryGateSync === 'function') finishEntryGateSync();
     });
 }
 document.addEventListener('visibilitychange', function(){
@@ -8520,6 +8624,11 @@ function route(keepScroll){
   }
   currentRoute=name;
   if(name!=='product') currentProductId=null;
+  /* Checkout never waits behind the entry veil and never gets
+     the ad: arriving there (even mid-entry) reveals it at once. */
+  if(name==='checkout'&&typeof revealEntryGate==='function') revealEntryGate();
+  /* Real routing takes over from the first-paint boot mark. */
+  document.documentElement.removeAttribute('data-boot-route');
   document.querySelectorAll('.page').forEach(function(pg){
     pg.classList.toggle('active',pg.id==='page-'+name);
   });
@@ -8606,6 +8715,69 @@ window.addEventListener('hashchange',function(){ route(); });
    Shown once per visit, never over checkout. */
 var siteAdShown=false, siteAdIndex=0, siteAdTimer=null, siteAdCount=0;
 var siteAdSwipedAt=0; /* a swipe must not also tap the card's link */
+/* ---------- entry gate: ad first, then home ----------
+   The boot script veils the site before first paint. Entry then
+   settles exactly one way: an ad opens over the veil (home is
+   revealed only when it closes), or there is no ad and home is
+   revealed straight away. A cached ad opens immediately; with
+   none cached, the first live store read decides (a new ad the
+   device has never seen still comes before home), bounded by
+   the boot deadline so a slow connection cannot hold a blank
+   veil — home shows, and a late-arriving ad still opens over it.
+   Checkout is exempt: no veil, no ad. */
+function setEntryGateInert(on){
+  if(on){
+    entryGateInertEls=[];
+    document.querySelectorAll(
+      '.announce,.nav,.top-search,.mobile-menu,#main,.footer,'
+      +'#sizeChartModal,#liveChat').forEach(function(el){
+      if('inert' in el&&!el.inert){ el.inert=true; entryGateInertEls.push(el); }
+    });
+    var ae=document.activeElement;
+    if(ae&&ae!==document.body&&ae.blur
+       &&entryGateInertEls.some(function(el){ return el.contains(ae); })) ae.blur();
+  }else{
+    entryGateInertEls.forEach(function(el){ el.inert=false; });
+    entryGateInertEls=[];
+  }
+}
+function revealEntryGate(){
+  if(!entryGateWaiting) return;
+  entryGateWaiting=false;
+  if(entryGateTimer){ clearTimeout(entryGateTimer); entryGateTimer=null; }
+  setEntryGateInert(false);
+  var root=document.documentElement;
+  root.setAttribute('data-entry-gate','leaving');
+  setTimeout(function(){
+    if(root.getAttribute('data-entry-gate')==='leaving')
+      root.removeAttribute('data-entry-gate');
+  },320);
+}
+function beginEntryGate(){
+  var gate=document.documentElement.getAttribute('data-entry-gate');
+  entryGateWaiting=(gate==='waiting'||gate==='ad');
+  if(entryGateWaiting) setEntryGateInert(true);
+  if(currentRoute==='checkout'){ revealEntryGate(); return; }
+  if(siteAdList().length){ maybeShowSiteAds(0); return; }
+  if(!entryGateWaiting) return; /* veil already lifted by the boot fallback */
+  if(!firebaseConfig()||typeof fetch!=='function'){ revealEntryGate(); return; }
+  /* No cached ad: hold the veil for the first live read, but not
+     past the boot deadline. */
+  var deadline=window.__sarnEntryGateDeadline||(Date.now()+3500);
+  var wait=Math.max(0,Math.min(3500,deadline-Date.now()));
+  entryGateTimer=setTimeout(function(){
+    entryGateTimer=null;
+    revealEntryGate();
+  },wait);
+}
+function finishEntryGateSync(){
+  if(entrySyncDone) return;
+  entrySyncDone=true;
+  if(siteAdShown||$('siteAd')) return;
+  if(currentRoute==='checkout'){ revealEntryGate(); return; }
+  if(siteAdList().length){ maybeShowSiteAds(0); return; }
+  revealEntryGate(); /* no ad: home */
+}
 function adLinkClean(v){
   var link=String(v==null?'':v).trim();
   if(!link) return '';
@@ -8890,6 +9062,8 @@ function closeSiteAd(){
   if(wrap) wrap.remove();
   document.documentElement.classList.remove('ad-open');
   document.body.classList.remove('ad-open');
+  /* Entry ad closed: now home (or the page under it) shows. */
+  revealEntryGate();
 }
 /* A picture that fails to load must not leave an empty card over
    a blurred site: drop that slide (or just its picture when the
@@ -8927,9 +9101,19 @@ function maybeShowSiteAds(delay){
   var ads=siteAdList();
   if(!ads.length) return;
   setTimeout(function(){
-    if(siteAdShown||currentRoute==='checkout') return;
-    if(document.querySelector('.modal-backdrop.open,.mobile-menu.open,.img-lightbox.open,.live-chat.open,.top-search.open')
-       ||(typeof userIsTyping==='function'&&userIsTyping())){
+    if(siteAdShown) return;
+    if(currentRoute==='checkout'){ revealEntryGate(); return; }
+    /* Re-read at open time: an ad switched off (or a coupon that
+       expired) since this was scheduled must not open, and the
+       entry veil then lifts straight onto home. */
+    ads=siteAdList();
+    if(!ads.length){ revealEntryGate(); return; }
+    /* At entry the ad is the first thing, so it never waits for a
+       panel/typing state the veil would make impossible to clear.
+       Later in the visit it still waits its turn. */
+    if(!entryGateWaiting
+       &&(document.querySelector('.modal-backdrop.open,.mobile-menu.open,.img-lightbox.open,.live-chat.open,.top-search.open')
+       ||(typeof userIsTyping==='function'&&userIsTyping()))){
       setTimeout(function(){ maybeShowSiteAds(0); },1600); /* wait for the open panel / typing */
       return;
     }
@@ -8960,6 +9144,10 @@ function maybeShowSiteAds(delay){
     document.body.appendChild(wrap);
     document.documentElement.classList.add('ad-open');
     document.body.classList.add('ad-open');
+    /* Entry ad is up: keep the veil under it (loader dot off) so
+       home only appears once the ad closes. */
+    if(entryGateWaiting)
+      document.documentElement.setAttribute('data-entry-gate','ad');
     wrap.querySelectorAll('.site-ad-media img').forEach(function(img){
       img.addEventListener('error',function(){ siteAdDropBroken(img); });
       /* Once the picture's real proportions are known, the card
@@ -9047,7 +9235,7 @@ renderCart();
 renderWishlist();
 updateBadges();
 route();
-maybeShowSiteAds(900); /* admin offers popup, once per visit */
+beginEntryGate(); /* ad first, then home; no ad = home straight away */
 renderMenuAccount();     /* menu shows Login with Google until a session restores */
 ensureFirebaseAuth();    /* restore Google sign-in session if Firebase is connected */
 initLiveChat();          /* live chat + AI fallback (menu / footer entry) */
