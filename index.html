@@ -1162,20 +1162,59 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
 }
 </style>
 <style id="sarn-gallery-discount-pay-subs">
-/* Payment methods as sub-buttons (pills): tap a pill, its detail
-   (number, QR icon, TrxID fields) opens in the panel below. */
+/* Payment methods, minimized: only the chosen method shows as one
+   compact bar; tapping it opens the card list (Cash on Delivery
+   full width, the rest two per row), choosing one closes it again.
+   The chosen method's detail (number, QR icon, TrxID fields)
+   opens in the panel below. */
 .pay-methods{display:block;border-top:0}
-.pay-subs{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}
-.pay-sub{display:inline-flex;align-items:center;gap:9px;border:1px solid #c9c4b6;background:#fff;
-  border-radius:999px;padding:12px 18px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;
-  font-weight:700;color:#55534c;cursor:pointer}
-.pay-sub .radio-dot{width:15px;height:15px;border:1.5px solid #c9c9c4}
-.pay-sub.active{background:#090909;border-color:#090909;color:#fff}
-.pay-sub.active .radio-dot{border-color:#fff}
-.pay-sub.active .radio-dot:after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.pay-subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px;
+  animation:sarnSlideDown .35s var(--ease) both}
+.pay-sub{display:flex;align-items:center;gap:12px;min-height:60px;border:1px solid #ddd6c7;background:#fff;
+  border-radius:18px;padding:10px 14px;font-size:14px;letter-spacing:.2px;font-weight:700;
+  color:#33312b;cursor:pointer;text-align:left;min-width:0}
+.pay-collapsed{width:100%;margin:0 0 16px}
+.pay-sub-chev{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);color:#fff}
+.pay-sub-chev svg{width:14px;height:14px}
+.pay-sub--cod{grid-column:1/-1}
+.pay-sub:only-child{grid-column:1/-1}
+.pay-sub-icon{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:#f0ede4;color:#090909;font-size:18px;font-weight:900;line-height:1}
+.pay-sub-icon svg{width:22px;height:22px}
+.pay-sub--cod .pay-sub-icon{background:#e7f4ec;color:#177245}
+.pay-sub--bkash .pay-sub-icon{background:#fde7f1;color:#e2136e;font-style:italic}
+.pay-sub--nagad .pay-sub-icon{background:#ffece4;color:#e0441c}
+.pay-sub--rocket .pay-sub-icon{background:#f2e8f7;color:#8c3494}
+.pay-sub--card .pay-sub-icon{background:#eceef2;color:#23262b}
+.pay-sub-name{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.pay-sub-check{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #cfc9ba;
+  display:grid;place-items:center;color:transparent}
+.pay-sub-check svg{width:12px;height:12px;opacity:0;transform:scale(.5);
+  transition:opacity .2s,transform .25s var(--ease)}
+.pay-sub.active{background:#090909;border-color:#090909;color:#fff;
+  box-shadow:0 12px 26px rgba(9,9,9,.20)}
+.pay-sub.active .pay-sub-check{background:#fff;border-color:#fff;color:#090909}
+.pay-sub.active .pay-sub-check svg{opacity:1;transform:scale(1)}
+.pay-sub:focus-visible{outline:2px solid #090909;outline-offset:2px}
+@media(hover:hover){
+  .pay-sub:not(.active):hover{border-color:#090909;transform:translateY(-1px);
+    box-shadow:0 8px 20px rgba(9,9,9,.08)}
+}
 /* Payment method picture/logo (admin-set) shown in place of the name */
-.pay-sub-img{height:22px;width:auto;max-width:90px;object-fit:contain;display:block;background:#fff;border-radius:6px;padding:2px 6px}
-.advance-subs{margin:0 0 14px}
+.pay-sub.has-img .pay-sub-icon{width:auto;flex:1;background:#fff;padding:4px 8px}
+.pay-sub-img{height:26px;width:auto;max-width:130px;object-fit:contain;display:block}
+/* Advance channels: minimized to the chosen one too; opened, they
+   are compact three-per-row cards, icon over name */
+.advance-subs{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 14px}
+.advance-collapsed{margin-bottom:14px}
+.advance-subs .pay-sub{position:relative;flex-direction:column;justify-content:center;gap:7px;
+  min-height:80px;padding:14px 8px 10px;text-align:center;font-size:12.5px}
+.advance-subs .pay-sub-name{flex:none}
+.advance-subs .pay-sub-check{position:absolute;top:8px;right:8px;width:19px;height:19px}
+.advance-subs .pay-sub-check svg{width:10px;height:10px}
+.advance-subs .pay-sub.has-img .pay-sub-icon{flex:none;width:100%}
+.advance-subs .pay-sub-img{max-width:100%}
 .pay-detail-panel{padding:2px 2px 6px}
 /* QR icon is always visible beside the number / TrxID, even before a
    QR image is uploaded in the admin panel. */
@@ -1212,7 +1251,10 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
 .lb-next{right:14px;top:50%;transform:translateY(-50%)}
 .lb-count{position:absolute;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   left:0;right:0;text-align:center;color:#ccc;font-size:12px;letter-spacing:2px}
-@media(max-width:560px){.pd-thumb{width:60px;height:60px}.pay-sub{padding:11px 15px}}
+@media(max-width:560px){.pd-thumb{width:60px;height:60px}
+  .pay-sub{gap:10px;min-height:56px;padding:9px 12px;font-size:13.5px;border-radius:16px}
+  .pay-sub-icon{width:36px;height:36px;border-radius:11px;font-size:16px}
+  .advance-subs .pay-sub{min-height:76px;padding:13px 6px 10px;font-size:12px}}
 </style>
 <style id="sarn-motion">
 /* Motion layer: entrance, selection and press animations across the
@@ -1472,7 +1514,11 @@ html.ad-open,body.ad-open{overflow:hidden;overscroll-behavior:none}
 .site-ad-track{display:flex;transition:transform .6s cubic-bezier(.22,1,.36,1)}
 .site-ad-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;position:relative}
 .site-ad-media{display:block;overflow:hidden;background:#111;position:relative}
-.site-ad-media img{width:100%;height:auto;max-height:62dvh;object-fit:cover;display:block}
+/* min-height keeps the card (and its close button) visible while
+   the picture is still loading on a slow connection — without it
+   a picture-only ad collapses to zero height and only the blurred
+   backdrop is left on screen. */
+.site-ad-media img{width:100%;height:auto;min-height:min(260px,46dvh);max-height:62dvh;object-fit:cover;display:block}
 .site-ad-slide.active .site-ad-media img{animation:sarnAdZoom 6s ease both}
 @keyframes sarnAdZoom{from{transform:scale(1.07)}to{transform:scale(1)}}
 /* Invisible links: the card-wide cover (the ad's own link) and any
@@ -3925,7 +3971,8 @@ function renderProductDetail(){
   };
   if(buyBtn) buyBtn.onclick=function(){
     if(addToBag(p.id,quickState.size,quickState.colour,quickState.qty)){
-      checkout={zone:checkout.zone||'inside',pay:'cod',district:checkout.district||'',advancePay:checkout.advancePay||'',couponCode:checkout.couponCode||''}; goTo('#/checkout');
+      checkout={zone:checkout.zone||'inside',pay:'cod',district:checkout.district||'',advancePay:checkout.advancePay||'',couponCode:checkout.couponCode||''};
+      payListOpen=false; advanceListOpen=false; goTo('#/checkout');
     }
   };
 }
@@ -3953,6 +4000,9 @@ var PAY_METHODS=[
   {id:'card',name:'Debit / Credit Card',chip:'Card',cls:'card',sub:'Secure gateway link after confirmation'}
 ];
 var checkout={zone:'inside',pay:'cod',district:'',advancePay:''};
+/* Payment lists stay minimized: only the chosen method shows until
+   its bar is tapped; choosing a method minimizes the list again. */
+var payListOpen=false, advanceListOpen=false;
 var lastOrder=null;
 function sPick(){
   var s=state.settings||{}, pools=[s];
@@ -4699,19 +4749,56 @@ function trxFieldsHTML(label,senderOptional,qr){
     +'<input id="coSender" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><span class="err-msg">Enter your 11-digit number.</span></div></div>'
     +(qr?qr.panel:'');
 }
-/* Payment method pill: picture given in admin -> picture only, no
-   name; no picture -> the name. (Name stays as label + fallback if
-   the picture fails to load.) Same for admin-added methods. */
+/* Payment method card: brand-tinted icon tile + name + tick circle.
+   Picture given in admin -> picture only, no name; no picture ->
+   icon + name. (Name stays as label + fallback if the picture
+   fails to load.) Same for admin-added methods. */
+function paySubIconHTML(m){
+  if(m.id==='cod')
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+      +'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>'
+      +'<path d="M6 9.5h.01M18 14.5h.01" stroke-linecap="round" stroke-width="2.4"/></svg>';
+  if(m.id==='card')
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+      +'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4" stroke-linecap="round"/></svg>';
+  if(m.id==='qr') return qrIconSVG();
+  if(m.id==='bkash') return 'b';
+  return esc(String(m.name||'?').trim().charAt(0).toUpperCase()||'?');
+}
+function paySubKind(m){
+  return m.cls||(/^custom-/.test(m.id||'')?'custom':(m.id||'custom'));
+}
+function paySubInnerHTML(m){
+  return m.image
+    ? '<span class="pay-sub-icon" aria-hidden="true"><img class="pay-sub-img" src="'+esc(m.image)+'" alt=""'
+      +' onerror="var b=this.closest(\'.pay-sub\');this.parentElement.remove();'
+      +'b.classList.remove(\'has-img\');b.querySelector(\'.pay-sub-name\').hidden=false"></span>'
+      +'<span class="pay-sub-name" hidden>'+esc(m.name)+'</span>'
+    : '<span class="pay-sub-icon" aria-hidden="true">'+paySubIconHTML(m)+'</span>'
+      +'<span class="pay-sub-name">'+esc(m.name)+'</span>';
+}
 function payPillHTML(m,active,attr){
-  var inner=m.image
-    ? '<img class="pay-sub-img" src="'+esc(m.image)+'" alt="'+esc(m.name)+'"'
-      +' onerror="this.nextElementSibling.hidden=false;this.remove()">'
-      +'<span hidden>'+esc(m.name)+'</span>'
-    : esc(m.name);
-  return '<button type="button" class="pay-sub'+(active?' active':'')+'" '+attr+'="'+m.id+'"'
+  var cls='pay-sub pay-sub--'+paySubKind(m)+(m.image?' has-img':'')+(active?' active':'');
+  return '<button type="button" class="'+cls+'" '+attr+'="'+m.id+'"'
     +' role="radio" aria-checked="'+active+'" aria-pressed="'+active+'"'
     +' aria-label="'+esc(m.name)+'" title="'+esc(m.name)+'">'
-    +'<span class="radio-dot"></span>'+inner+'</button>';
+    +paySubInnerHTML(m)
+    +'<span class="pay-sub-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"'
+    +' stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'
+    +'<path d="M4.5 12.5l5 5L19.5 7"/></svg></span></button>';
+}
+/* Minimized list: one bar with the chosen method + a chevron.
+   Tapping it opens the full list; choosing a method closes it. */
+function payCollapsedHTML(m,attr,label,extraCls){
+  var cls='pay-sub pay-sub--'+paySubKind(m)+(m.image?' has-img':'')
+    +' active pay-collapsed'+(extraCls?' '+extraCls:'');
+  return '<button type="button" class="'+cls+'" '+attr
+    +' aria-expanded="false" aria-haspopup="true"'
+    +' aria-label="'+esc(m.name)+' — '+esc(label)+'" title="'+esc(label)+'">'
+    +paySubInnerHTML(m)
+    +'<span class="pay-sub-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"'
+    +' stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+    +'<path d="M5 9.5l7 7 7-7"/></svg></span></button>';
 }
 /* Advance delivery charge channels: the payment methods given in
    the admin panel for the advance — built-in methods switched ON
@@ -4756,18 +4843,20 @@ function selectedAdvanceChannel(){
 function payDetailHTML(m){
   var total=orderTotal(), advance=advanceAmount();
   if(m.id==='cod'){
-    /* Advance delivery charge system on (admin): suggest the
-       payment methods given there as selectable pills — picture
-       only when one is set, name otherwise. */
+    /* Advance delivery charge system on (admin): the channels
+       given there, minimized to the chosen one — tap to open the
+       list, choose to close it. Picture only when one is set. */
     var channels=advanceChannels(), sel=selectedAdvanceChannel();
-    var pills=channels.length
-      ? '<div class="pay-subs advance-subs" role="radiogroup" aria-label="Advance payment method">'
-        +channels.map(function(c){return payPillHTML(c,!!sel&&c.id===sel.id,'data-advance-pay');}).join('')
-        +'</div>' : '';
+    var pills=!channels.length||!sel ? ''
+      : (channels.length>1&&!advanceListOpen)
+        ? payCollapsedHTML(sel,'data-advance-toggle','change advance payment method','advance-collapsed')
+        : '<div class="pay-subs advance-subs" role="radiogroup" aria-label="Advance payment method">'
+          +channels.map(function(c){return payPillHTML(c,c.id===sel.id,'data-advance-pay');}).join('')
+          +'</div>';
     if(advance>0){
-      /* TrxID + sender number stay mandatory before ordering. */
-      var note=String(sPick('advanceDeliveryText')||'').trim();
-      if(note==='Please send the delivery charge in advance (bKash / Nagad / Rocket / QR), then enter the Transaction ID and your sender number. Pay the rest when you receive the product.') note='';
+      /* TrxID + sender number stay mandatory before ordering.
+         No instruction paragraph here — removed at the owner's
+         request; the split box + method cards say it all. */
       var detail=(sel&&sel.number)
         ? payNumberHTML(sel.name,sel.number,advance,sel.qr,true)
         : (sel&&sel.qr)
@@ -4777,7 +4866,6 @@ function payDetailHTML(m){
       return '<div class="advance-box"><div class="advance-split">'
         +'<div><span>Pay now (delivery charge)</span><strong>'+tk(advance)+'</strong></div>'
         +'<div><span>On delivery</span><strong>'+tk(total-advance)+'</strong></div></div></div>'
-        +(note?'<p class="advance-required-note">'+esc(note)+'</p>':'')
         +pills+detail+trxFieldsHTML(sel?sel.name:'payment',false);
     }
     /* District not chosen yet: still suggest the methods. */
@@ -4852,13 +4940,17 @@ function renderCheckout(){
   }).join('');
   var deliveryInfo=byDistrict?'':freeDeliveryHTML();
   if(!chargeOnly&&note) deliveryInfo+='<div class="delivery-note"><b>Delivery note:</b> '+esc(note)+'</div>';
-  /* Methods are sub-buttons (pills); the selected one's detail —
-     number, QR icon, TrxID fields — opens in the panel below them. */
+  /* Method list stays minimized — only the chosen method's bar
+     shows; tap it to open the list, choose one to close it. The
+     chosen one's detail (number, QR icon, TrxID fields) opens in
+     the panel below. */
   var activeMethod=methods.find(function(m){return m.id===checkout.pay;})||methods[0];
   var payHTML=methods.length
-    ? '<div class="pay-subs" role="radiogroup" aria-label="Payment method">'
-      + methods.map(function(m){ return payPillHTML(m,checkout.pay===m.id,'data-pay'); }).join('')
-      + '</div>'
+    ? ((methods.length>1&&!payListOpen&&activeMethod)
+        ? payCollapsedHTML(activeMethod,'data-pay-toggle','change payment method')
+        : '<div class="pay-subs" role="radiogroup" aria-label="Payment method">'
+          + methods.map(function(m){ return payPillHTML(m,checkout.pay===m.id,'data-pay'); }).join('')
+          + '</div>')
       + (activeMethod&&payDetailHTML(activeMethod)
           ? '<div class="pay-detail pay-detail-panel" data-pay-card="'+activeMethod.id+'">'+payDetailHTML(activeMethod)+'</div>' : '')
     : '<div class="placeholder-warn">No payment method — WhatsApp: <b>'+esc(state.settings.whatsapp||'')+'</b></div>';
@@ -6361,13 +6453,25 @@ document.addEventListener('click',function(e){
   if(zone&&checkout.zone!==zone.dataset.zone){
     var keep=keepCheckoutInputs(); checkout.zone=zone.dataset.zone; renderCheckout(); restoreCheckoutInputs(keep); return;
   }
+  /* Minimized payment lists: tap the chosen method's bar to open
+     the list; choosing a method minimizes it again. */
+  var payToggle=t.closest('[data-pay-toggle]');
+  if(payToggle){
+    var keepT=keepCheckoutInputs(); payListOpen=!payListOpen; renderCheckout(); restoreCheckoutInputs(keepT); return;
+  }
+  var advToggle=t.closest('[data-advance-toggle]');
+  if(advToggle){
+    var keepT2=keepCheckoutInputs(); advanceListOpen=!advanceListOpen; renderCheckout(); restoreCheckoutInputs(keepT2); return;
+  }
   var pay=t.closest('[data-pay]');
-  if(pay&&checkout.pay!==pay.dataset.pay){
-    var keep2=keepCheckoutInputs(); checkout.pay=pay.dataset.pay; renderCheckout(); restoreCheckoutInputs(keep2); return;
+  if(pay){
+    var keep2=keepCheckoutInputs(); checkout.pay=pay.dataset.pay; payListOpen=false;
+    renderCheckout(); restoreCheckoutInputs(keep2); return;
   }
   var advPay=t.closest('[data-advance-pay]');
-  if(advPay&&checkout.advancePay!==advPay.dataset.advancePay){
-    var keep3=keepCheckoutInputs(); checkout.advancePay=advPay.dataset.advancePay; renderCheckout(); restoreCheckoutInputs(keep3); return;
+  if(advPay){
+    var keep3=keepCheckoutInputs(); checkout.advancePay=advPay.dataset.advancePay; advanceListOpen=false;
+    renderCheckout(); restoreCheckoutInputs(keep3); return;
   }
   var qs=t.closest('[data-qsize]');
   if(qs&&quickState){ var qp=productById(quickState.id);
@@ -6389,6 +6493,7 @@ function restoreCheckoutInputs(keep){
 $('goCheckout').onclick=function(){
   if(!state.cart.length) return;
   checkout={zone:checkout.zone||'inside',pay:'cod',district:checkout.district||'',advancePay:checkout.advancePay||'',couponCode:checkout.couponCode||''};
+  payListOpen=false; advanceListOpen=false;
   goTo('#/checkout');
 };
 $('wishToBag').onclick=function(){
@@ -8350,7 +8455,9 @@ function siteAdList(){
     var button=String(c.buttonText||c.button||c.cta||'').trim();
     var buttonLink=adLinkClean(c.buttonLink||c.ctaLink||'');
     var hotspots=adHotspotList(c);
-    if(image||title||text||button||hotspots.length)
+    /* An ad with only invisible links has nothing to show — it
+       would open an empty card over a blurred site, so skip it. */
+    if(image||title||text||button)
       list.push({image:image,title:title,text:text,link:link,button:button,
         buttonLink:buttonLink,hotspots:hotspots});
   }
@@ -8465,6 +8572,35 @@ function closeSiteAd(){
   document.documentElement.classList.remove('ad-open');
   document.body.classList.remove('ad-open');
 }
+/* A picture that fails to load must not leave an empty card over
+   a blurred site: drop that slide (or just its picture when the
+   slide still has words), and close the popup if nothing is left. */
+function siteAdDropBroken(img){
+  var slide=img.closest?img.closest('.site-ad-slide'):null;
+  if(!slide||!$('siteAd')) return;
+  var media=img.closest('.site-ad-media');
+  if(slide.querySelector('.site-ad-body')){
+    if(media) media.remove();
+    return;
+  }
+  slide.remove();
+  var left=document.querySelectorAll('.site-ad-slide').length;
+  siteAdCount=left;
+  if(!left){ closeSiteAd(); return; }
+  if(left<2){
+    ['siteAdPrev','siteAdNext'].forEach(function(id){ var el=$(id); if(el) el.remove(); });
+    var dots=document.querySelector('.site-ad-dots'); if(dots) dots.remove();
+    var card=document.querySelector('.site-ad-card');
+    if(card) card.classList.remove('has-dots');
+    clearInterval(siteAdTimer); siteAdTimer=null;
+  }else{
+    var dotsEl=document.querySelector('.site-ad-dots');
+    if(dotsEl){
+      while(dotsEl.children.length>left) dotsEl.lastElementChild.remove();
+    }
+  }
+  siteAdGo(0);
+}
 function maybeShowSiteAds(delay){
   if(siteAdShown||currentRoute==='checkout') return;
   var ads=siteAdList();
@@ -8503,6 +8639,17 @@ function maybeShowSiteAds(delay){
     document.body.appendChild(wrap);
     document.documentElement.classList.add('ad-open');
     document.body.classList.add('ad-open');
+    wrap.querySelectorAll('.site-ad-media img').forEach(function(img){
+      img.addEventListener('error',function(){ siteAdDropBroken(img); });
+      if(img.complete&&img.naturalWidth===0) siteAdDropBroken(img);
+    });
+    /* Last guard: if the card somehow ends up invisible, take the
+       blur away instead of leaving the site stuck behind it. */
+    setTimeout(function(){
+      var card=wrap.querySelector('.site-ad-card');
+      if(document.body.contains(wrap)&&(!card||card.offsetHeight<60)) closeSiteAd();
+    },6000);
+    if(!$('siteAd')) return; /* every picture was broken */
     $('siteAdClose').onclick=closeSiteAd;
     wrap.addEventListener('click',function(e){ if(e.target===wrap) closeSiteAd(); });
     wrap.querySelectorAll('[data-ad-link]').forEach(function(a){
@@ -8545,7 +8692,7 @@ function maybeShowSiteAds(delay){
       if(Math.abs(dx)>10) siteAdSwipedAt=Date.now();
       if(ads.length>1&&Math.abs(dx)>42){ siteAdGo(siteAdIndex+(dx<0?1:-1)); siteAdAuto(); }
     },{passive:true});
-    if(ads.length>1){
+    if(ads.length>1&&$('siteAdPrev')&&$('siteAdNext')){
       $('siteAdPrev').onclick=function(){ siteAdGo(siteAdIndex-1); siteAdAuto(); };
       $('siteAdNext').onclick=function(){ siteAdGo(siteAdIndex+1); siteAdAuto(); };
       wrap.querySelectorAll('[data-ad-dot]').forEach(function(d){
