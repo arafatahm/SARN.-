@@ -1019,8 +1019,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0!import
   .hero-art.has-img .hero-index{bottom:24px}
 }
 /* Admin logo image at the top of the website (header brand):
-   the uploaded logo (settings.logoImage) sits beside the store
-   name — both stay, the logo never replaces the name. */
+   only the uploaded logo (settings.logoImage) shows, with no
+   store-name text beside it. */
 .brand{display:inline-flex;align-items:center;gap:10px;min-width:0}
 .brand-logo-img{height:40px;width:auto;max-width:110px;object-fit:contain;display:block;flex:none}
 .brand-name{white-space:nowrap}
@@ -5989,12 +5989,11 @@ function positionHeroHotspots(){
   window.addEventListener('resize',positionHeroHotspots);
   if(window.ResizeObserver){ var art=$('heroArt'); if(art) new ResizeObserver(positionHeroHotspots).observe(art); }
 })();
-/* Header logo at the top of the website: the logo image uploaded
-   in the admin panel (settings.logoImage, synced via Firebase)
-   shows beside the store name (settings.logoText) — both stay,
-   the logo never replaces the name. With no image uploaded the
-   name shows alone, and a broken image simply drops out,
-   leaving the name. */
+/* Header logo at the top of the website: only the logo image
+   uploaded in the admin panel (settings.logoImage, synced via
+   Firebase) shows — no store-name text beside it. With no image
+   uploaded (or a broken image) the name shows alone instead, so
+   the header is never empty. */
 function renderBrandLogo(){
   var el=$('brandName'); if(!el) return;
   var s=state.settings||{};
@@ -6002,33 +6001,36 @@ function renderBrandLogo(){
   var src=String(s.logoImage||'').trim();
   var hasLogo=!!(src && /^(data:image\/|https?:\/\/|assets\/)/i.test(src));
   el.setAttribute('aria-label',text+' — Store home');
-  var nameEl=el.querySelector('.brand-name');
   var current=el.querySelector('img.brand-logo-img');
-  if(hasLogo && current && nameEl && el.dataset.logoSrc===src){
-    nameEl.textContent=text;
+  if(hasLogo && current && el.dataset.logoSrc===src){
     el.classList.add('has-logo');
     return;
   }
   el.dataset.logoSrc=hasLogo?src:'';
   el.textContent='';
   el.classList.toggle('has-logo',hasLogo);
+  function showName(){
+    var name=document.createElement('span');
+    name.className='brand-name';
+    name.textContent=text;
+    el.appendChild(name);
+  }
   if(hasLogo){
     var img=document.createElement('img');
     img.className='brand-logo-img';
-    img.alt='';
+    img.alt=text;
     img.onerror=function(){
       if(el.dataset.logoSrc!==src) return;
       el.dataset.logoSrc='';
       el.classList.remove('has-logo');
       if(img.parentNode) img.parentNode.removeChild(img);
+      if(!el.querySelector('.brand-name')) showName();
     };
     img.src=src;
     el.appendChild(img);
+  }else{
+    showName();
   }
-  var name=document.createElement('span');
-  name.className='brand-name';
-  name.textContent=text;
-  el.appendChild(name);
 }
 function applyContent(){
   var s=state.settings, c=s.content||defaultContent();
