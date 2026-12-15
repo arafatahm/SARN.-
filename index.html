@@ -1714,7 +1714,7 @@ a.site-ad-media{cursor:pointer}
    replies from the admin panel appear in the same thread.
    settings.liveChatOn 'hide' switches the whole widget off. */
 .live-chat{position:fixed;right:18px;z-index:65;
-  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  bottom:calc(18px + var(--chat-kb,0px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   display:flex;flex-direction:column;align-items:flex-end;gap:12px;
   transition:opacity .25s var(--ease),transform .25s var(--ease)}
 body.menu-open .live-chat,body.ad-open .live-chat{opacity:0;pointer-events:none;transform:translateY(10px)}
@@ -1725,7 +1725,7 @@ body.chat-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var
   letter-spacing:0;vertical-align:2px;animation:sarnPop .45s var(--ease) both}
 .chat-menu-badge[hidden]{display:none}
 .live-chat-panel{width:min(384px,calc(100vw - 24px));
-  height:min(580px,calc(100dvh - 36px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));
+  height:min(580px,calc(var(--chat-vh,100dvh) - 36px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));
   display:flex;flex-direction:column;overflow:hidden;border-radius:24px;
   background:rgba(250,249,245,.94);
   backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);
@@ -1753,7 +1753,7 @@ body.chat-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var
   background:transparent;color:#fff;font-size:19px;line-height:1;display:grid;place-items:center;
   transition:transform .25s var(--ease),background .25s}
 .live-chat-close:hover{background:rgba(255,255,255,.14);transform:rotate(90deg)}
-.live-chat-body{flex:1;overflow-y:auto;overscroll-behavior:contain;
+.live-chat-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;padding:16px 14px 8px;display:flex;flex-direction:column;gap:8px;
   scroll-behavior:smooth}
 .chat-day{align-self:center;margin:6px 0 2px;padding:5px 12px;border-radius:999px;
@@ -1873,8 +1873,20 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
 .chat-away-btn:hover{transform:translateY(-1px)}
 .chat-away-btn:active{transform:scale(.95)}
 @media(max-width:640px){
-  .live-chat{right:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .live-chat-panel{height:min(560px,calc(100dvh - 28px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))))}
+  /* Floating card, not a full page: even margins on every side and
+     the site header stays visible above it. Height follows the
+     visible viewport (--chat-vh), so the on-screen keyboard
+     shrinks the card instead of covering the message box. */
+  .live-chat{left:10px;right:10px;align-items:stretch;
+    bottom:calc(10px + var(--chat-kb,0px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .live-chat-panel{width:100%;border-radius:22px;
+    height:min(540px,calc(var(--chat-vh,100dvh) - 118px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))))}
+  .live-chat-head{padding:13px 16px}
+  .live-chat-ava{width:38px;height:38px}
+  .live-chat-close{width:36px;height:36px}
+  .live-chat-form{padding:10px 12px;
+    padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) * .35)}
+  .live-chat-send,.live-chat-attach{width:44px;height:44px}
 }
 @media (prefers-reduced-motion: reduce){
   .live-chat,
@@ -6854,7 +6866,7 @@ function maybeAiReply(){
         unreadAdmin:true,unreadForAdmin:true,
         unreadCustomer:!chatOpen,unreadForCustomer:!chatOpen,
         status:'open',updatedAt:now
-      }).then(function(){
+      },true).then(function(){
         chatDocExists=true;
         chatMessages=clean.map(normalizeChatMessage).filter(Boolean)
           .concat(chatMessages.filter(function(m){ return m.failed; }));
@@ -6965,33 +6977,60 @@ function renderLiveChat(forceScroll){
   if(forceScroll||nearBottom||firstRender) body.scrollTop=body.scrollHeight;
 }
 /* Read the thread document. Resolves {exists, data}; 404 = the
-   customer has never messaged yet. */
+   customer has never messaged yet. A 403 on a thread that does
+   not exist yet means the same thing: the published rules check
+   resource.data.uid, and a missing document has no resource, so
+   Firestore denies the read instead of answering 404. Treating
+   that 403 as "no thread yet" is what lets the first message
+   create the thread; callers that already know the thread
+   exists still treat a denied read as an error. */
 function fetchChatDoc(uid){
   return fsFetch(chatDocUrl(uid)).then(function(r){
     if(r.status===404) return {exists:false,data:{}};
+    if(r.status===403) return {exists:false,denied:true,data:{}};
     if(!r.ok) throw new Error('Firestore '+r.status);
     return r.json().then(function(doc){
       return {exists:true,data:doc&&doc.fields?fsFields(doc.fields):{}};
     });
   });
 }
-function patchChatDoc(uid,fields){
-  var mask=Object.keys(fields).map(function(k){
-    return 'updateMask.fieldPaths='+encodeURIComponent(k);
-  }).join('&');
-  return fsFetch(chatDocUrl(uid)+'&'+mask,{
-    method:'PATCH',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({fields:fsEncode(fields).mapValue.fields})
+/* Write the thread. A brand-new thread is created with POST
+   (documentId = uid) so the rules' `allow create` — which checks
+   the uid inside the document — is the rule that decides; a
+   PATCH insert would be judged as an update of a document that
+   has no resource yet and denied. Existing threads PATCH only
+   the changed fields. */
+function patchChatDoc(uid,fields,exists){
+  var body=JSON.stringify({fields:fsEncode(fields).mapValue.fields});
+  function patch(){
+    var mask=Object.keys(fields).map(function(k){
+      return 'updateMask.fieldPaths='+encodeURIComponent(k);
+    }).join('&');
+    return fsFetch(chatDocUrl(uid)+'&'+mask,{
+      method:'PATCH',headers:{'Content-Type':'application/json'},body:body
+    }).then(function(r){
+      if(!r.ok) throw new Error('Firestore '+r.status);
+      return true;
+    });
+  }
+  if(exists) return patch();
+  var cfg=firebaseConfig();
+  var createUrl='https://firestore.googleapis.com/v1/projects/'
+    +encodeURIComponent(cfg.projectId)
+    +'/databases/(default)/documents/'+encodeURIComponent(cfg.chatsCollection)
+    +'?documentId='+encodeURIComponent(uid)+'&key='+encodeURIComponent(cfg.apiKey);
+  return fsFetch(createUrl,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:body
   }).then(function(r){
-    if(!r.ok) throw new Error('Firestore '+r.status);
-    return true;
+    if(r.ok) return true;
+    return patch(); /* thread already there (409): update it instead */
   });
 }
 function markChatRead(){
   if(!currentUser||!chatDocExists||chatUnread<=0) return;
   var uid=currentUser.uid;
   chatUnread=0; updateChatBadges(false);
-  patchChatDoc(uid,{unreadCustomer:false,unreadForCustomer:false})
+  patchChatDoc(uid,{unreadCustomer:false,unreadForCustomer:false},true)
     .catch(function(){ /* badge re-syncs on the next poll */ });
 }
 function fetchChat(force){
@@ -7003,6 +7042,9 @@ function fetchChat(force){
   renderLiveChat(false);
   return fetchChatDoc(uid).then(function(res){
     if(!currentUser||currentUser.uid!==uid) return; /* account changed mid-fetch */
+    /* Denied read of a thread we know exists is a real error;
+       denied read with no thread yet is just a new customer. */
+    if(res.denied&&chatDocExists) throw new Error('Firestore 403');
     chatDocExists=res.exists;
     var remote=(Array.isArray(res.data.messages)?res.data.messages:[])
       .map(normalizeChatMessage).filter(Boolean);
@@ -7143,6 +7185,7 @@ function sendChatMessage(text,image){
      ago stays in the thread instead of being overwritten. */
   fetchChatDoc(uid).then(function(res){
     if(!currentUser||currentUser.uid!==uid) throw new Error('account-changed');
+    if(res.denied&&chatDocExists) throw new Error('Firestore 403');
     var existing=(Array.isArray(res.data.messages)?res.data.messages:[])
       .map(normalizeChatMessage).filter(Boolean);
     var clean=existing.map(function(m){ return m._raw; });
@@ -7168,7 +7211,7 @@ function sendChatMessage(text,image){
       status:'open',source:'sarn-customer-website',
       createdAt:res.data.createdAt||now,updatedAt:now
     };
-    return patchChatDoc(uid,fields).then(function(){
+    return patchChatDoc(uid,fields,res.exists).then(function(){
       chatDocExists=true;
       chatMessages=clean.map(normalizeChatMessage).filter(Boolean)
         .concat(chatMessages.filter(function(m){ return m.failed&&m.id!==msg.id; }));
@@ -7187,8 +7230,19 @@ function sendChatMessage(text,image){
     maybeAiReply(); /* starts the one-minute AI fallback timer */
   });
 }
+/* Keep the floating panel inside the visible viewport: track the
+   visual viewport so the on-screen keyboard lifts/shrinks the card
+   instead of hiding the message box behind it. */
+function syncChatViewport(){
+  var vv=window.visualViewport, root=document.documentElement;
+  if(!vv||!root) return;
+  root.style.setProperty('--chat-vh',Math.round(vv.height)+'px');
+  var kb=Math.max(0,Math.round(window.innerHeight-(vv.height+vv.offsetTop)));
+  root.style.setProperty('--chat-kb',kb+'px');
+}
 function openLiveChat(){
   if(!liveChatEnabled()) return;
+  syncChatViewport();
   chatOpen=true;
   document.body.classList.add('chat-open');
   var wrap=$('liveChat'), panel=$('liveChatPanel');
@@ -7238,6 +7292,14 @@ function initLiveChat(){
   renderLiveChat(false);
   if(chatWired) return;
   chatWired=true;
+  syncChatViewport();
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',syncChatViewport);
+    window.visualViewport.addEventListener('scroll',syncChatViewport);
+  }
+  window.addEventListener('orientationchange',function(){
+    setTimeout(syncChatViewport,120);
+  });
   var panel=$('liveChatPanel'), body=$('liveChatBody');
   var closeBtn=$('liveChatClose');
   if(closeBtn) closeBtn.addEventListener('click',function(){ closeLiveChat(true); });
@@ -7305,6 +7367,12 @@ function initLiveChat(){
     sendChatMessage(text,photo);
   });
   if(input){
+    input.addEventListener('focus',function(){
+      setTimeout(function(){
+        syncChatViewport();
+        if(body) body.scrollTop=body.scrollHeight;
+      },350);
+    });
     input.addEventListener('input',chatInputGrow);
     input.addEventListener('paste',function(e){
       var items=e.clipboardData&&e.clipboardData.items;
