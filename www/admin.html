@@ -1538,7 +1538,7 @@ function announceNewOrders(list){
   showOrderToast(title, sub + ' — দেখতে চাপুন');
   /* Visible page already gets sound + toast; the browser
      notification is for when this tab is in the background. */
-  if(document.hidden) browserNotify(title, sub);
+  browserNotify(title, sub);
 }
 /* Called by the Firestore orders fetch with every fetched id and the
    orders that were not in local state yet. */
