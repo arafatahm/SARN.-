@@ -616,6 +616,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 4% 32px;font-size:9.5px;letter-s
 .bn-sub{display:block;font-size:11px;color:#888;margin-top:3px;letter-spacing:0;text-transform:none;line-height:1.6}
 .steps{font-size:13px;line-height:2;color:#333;padding-left:22px;margin:0 0 18px}
 .steps code{background:#f0f0ec;border:1px solid #e2e2da;border-radius:6px;padding:1px 7px;font-size:12px;word-break:break-all}
+.rules-del{margin-left:8px}
 .rules-box{background:#090909;color:#d8f3dc;border-radius:14px;padding:18px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin:0 0 14px}
 .fb-status{border-radius:14px;padding:16px 18px;font-size:13px;line-height:1.9;margin-bottom:18px;border:1px solid #ddd;background:#fafafa}
 .fb-status.ok{border-color:#9fc6a8;background:#eff7f1;color:#1e6b34}
@@ -1367,7 +1368,7 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
         <p class="sub" id="subscriberStatus"></p>
         <div id="subscriberList"></div>
       </div>
-      <div class="panel">
+      <div class="panel" data-rules-panel="subscribers">
         <h3>Firestore Rules</h3>
         <p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন:</p>
         <pre class="rules-box" id="subscriberRules">match /subscribers/{doc} {
@@ -1376,6 +1377,7 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
   allow update: if false;
 }</pre>
         <button class="btn ghost small" id="copyRulesBtn" type="button">Copy rules</button>
+        <button class="btn danger small rules-del" type="button" data-rules-hide="subscribers">মুছুন</button>
       </div>
     </section>
 
@@ -1410,7 +1412,7 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
           </div>
         </div>
       </div>
-      <div class="panel" style="margin-top:10px">
+      <div class="panel" style="margin-top:10px" data-rules-panel="chats">
         <h3>Firestore Rules</h3>
         <p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন। YOUR-ADMIN-EMAIL-এর জায়গায় আপনার Admin login-এর email বসান:</p>
         <pre class="rules-box" id="chatRules">match /chats/{doc} {
@@ -1423,6 +1425,7 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
     &amp;&amp; request.auth.token.email == 'YOUR-ADMIN-EMAIL';
 }</pre>
         <button class="btn ghost small" id="copyChatRulesBtn" type="button">Copy rules</button>
+        <button class="btn danger small rules-del" type="button" data-rules-hide="chats">মুছুন</button>
       </div>
     </section>
 
@@ -2684,6 +2687,40 @@ function toast(msg){
   var t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
 }
+
+/* Firestore Rules helper panels: once the snippet is published in
+   Firebase it is only clutter, so each one has a মুছুন button. The
+   choice is kept on this device; hidden ones can be brought back
+   from the Firebase section. */
+var HIDDEN_RULES_KEY = 'sarn-admin-hidden-rules';
+function hiddenRules(){
+  try{ return JSON.parse(localStorage.getItem(HIDDEN_RULES_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+function rulesHidden(key){ return hiddenRules().indexOf(key) !== -1; }
+function rulesHideBtn(key){
+  return '<button class="btn danger small rules-del" type="button" data-rules-hide="'
+    + key + '">মুছুন</button>';
+}
+function applyHiddenRules(){
+  var hidden = hiddenRules();
+  document.querySelectorAll('[data-rules-panel]').forEach(function(el){
+    el.style.display =
+      hidden.indexOf(el.getAttribute('data-rules-panel')) !== -1 ? 'none' : '';
+  });
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest ? e.target.closest('[data-rules-hide]') : null;
+  if(!btn) return;
+  var key = btn.getAttribute('data-rules-hide');
+  var hidden = hiddenRules();
+  if(hidden.indexOf(key) === -1) hidden.push(key);
+  try{ localStorage.setItem(HIDDEN_RULES_KEY, JSON.stringify(hidden)); }catch(err){}
+  applyHiddenRules();
+  var wrap = $('restoreRulesWrap');
+  if(wrap) wrap.style.display = '';
+  toast('Rules লেখা সরানো হয়েছে');
+});
 
 /* ---------- new-order alerts ----------
    Firestore orders are polled while the admin is unlocked and logged
@@ -10443,9 +10480,16 @@ function renderFirebase(){
     + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">'
     + '<button class="btn" type="button" id="pushEnableBtn">Notification চালু করুন</button>'
     + '</div>'
-    + '<p class="sub">Firestore Rules-এ এই অংশটা যোগ করে Publish করুন:</p>'
-    + '<pre class="rules-box" id="pushRules">match /adminTokens/{doc} {\n  allow read, write: if request.auth != null;\n}</pre>'
-    + '<button class="btn ghost small" type="button" id="copyPushRulesBtn">Copy rules</button>'
+    + (rulesHidden('push') ? '' :
+        '<div data-rules-panel="push">'
+        + '<p class="sub">Firestore Rules-এ এই অংশটা যোগ করে Publish করুন:</p>'
+        + '<pre class="rules-box" id="pushRules">match /adminTokens/{doc} {\n  allow read, write: if request.auth != null;\n}</pre>'
+        + '<button class="btn ghost small" type="button" id="copyPushRulesBtn">Copy rules</button>'
+        + rulesHideBtn('push')
+        + '</div>')
+    + '<div id="restoreRulesWrap" style="margin-top:14px'
+    + (hiddenRules().length ? '' : ';display:none') + '">'
+    + '<button class="btn ghost small" type="button" id="restoreRulesBtn">লুকানো Rules লেখা আবার দেখান</button></div>'
     + '</div>';
 
   $('saveFbBtn').addEventListener('click', function(){
@@ -10472,8 +10516,19 @@ function renderFirebase(){
   $('pushFbBtn').addEventListener('click', function(){ collectSettings(); pushToFirebase(true); });
   $('pullFbBtn').addEventListener('click', function(){ collectSettings(); pullFromFirebase(); });
   $('pushEnableBtn').addEventListener('click', function(){ initPushNotifications(true); });
-  $('copyPushRulesBtn').addEventListener('click', function(){
+  var copyPushRules = $('copyPushRulesBtn');
+  if(copyPushRules) copyPushRules.addEventListener('click', function(){
     copyText($('pushRules').textContent.trim(), 'Rules copy হয়েছে');
+  });
+  var restoreRules = $('restoreRulesBtn');
+  if(restoreRules) restoreRules.addEventListener('click', function(){
+    try{ localStorage.removeItem(HIDDEN_RULES_KEY); }catch(e){}
+    renderFirebase();
+    if(typeof renderPushNotify === 'function') renderPushNotify();
+    if(typeof renderEmailOffer === 'function') renderEmailOffer();
+    if(typeof renderReviews === 'function') renderReviews();
+    applyHiddenRules();
+    toast('Rules লেখা আবার দেখানো হচ্ছে');
   });
 }
 /* ---------- push notifications (closed-app order alerts) ----------
@@ -10872,15 +10927,17 @@ function renderReviews(){
         }).join('')
         : '<p class="empty">এখনো কোনো রিভিউ নেই। ওয়েবসাইটে কেউ রিভিউ দিলে এখানে আসবে — ছবিসহ দিলে ছবিও দেখাবে।</p>')
       + '</div>'
-    + '<div class="panel"><h3>Firestore Rules</h3>'
-      + '<p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন:</p>'
-      + '<pre class="rules-box" id="reviewRules">match /reviews/{doc} {\n'
-      + '  allow create: if true;\n'
-      + '  allow read: if resource.data.status == \'approved\'\n'
-      + '              || request.auth != null;\n'
-      + '  allow update, delete: if request.auth != null;\n}</pre>'
-      + '<button class="btn ghost small" type="button" id="copyReviewRulesBtn">Copy rules</button>'
-      + '</div>';
+    + (rulesHidden('reviews') ? '' :
+        '<div class="panel" data-rules-panel="reviews"><h3>Firestore Rules</h3>'
+        + '<p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন:</p>'
+        + '<pre class="rules-box" id="reviewRules">match /reviews/{doc} {\n'
+        + '  allow create: if true;\n'
+        + '  allow read: if resource.data.status == \'approved\'\n'
+        + '              || request.auth != null;\n'
+        + '  allow update, delete: if request.auth != null;\n}</pre>'
+        + '<button class="btn ghost small" type="button" id="copyReviewRulesBtn">Copy rules</button>'
+        + rulesHideBtn('reviews')
+        + '</div>');
   if(keep.name && $('rvName')) $('rvName').value = keep.name;
   if(keep.text && $('rvText')) $('rvText').value = keep.text;
   if(keep.product && $('rvProduct')) $('rvProduct').value = keep.product;
@@ -11319,6 +11376,7 @@ function renderAll(){
   renderAiChat();
   renderPushNotify();
   renderEmailOffer();
+  applyHiddenRules();
 }
 /* ---------- live chat (Firestore chats collection) ----------
    One document per customer conversation, written by the customer
@@ -12063,13 +12121,15 @@ function renderPushNotify(){
     + (pushCampStatus ? '<p class="chat-status">' + esc(pushCampStatus) + '</p>' : '')
     + campaignHistoryHTML(pushCampaigns, 'title', 'body', 'এখনো কোনো পুশ পাঠানো হয়নি।')
     + '</div>'
-    + '<div class="panel"><h3>Firestore Rules</h3>'
-    + '<p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন। YOUR-ADMIN-EMAIL-এর জায়গায় আপনার Admin login-এর email বসান:</p>'
-    + '<pre class="rules-box" id="pushCampRules">match /pushCampaigns/{doc} {\n'
-    + '  allow read, write: if request.auth != null\n'
-    + "    &amp;&amp; request.auth.token.email == 'YOUR-ADMIN-EMAIL';\n}</pre>"
-    + '<button class="btn ghost small" id="copyPushCampRulesBtn" type="button">Copy rules</button>'
-    + '</div>';
+    + (rulesHidden('pushCampaigns') ? '' :
+        '<div class="panel" data-rules-panel="pushCampaigns"><h3>Firestore Rules</h3>'
+        + '<p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন। YOUR-ADMIN-EMAIL-এর জায়গায় আপনার Admin login-এর email বসান:</p>'
+        + '<pre class="rules-box" id="pushCampRules">match /pushCampaigns/{doc} {\n'
+        + '  allow read, write: if request.auth != null\n'
+        + "    &amp;&amp; request.auth.token.email == 'YOUR-ADMIN-EMAIL';\n}</pre>"
+        + '<button class="btn ghost small" id="copyPushCampRulesBtn" type="button">Copy rules</button>'
+        + rulesHideBtn('pushCampaigns')
+        + '</div>');
   ['pushTitle', 'pushBody', 'pushLink'].forEach(function(id){
     $(id).addEventListener('input', function(){
       pushDraft = {title:$('pushTitle').value, body:$('pushBody').value,
@@ -12107,7 +12167,8 @@ function renderPushNotify(){
       });
     });
   });
-  $('copyPushCampRulesBtn').addEventListener('click', function(){
+  var copyPushCampRules = $('copyPushCampRulesBtn');
+  if(copyPushCampRules) copyPushCampRules.addEventListener('click', function(){
     copyText($('pushCampRules').textContent.trim(), 'Rules copy হয়েছে');
   });
 }
@@ -12152,13 +12213,15 @@ function renderEmailOffer(){
     + (emailCampStatus ? '<p class="chat-status">' + esc(emailCampStatus) + '</p>' : '')
     + campaignHistoryHTML(emailCampaigns, 'subject', 'body', 'এখনো কোনো ইমেইল পাঠানো হয়নি।')
     + '</div>'
-    + '<div class="panel"><h3>Firestore Rules</h3>'
-    + '<p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন। YOUR-ADMIN-EMAIL-এর জায়গায় আপনার Admin login-এর email বসান:</p>'
-    + '<pre class="rules-box" id="emailCampRules">match /emailCampaigns/{doc} {\n'
-    + '  allow read, write: if request.auth != null\n'
-    + "    &amp;&amp; request.auth.token.email == 'YOUR-ADMIN-EMAIL';\n}</pre>"
-    + '<button class="btn ghost small" id="copyEmailCampRulesBtn" type="button">Copy rules</button>'
-    + '</div>';
+    + (rulesHidden('emailCampaigns') ? '' :
+        '<div class="panel" data-rules-panel="emailCampaigns"><h3>Firestore Rules</h3>'
+        + '<p class="sub">Firebase Console → Firestore Database → Rules-এ এই অংশটা যোগ করে Publish করুন। YOUR-ADMIN-EMAIL-এর জায়গায় আপনার Admin login-এর email বসান:</p>'
+        + '<pre class="rules-box" id="emailCampRules">match /emailCampaigns/{doc} {\n'
+        + '  allow read, write: if request.auth != null\n'
+        + "    &amp;&amp; request.auth.token.email == 'YOUR-ADMIN-EMAIL';\n}</pre>"
+        + '<button class="btn ghost small" id="copyEmailCampRulesBtn" type="button">Copy rules</button>'
+        + rulesHideBtn('emailCampaigns')
+        + '</div>');
   function collectTemplate(){
     state.settings.emailOffer.subject = $('emailTplSubject').value;
     state.settings.emailOffer.body = $('emailTplBody').value;
@@ -12213,7 +12276,8 @@ function renderEmailOffer(){
       });
     });
   });
-  $('copyEmailCampRulesBtn').addEventListener('click', function(){
+  var copyEmailCampRules = $('copyEmailCampRulesBtn');
+  if(copyEmailCampRules) copyEmailCampRules.addEventListener('click', function(){
     copyText($('emailCampRules').textContent.trim(), 'Rules copy হয়েছে');
   });
 }
