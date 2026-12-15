@@ -1451,7 +1451,10 @@ table.sg-table tbody tr:hover{background:rgba(9,9,9,.04)}
 </style>
 <style id="sarn-site-ads">
 /* Site-open ads (admin-set offers): one popup, every ad as a slide.
-   Picture, title, text and link are all optional per ad. */
+   Picture, title, text and link are all optional per ad. An ad's
+   link is invisible and covers the whole card — tap anywhere on
+   the card to follow it. Extra invisible links (hotspots) can sit
+   on any part of the picture, each with its own link. */
 html.ad-open,body.ad-open{overflow:hidden;overscroll-behavior:none}
 .site-ad{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
   padding:18px;background:rgba(8,8,8,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
@@ -1467,12 +1470,26 @@ html.ad-open,body.ad-open{overflow:hidden;overscroll-behavior:none}
 .site-ad-close:active{transform:scale(.9) rotate(90deg)}
 .site-ad-viewport{overflow:hidden}
 .site-ad-track{display:flex;transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.site-ad-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column}
-.site-ad-media{display:block;overflow:hidden;background:#111}
+.site-ad-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;position:relative}
+.site-ad-media{display:block;overflow:hidden;background:#111;position:relative}
 .site-ad-media img{width:100%;height:auto;max-height:62dvh;object-fit:cover;display:block}
 .site-ad-slide.active .site-ad-media img{animation:sarnAdZoom 6s ease both}
 @keyframes sarnAdZoom{from{transform:scale(1.07)}to{transform:scale(1)}}
-a.site-ad-media{cursor:pointer}
+/* Invisible links: the card-wide cover (the ad's own link) and any
+   hotspot links placed on the picture. Nothing is drawn — no
+   dots, borders or shading — only the tap area is there. The
+   close / arrow / dot controls sit above them and keep working,
+   and a visible button stays tappable above the cover. */
+.site-ad-cover{position:absolute;inset:0;z-index:1;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.site-ad-hotspot{position:absolute;z-index:2;cursor:pointer;pointer-events:auto;
+  background:transparent;border:0;-webkit-tap-highlight-color:transparent}
+.site-ad-slide.has-link{cursor:pointer}
+.site-ad-slide.has-link .site-ad-media,
+.site-ad-slide.has-link .site-ad-body{pointer-events:none}
+.site-ad-slide.has-link .site-ad-body .btn{pointer-events:auto;position:relative;z-index:2}
+.site-ad-cover:focus-visible,.site-ad-hotspot:focus-visible{
+  outline:2px solid #090909;outline-offset:-2px}
 .site-ad-body{padding:22px 24px 24px;text-align:center}
 .site-ad-body h3{margin:0;font-size:24px;letter-spacing:-.5px;line-height:1.2}
 .site-ad-body p{margin:9px 0 0;font-size:14px;line-height:1.75;color:#55534c}
@@ -1487,17 +1504,38 @@ a.site-ad-media{cursor:pointer}
 .site-ad-arrow:hover{background:#090909}
 .site-ad-arrow:active{transform:translateY(-50%) scale(.9)}
 .site-ad-prev{left:12px}.site-ad-next{right:12px}
-.site-ad-dots{position:absolute;left:0;right:0;bottom:14px;z-index:5;display:flex;gap:7px;
-  justify-content:center;pointer-events:none}
-.site-ad-dots button{pointer-events:auto;width:8px;height:8px;padding:0;border:0;border-radius:999px;
-  background:rgba(9,9,9,.28);cursor:pointer;transition:width .35s var(--ease),background .35s}
-.site-ad-dots button.active{width:26px;background:#090909}
-.site-ad-dots.on-img button{background:rgba(255,255,255,.55)}
+/* Slide dots: a small glass capsule centred under the card. The
+   global button min-height must not stretch them into tall pills,
+   so height is locked here; the tap area stays generous via the
+   invisible ::after halo around each dot. */
+.site-ad-dots{position:absolute;left:50%;bottom:14px;z-index:5;display:flex;gap:6px;
+  align-items:center;justify-content:center;pointer-events:none;
+  transform:translateX(-50%);padding:7px 10px;border-radius:999px;
+  background:rgba(255,255,255,.55);border:1px solid rgba(9,9,9,.06);
+  box-shadow:0 6px 18px rgba(9,9,9,.10);
+  backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%)}
+.site-ad-dots button{pointer-events:auto;position:relative;flex:none;
+  width:7px;height:7px;min-height:0;padding:0;border:0;border-radius:999px;
+  background:rgba(9,9,9,.25);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:width .45s cubic-bezier(.22,1,.36,1),background .3s ease,transform .3s ease}
+.site-ad-dots button:after{content:"";position:absolute;inset:-11px -5px}
+.site-ad-dots button:hover{background:rgba(9,9,9,.45)}
+.site-ad-dots button.active{width:24px;background:#090909}
+.site-ad-dots button:active{transform:scale(.85)}
+.site-ad-dots.on-img{background:rgba(9,9,9,.30);border-color:rgba(255,255,255,.16);
+  box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.site-ad-dots.on-img button{background:rgba(255,255,255,.5)}
+.site-ad-dots.on-img button:hover{background:rgba(255,255,255,.75)}
 .site-ad-dots.on-img button.active{background:#fff}
-.site-ad-progress{position:absolute;left:0;top:0;height:3px;width:0;background:#090909;z-index:6}
+.site-ad-progress{position:absolute;left:0;top:0;height:3px;width:100%;background:#090909;z-index:6;
+  border-radius:0 999px 999px 0;transform:scaleX(0);transform-origin:left center;opacity:.85}
 .site-ad-progress.run{animation:sarnAdProgress 4.5s linear both}
-@keyframes sarnAdProgress{from{width:0}to{width:100%}}
-.site-ad-card.has-dots .site-ad-body{padding-bottom:42px}
+@keyframes sarnAdProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.site-ad-card.has-dots .site-ad-body{padding-bottom:52px}
+@media(prefers-reduced-motion:reduce){
+  .site-ad-dots button,.site-ad-track{transition:none}
+  .site-ad-progress.run{animation:none}
+}
 /* Coupon offer slide: black ticket, tap the code to copy it. */
 .site-ad-body.coupon{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:#090909;color:#fff;padding:38px 24px 30px}
@@ -2636,7 +2674,10 @@ function seedState(){
       qrImage:'', qrNumber:'', payQrName:'QR Payment', payQrText:'', payQrAccount:'', cardAccount:'',
       customPayments:[], /* admin-added methods: {name, account, qr, logo, advanceOn, on} */
       /* Site-open ads (admin offers): ads = [{image,title,text,link,
-         buttonText,on}] shown as slides when the site opens.
+         buttonText,buttonLink,hotspots,on}] shown as slides when
+         the site opens. link covers the whole card invisibly;
+         hotspots = [{link,x,y,w,h,label}] are extra invisible
+         links on the picture (percent of the picture).
          adOn 'hide' switches the popup off; the single ad* fields
          are one ad on their own. Empty = no popup. */
       ads:[], adOn:'hide', adImage:'', adTitle:'', adText:'', adLink:'', adButtonText:'',
@@ -3045,7 +3086,8 @@ function applyStoreData(data){
    'pushOn','pushVapidKey','fcmVapidKey','vapidKey',
    'contactNumbers','contactPhones',
    'ads','siteAds','popupAds','ad','popupAd','adOn','adEnabled','showAd','couponAdOn',
-   'adImage','adTitle','adText','adLink','adButton','adButtonText'].forEach(function(k){
+   'adImage','adTitle','adText','adLink','adButton','adButtonText',
+   'adButtonLink','adHotspots'].forEach(function(k){
     if(data[k] !== undefined && (!incoming || incoming[k] === undefined)) topExtra[k] = data[k];
   });
   if(Object.keys(topExtra).length) incoming = Object.assign({}, incoming || {}, topExtra);
@@ -3078,6 +3120,110 @@ function applyStoreData(data){
      never wipes a half-filled checkout form. */
   return JSON.stringify({products: state.products, settings: state.settings}) !== before;
 }
+/* ---------- background refresh guard ----------
+   Live data syncs in the background (store poll, orders poll,
+   reviews load, sign-in restore). None of it may interrupt the
+   customer: while they are typing in any field, have a panel
+   open (menu / search / chat / size chart / zoom / ad), or are
+   on checkout, background repaints wait. The new data is already
+   in memory; only the repaint is deferred, and it runs by itself
+   once the field is left / the panel is closed. A repaint also
+   keeps the scroll position, every typed field value and the
+   product page's chosen size / quantity / photo — it never
+   closes anything and never sends the customer back. */
+function isTypingField(el){
+  if(!el||el===document.body) return false;
+  if(el.isContentEditable) return true;
+  var tag=el.tagName;
+  if(tag==='TEXTAREA'||tag==='SELECT') return true;
+  if(tag!=='INPUT') return false;
+  return ['text','search','email','tel','number','password','url',
+          'date','time','month','week','datetime-local'].indexOf(el.type)>-1;
+}
+function userIsTyping(){ return isTypingField(document.activeElement); }
+function panelOpen(){
+  return !!document.querySelector(
+    '.modal-backdrop.open,.mobile-menu.open,.img-lightbox.open,'+
+    '.live-chat.open,.top-search.open,.site-ad.open');
+}
+function backgroundRenderBlocked(){
+  return userIsTyping()||panelOpen()
+    ||(typeof currentRoute!=='undefined'&&currentRoute==='checkout');
+}
+var pendingStoreRender=false,pendingOrdersRender=false,pendingReviewsRender=false;
+var deferredRenderTimer=null;
+function scheduleDeferredRenders(){
+  if(deferredRenderTimer) return;
+  deferredRenderTimer=setTimeout(function(){
+    deferredRenderTimer=null;
+    if(backgroundRenderBlocked()){ scheduleDeferredRenders(); return; }
+    if(pendingStoreRender){ pendingStoreRender=false; renderSyncedStore(); }
+    if(pendingOrdersRender){
+      pendingOrdersRender=false;
+      if(typeof currentRoute!=='undefined'&&currentRoute==='orders'
+         &&typeof renderOrders==='function') renderOrders();
+      if(typeof currentRoute!=='undefined'&&currentRoute==='gift-cards'
+         &&typeof renderGiftCards==='function') renderGiftCards();
+      if(typeof currentRoute!=='undefined'&&currentRoute==='order'
+         &&typeof lastOrder!=='undefined'&&lastOrder
+         &&typeof showOrderSuccess==='function') showOrderSuccess(lastOrder);
+    }
+    if(pendingReviewsRender){
+      pendingReviewsRender=false;
+      if(typeof currentRoute!=='undefined'&&currentRoute==='reviews'
+         &&typeof renderReviews==='function') renderReviews();
+    }
+  },1200);
+}
+function deferRender(kind){
+  if(kind==='store') pendingStoreRender=true;
+  else if(kind==='orders') pendingOrdersRender=true;
+  else if(kind==='reviews') pendingReviewsRender=true;
+  scheduleDeferredRenders();
+}
+function snapshotFieldValues(){
+  var keep={};
+  document.querySelectorAll('input[id],textarea[id],select[id]').forEach(function(el){
+    if(el.type==='file'||el.type==='password') return;
+    keep[el.id]=(el.type==='checkbox'||el.type==='radio')
+      ?{checked:el.checked}:{value:el.value};
+  });
+  return keep;
+}
+function restoreFieldValues(keep){
+  Object.keys(keep).forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    if('checked' in keep[id]) el.checked=keep[id].checked;
+    else if(el.value!==keep[id].value) el.value=keep[id].value;
+  });
+}
+/* Repaint with freshly synced store data, in place. No route()
+   here: routing would close the menu/search and reset the
+   product page's size/quantity/photo. Only the open page's own
+   section is redrawn, with scroll, focus and typed values kept. */
+function renderSyncedStore(){
+  var keep=snapshotFieldValues();
+  var scrollY=window.scrollY||window.pageYOffset||0;
+  var title=document.title;
+  var focusId=document.activeElement&&document.activeElement.id;
+  var routeName=(typeof currentRoute!=='undefined'&&currentRoute)?currentRoute:'home';
+  applySettings(); renderProducts(); renderCart(); renderWishlist(); updateBadges();
+  if(routeName==='product'&&typeof renderProductDetail==='function') renderProductDetail();
+  else if(routeName==='orders'&&typeof renderOrders==='function') renderOrders();
+  else if(routeName==='gift-cards'&&typeof renderGiftCards==='function') renderGiftCards();
+  else if(routeName==='reviews'&&typeof renderReviews==='function') renderReviews();
+  else if(routeName==='order'&&typeof lastOrder!=='undefined'&&lastOrder
+          &&typeof showOrderSuccess==='function') showOrderSuccess(lastOrder);
+  restoreFieldValues(keep);
+  if(routeName!=='home'&&document.title!==title) document.title=title;
+  if(focusId){
+    var f=document.getElementById(focusId);
+    if(f&&document.activeElement!==f&&f.focus) f.focus({preventScroll:true});
+  }
+  if(Math.abs((window.scrollY||0)-scrollY)>1) window.scrollTo(0,scrollY);
+  if(typeof maybeShowSiteAds==='function') maybeShowSiteAds(650);
+  if(typeof checkOfferNotifications==='function') checkOfferNotifications(false);
+}
 var lastFirebaseFetch = 0;
 function refreshFromFirebase(){
   var cfg = firebaseConfig();
@@ -3094,12 +3240,11 @@ function refreshFromFirebase(){
       if(timer) clearTimeout(timer);
       firebaseStoreStatus = 'live';
       if(doc && doc.fields && applyStoreData(fsFields(doc.fields))){
-        applySettings(); renderProducts(); renderCart(); renderWishlist(); updateBadges();
-        /* Re-render the open page with live data (keep scroll), but
-           never wipe a checkout form the customer is filling in. */
-        if(currentRoute!=='checkout') route(true);
-        if(typeof maybeShowSiteAds==='function') maybeShowSiteAds(650);
-        if(typeof checkOfferNotifications==='function') checkOfferNotifications(false);
+        /* Live data changed. Repaint in place — but never while the
+           customer is typing, has a panel open, or is on checkout:
+           then the repaint waits and runs by itself afterwards. */
+        if(backgroundRenderBlocked()) deferRender('store');
+        else renderSyncedStore();
       }
     })
     .catch(function(){
@@ -3249,12 +3394,29 @@ function signOutGoogle(){
    keepEmpty=false lets the signed-in name/email prefill replace
    still-empty name/email fields instead of restoring the blanks. */
 function rerenderCheckoutKeepingInputs(keepEmpty){
-  if(currentRoute!=='checkout' || !$('checkoutBody')) return;
+  if(currentRoute!=='checkout' || !$('checkoutBody') || !state.cart.length) return;
+  /* Auth events that change nothing on screen (session restore,
+     token refresh) must not redraw the form under the customer's
+     fingers: only repaint when the sign-in gate and the form
+     actually need to swap. */
+  var hasForm=!!$('checkoutForm');
+  var wantsForm=!!currentUser||!CHECKOUT_LOGIN_REQUIRED;
+  if(hasForm===wantsForm) return;
   var keep=(typeof keepCheckoutInputs==='function')?keepCheckoutInputs():{};
+  var ae=document.activeElement;
+  var focusId=ae&&ae.id, selStart=null, selEnd=null;
+  try{ selStart=ae.selectionStart; selEnd=ae.selectionEnd; }catch(e){}
   renderCheckout();
   Object.keys(keep).forEach(function(id){
     var el=$(id); if(el && (keepEmpty || keep[id])) el.value=keep[id];
   });
+  if(focusId){
+    var f=$(focusId);
+    if(f&&f.focus){
+      f.focus({preventScroll:true});
+      try{ if(selStart!==null) f.setSelectionRange(selStart,selEnd); }catch(e){}
+    }
+  }
 }
 function googleLogoSVG(){
   return '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9Z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44Z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9Z"/></svg>';
@@ -5264,10 +5426,22 @@ function mergedOrders(){
   list.sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
   return list;
 }
-function refreshOrdersPage(force){
+/* What the Orders / Gift Cards pages would show, as one string:
+   a background poll that finds the same thing must not repaint
+   the page (that repaint is the visible "auto refresh"). */
+function ordersSignature(){
+  try{
+    return JSON.stringify({r:ordersRemote,s:ordersRemoteState,
+      l:ownLocalOrders().map(function(o){
+        return [o.id,o.status,o.giftCardCode||'',o.giftCardCodes||null];
+      })});
+  }catch(e){ return ''; }
+}
+function refreshOrdersPage(force,manual){
   var cfg=firebaseConfig();
   if(!cfg||typeof fetch!=='function'||ordersFetching) return;
   if(!force&&ordersUpdatedAt&&Date.now()-ordersUpdatedAt<8000) return;
+  var beforeSig=ordersSignature();
   var email=(currentUser&&currentUser.email)?currentUser.email:'';
   var jobs=[];
   if(email){
@@ -5294,8 +5468,16 @@ function refreshOrdersPage(force){
   });
   if(!jobs.length) return;
   ordersFetching=true;
-  if(currentRoute==='orders') renderOrders();
-  if(currentRoute==='gift-cards') renderGiftCards();
+  /* "Updating…" repaint only on a manual Refresh tap or the first
+     load — a silent background poll never redraws the page, and
+     never while the customer is typing (e.g. tracking an order). */
+  if(manual||!ordersUpdatedAt||ordersRemoteState==='loading'){
+    if(backgroundRenderBlocked()) deferRender('orders');
+    else{
+      if(currentRoute==='orders') renderOrders();
+      if(currentRoute==='gift-cards') renderGiftCards();
+    }
+  }
   Promise.all(jobs).then(function(){
     ordersUpdatedAt=Date.now(); saveState();
   }).catch(function(){
@@ -5303,6 +5485,10 @@ function refreshOrdersPage(force){
       ordersRemoteState='error';
   }).then(function(){
     ordersFetching=false;
+    /* Repaint only when something actually changed (or the
+       customer tapped Refresh); typing defers it, never loses it. */
+    if(!manual&&ordersSignature()===beforeSig) return;
+    if(backgroundRenderBlocked()){ deferRender('orders'); return; }
     if(currentRoute==='orders') renderOrders();
     if(currentRoute==='gift-cards') renderGiftCards();
     if(currentRoute==='order'&&lastOrder){ mergedOrders(); showOrderSuccess(lastOrder); }
@@ -5312,7 +5498,8 @@ function refreshOrdersPage(force){
    from this device and from memory, then reload for the new one. */
 function onOrdersAuthChanged(){
   var uid=currentUser?currentUser.uid:null;
-  if(uid!==lastAuthUid){
+  var changed=uid!==lastAuthUid;
+  if(changed){
     lastAuthUid=uid;
     pruneDeviceOrders();
     ordersRemote=[]; ordersRemoteFor=''; ordersRemoteState='';
@@ -5321,9 +5508,20 @@ function onOrdersAuthChanged(){
     ordersLookupMsg=''; ordersLookupErr=false;
     if(currentRoute==='order' && typeof route==='function') route(true);
   }
-  if(currentRoute==='orders'){ renderOrders(); refreshOrdersPage(true); }
-  if(currentRoute==='gift-cards'){ renderGiftCards(); refreshOrdersPage(true); }
-  if(currentRoute==='reviews' && typeof renderReviews==='function') renderReviews();
+  /* Same account as before (session restore / token refresh):
+     nothing on screen changes, so no repaint under the customer. */
+  if(!changed) return;
+  if(currentRoute==='orders'){
+    if(backgroundRenderBlocked()) deferRender('orders'); else renderOrders();
+    refreshOrdersPage(true);
+  }
+  if(currentRoute==='gift-cards'){
+    if(backgroundRenderBlocked()) deferRender('orders'); else renderGiftCards();
+    refreshOrdersPage(true);
+  }
+  if(currentRoute==='reviews' && typeof renderReviews==='function'){
+    if(backgroundRenderBlocked()) deferRender('reviews'); else renderReviews();
+  }
 }
 function lookupOrder(){
   var idEl=$('ordersLookupId'), phEl=$('ordersLookupPhone');
@@ -5618,7 +5816,7 @@ function renderOrders(){
     });
   });
   var refreshBtn=$('ordersRefreshBtn');
-  if(refreshBtn) refreshBtn.onclick=function(){ refreshOrdersPage(true); };
+  if(refreshBtn) refreshBtn.onclick=function(){ refreshOrdersPage(true,true); };
   wireGiftCodeCopy(box);
   box.querySelectorAll('[data-copy-order-id]').forEach(function(btn){
     btn.onclick=function(){ copyOrderId(btn,btn.getAttribute('data-copy-order-id')); };
@@ -5643,11 +5841,12 @@ function renderOrders(){
     };
   });
 }
-/* While the customer watches the Orders page, keep the statuses live. */
+/* While the customer watches the Orders page, keep the statuses
+   live — silently: no repaint unless a status actually changed,
+   and never while they are typing or a panel is open. */
 setInterval(function(){
   if(document.hidden||(currentRoute!=='orders'&&currentRoute!=='gift-cards')||ordersLookingUp) return;
-  var a=document.activeElement;
-  if(a&&(a.id==='ordersLookupId'||a.id==='ordersLookupPhone')) return; /* don't interrupt typing */
+  if(backgroundRenderBlocked()) return; /* don't interrupt typing */
   refreshOrdersPage(true);
 },30000);
 function copyText(text,msg){
@@ -6470,7 +6669,12 @@ function loadReviews(force){
     .catch(function(){ /* rules not published yet: the settings mirror still shows */ })
     .then(function(){
       reviewsFetching=false;
-      if(currentRoute==='reviews') renderReviews();
+      /* Never redraw under a half-written review: the repaint
+         waits until the customer leaves the field. */
+      if(currentRoute==='reviews'){
+        if(backgroundRenderBlocked()) deferRender('reviews');
+        else renderReviews();
+      }
     });
 }
 /* Shrink the picked photo in the browser so it fits in the review
@@ -8019,19 +8223,89 @@ function route(keepScroll){
 window.addEventListener('hashchange',function(){ route(); });
 
 /* ---------- site-open ads (admin offers) ----------
-   settings.ads = [{image,title,text,link,buttonText,on}, ...] —
-   every switched-on ad becomes a slide in one popup when the site
-   opens: auto-sliding, arrows, dots and swipe. The single ad*
-   fields (adOn/adImage/adTitle/adText/adLink/adButtonText) work
-   as one ad on their own. adOn 'hide' switches those admin ads
-   off. Active coupons (settings.coupons, on + not expired) lead
-   the popup as offer slides of their own — tap the code to copy
-   it, Shop now saves it for checkout. settings.couponAdOn 'hide'
-   keeps coupons out of the ad (checkout still accepts them), as
-   does a coupon's own showInAd 'hide'. A coupon switched off or
-   expired never shows. No ads and no coupons = no popup.
+   settings.ads = [{image,title,text,link,buttonText,buttonLink,
+   hotspots,on}, ...] — every ad card is edited on its own in the
+   admin panel, and every switched-on ad becomes a slide in one
+   popup when the site opens: auto-sliding, arrows, dots and
+   swipe. The single ad* fields (adOn/adImage/adTitle/adText/
+   adLink/adButtonText/adButtonLink/adHotspots) work as one ad on
+   their own. adOn 'hide' switches those admin ads off.
+   Links are invisible: an ad's link covers its whole card, so a
+   tap anywhere on the card follows it (close/arrows/dots and a
+   visible button still work). On top of that, hotspots =
+   [{link,x,y,w,h,label}] place extra invisible links on any part
+   of the picture — x/y/w/h are percents of the picture (0-100,
+   top-left corner + size), each with its own link, e.g. the
+   "Shop now" writing on the picture can open the Perfume page
+   while the rest of the card opens T-Shirts. A link may be an
+   in-site page ('#/shop?cat=Perfume'), a bare page or category
+   name ('shop?cat=Perfume', 'Perfume'), a full https:// address,
+   tel: or mailto:. Active coupons (settings.coupons, on + not
+   expired) lead the popup as offer slides of their own — tap
+   the code to copy it, Shop now saves it for checkout.
+   settings.couponAdOn 'hide' keeps coupons out of the ad
+   (checkout still accepts them), as does a coupon's own
+   showInAd 'hide'. A coupon switched off or expired never
+   shows. No ads and no coupons = no popup.
    Shown once per visit, never over checkout. */
 var siteAdShown=false, siteAdIndex=0, siteAdTimer=null, siteAdCount=0;
+var siteAdSwipedAt=0; /* a swipe must not also tap the card's link */
+function adLinkClean(v){
+  var link=String(v==null?'':v).trim();
+  if(!link) return '';
+  if(link==='#') return '#/';
+  if(/^#\//.test(link)) return link;
+  /* A category name on its own opens that category's shop page. */
+  var cats=((state.settings.content||{}).categories||[])
+    .map(function(c){ return c&&c.name?String(c.name):''; }).filter(Boolean);
+  function catLink(name){
+    var want=String(name).trim().toLowerCase().replace(/[\s_-]+/g,'');
+    for(var i=0;i<cats.length;i++)
+      if(cats[i].toLowerCase().replace(/[\s_-]+/g,'')===want)
+        return '#/shop?cat='+encodeURIComponent(cats[i]);
+    return '';
+  }
+  if(/^#/.test(link)) return catLink(link.slice(1))||('#/'+link.slice(1));
+  if(/^(https?:\/\/|\/)/i.test(link)) return link;
+  if(/^(tel:|mailto:)/i.test(link)) return link;
+  if(/^(wa\.me\/|www\.)/i.test(link)) return 'https://'+link;
+  if(/^(shop|wishlist|bag|cart|checkout|orders|gift-cards|reviews|about|contact|faq|size-guide|product\/[^\s]+)(\?[^\s]*)?$/i.test(link))
+    return '#/'+link;
+  return catLink(link);
+}
+function adPct(v,def){
+  var n=Number(String(v==null?'':v).replace('%',''));
+  if(!isFinite(n)) return def;
+  if(n>0&&n<=1) n=n*100; /* 0.25 means 25% */
+  return n;
+}
+function adHotspotList(c){
+  var raw=c.hotspots||c.invisibleLinks||c.linkAreas||c.areas||c.links;
+  if(raw&&!Array.isArray(raw)&&typeof raw==='object')
+    raw=Object.keys(raw).map(function(k){ return raw[k]; });
+  if(!Array.isArray(raw)) return [];
+  var out=[];
+  raw.forEach(function(h){
+    if(!h||typeof h!=='object'||out.length>=12) return;
+    var flag=h.on!==undefined?h.on:(h.enabled!==undefined?h.enabled:h.show);
+    if(onOff(flag,true)===false) return;
+    var link=adLinkClean(h.link||h.url||h.href||'');
+    if(!link) return;
+    var x=adPct(h.x!==undefined?h.x:h.left,0);
+    var y=adPct(h.y!==undefined?h.y:h.top,0);
+    var w=h.w!==undefined||h.width!==undefined?adPct(h.w!==undefined?h.w:h.width,34)
+      :(h.x2!==undefined||h.right!==undefined
+        ? adPct(h.x2!==undefined?h.x2:h.right,x+34)-x : 34);
+    var hh=h.h!==undefined||h.height!==undefined?adPct(h.h!==undefined?h.h:h.height,22)
+      :(h.y2!==undefined||h.bottom!==undefined
+        ? adPct(h.y2!==undefined?h.y2:h.bottom,y+22)-y : 22);
+    x=Math.max(0,Math.min(98,x)); y=Math.max(0,Math.min(98,y));
+    w=Math.max(3,Math.min(100-x,w)); hh=Math.max(3,Math.min(100-y,hh));
+    out.push({link:link,x:x,y:y,w:w,h:hh,
+      label:String(h.label||h.title||h.name||'').trim()});
+  });
+  return out;
+}
 function couponAdList(){
   /* Admin switch for coupon slides alone (settings.couponAdOn):
      'hide' keeps coupons working at checkout but out of the ad. */
@@ -8072,10 +8346,13 @@ function siteAdList(){
     var image=validQrImage(c.image||c.img||c.photo||c.picture||c.banner||c.logo||'');
     var title=String(c.title||c.heading||c.name||'').trim();
     var text=String(c.text||c.message||c.desc||c.description||'').trim();
-    var link=String(c.link||c.url||c.href||'').trim();
-    if(link&&!/^(#|https?:\/\/|\/)/i.test(link)) link='';
+    var link=adLinkClean(c.link||c.url||c.href||'');
     var button=String(c.buttonText||c.button||c.cta||'').trim();
-    if(image||title||text) list.push({image:image,title:title,text:text,link:link,button:button});
+    var buttonLink=adLinkClean(c.buttonLink||c.ctaLink||'');
+    var hotspots=adHotspotList(c);
+    if(image||title||text||button||hotspots.length)
+      list.push({image:image,title:title,text:text,link:link,button:button,
+        buttonLink:buttonLink,hotspots:hotspots});
   }
   if(Array.isArray(raw)) raw.forEach(push);
   else if(raw&&typeof raw==='object') Object.keys(raw).forEach(function(k){ push(raw[k]); });
@@ -8088,7 +8365,9 @@ function siteAdList(){
     title:sPick('adTitle','adHeading','popupTitle'),
     text:sPick('adText','adMessage','popupText'),
     link:sPick('adLink','adUrl','popupLink'),
-    buttonText:sPick('adButtonText','adButton','popupButtonText')
+    buttonText:sPick('adButtonText','adButton','popupButtonText'),
+    buttonLink:sPick('adButtonLink','popupButtonLink'),
+    hotspots:sPick('adHotspots','adInvisibleLinks')
   });
   return couponAdList().concat(list);
 }
@@ -8114,24 +8393,38 @@ function siteAdSlideHTML(ad,i){
       +'<a class="btn light" href="#/shop" data-ad-link data-coupon-use="'+esc(c.code)+'">Shop now</a>'
       +'</div></div>';
   }
+  /* Invisible hotspot links on the picture (or on the whole card
+     when the ad has no picture). Nothing is drawn for them. */
+  var hotspots=(ad.hotspots||[]).map(function(h){
+    return '<a class="site-ad-hotspot" href="'+esc(h.link)+'" data-ad-link'
+      +' style="left:'+h.x+'%;top:'+h.y+'%;width:'+h.w+'%;height:'+h.h+'%"'
+      +' aria-label="'+esc(h.label||ad.title||ad.button||'Shop now')+'"></a>';
+  }).join('');
   var media='';
   if(ad.image){
     var img='<img src="'+esc(ad.image)+'" alt="'+esc(ad.title||'Offer')+'">';
-    media=ad.link
-      ? '<a class="site-ad-media" href="'+esc(ad.link)+'" data-ad-link>'+img+'</a>'
-      : '<span class="site-ad-media">'+img+'</span>';
+    media='<span class="site-ad-media">'+img+hotspots+'</span>';
   }
+  var btnLink=ad.buttonLink||ad.link;
   var body='';
-  if(ad.title||ad.text||(ad.link&&(ad.button||!ad.image))){
+  if(ad.title||ad.text||(btnLink&&(ad.button||!ad.image))){
     body='<div class="site-ad-body">'
       +(ad.title?'<h3>'+esc(ad.title)+'</h3>':'')
       +(ad.text?'<p>'+esc(ad.text)+'</p>':'')
-      +(ad.link&&(ad.button||!ad.image)
-        ? '<a class="btn" href="'+esc(ad.link)+'" data-ad-link>'+esc(ad.button||'Shop now')+'</a>' : '')
+      +(btnLink&&(ad.button||!ad.image)
+        ? '<a class="btn" href="'+esc(btnLink)+'" data-ad-link>'+esc(ad.button||'Shop now')+'</a>' : '')
       +'</div>';
   }
-  return '<div class="site-ad-slide'+(i===0?' active':'')+'" role="group" aria-label="Offer '+(i+1)+'">'
-    +media+body+'</div>';
+  /* The ad's own link, invisible over the whole card: a tap
+     anywhere on the card follows it. Hotspots and a visible
+     button sit above it with their own links. */
+  var cover=ad.link
+    ? '<a class="site-ad-cover" href="'+esc(ad.link)+'" data-ad-link'
+      +' aria-label="'+esc(ad.title||ad.button||'Shop now')+'"></a>'
+    : '';
+  return '<div class="site-ad-slide'+(i===0?' active':'')+(ad.link?' has-link':'')
+    +'" role="group" aria-label="Offer '+(i+1)+'">'
+    +media+body+cover+(ad.image?'':hotspots)+'</div>';
 }
 function siteAdGo(i){
   if(!siteAdCount) return;
@@ -8178,8 +8471,9 @@ function maybeShowSiteAds(delay){
   if(!ads.length) return;
   setTimeout(function(){
     if(siteAdShown||currentRoute==='checkout') return;
-    if(document.querySelector('.modal-backdrop.open,.mobile-menu.open,.img-lightbox.open,.live-chat.open')){
-      setTimeout(function(){ maybeShowSiteAds(0); },1600); /* wait for the open panel */
+    if(document.querySelector('.modal-backdrop.open,.mobile-menu.open,.img-lightbox.open,.live-chat.open,.top-search.open')
+       ||(typeof userIsTyping==='function'&&userIsTyping())){
+      setTimeout(function(){ maybeShowSiteAds(0); },1600); /* wait for the open panel / typing */
       return;
     }
     siteAdShown=true;
@@ -8213,7 +8507,13 @@ function maybeShowSiteAds(delay){
     wrap.addEventListener('click',function(e){ if(e.target===wrap) closeSiteAd(); });
     wrap.querySelectorAll('[data-ad-link]').forEach(function(a){
       a.addEventListener('click',function(e){
+        /* The tap that ends a swipe is not a link tap. */
+        if(Date.now()-siteAdSwipedAt<350){ e.preventDefault(); return; }
         var href=a.getAttribute('href')||'';
+        if(/^(tel:|mailto:)/i.test(href)){
+          setTimeout(closeSiteAd,60); /* let the call/mail app open */
+          return;
+        }
         closeSiteAd();
         if(href.charAt(0)==='#'){ e.preventDefault(); goTo(href); }
         else if(/^https?:\/\//i.test(href)){ e.preventDefault(); window.open(href,'_blank','noopener'); }
@@ -8236,20 +8536,21 @@ function maybeShowSiteAds(delay){
         toast('Coupon '+code+' saved');
       });
     });
+    /* swipe (also guards the card's invisible link on one ad) */
+    var startX=null;
+    wrap.addEventListener('touchstart',function(e){ startX=e.touches[0].clientX; },{passive:true});
+    wrap.addEventListener('touchend',function(e){
+      if(startX===null) return;
+      var dx=e.changedTouches[0].clientX-startX; startX=null;
+      if(Math.abs(dx)>10) siteAdSwipedAt=Date.now();
+      if(ads.length>1&&Math.abs(dx)>42){ siteAdGo(siteAdIndex+(dx<0?1:-1)); siteAdAuto(); }
+    },{passive:true});
     if(ads.length>1){
       $('siteAdPrev').onclick=function(){ siteAdGo(siteAdIndex-1); siteAdAuto(); };
       $('siteAdNext').onclick=function(){ siteAdGo(siteAdIndex+1); siteAdAuto(); };
       wrap.querySelectorAll('[data-ad-dot]').forEach(function(d){
         d.onclick=function(){ siteAdGo(Number(d.getAttribute('data-ad-dot'))); siteAdAuto(); };
       });
-      /* swipe */
-      var startX=null;
-      wrap.addEventListener('touchstart',function(e){ startX=e.touches[0].clientX; },{passive:true});
-      wrap.addEventListener('touchend',function(e){
-        if(startX===null) return;
-        var dx=e.changedTouches[0].clientX-startX; startX=null;
-        if(Math.abs(dx)>42){ siteAdGo(siteAdIndex+(dx<0?1:-1)); siteAdAuto(); }
-      },{passive:true});
       wrap.addEventListener('mouseenter',function(){ clearInterval(siteAdTimer); siteAdTimer=null; });
       wrap.addEventListener('mouseleave',siteAdAuto);
     }
