@@ -53,43 +53,55 @@ label.f{display:block;font-size:9.5px;font-weight:600;letter-spacing:1.1px;text-
 .size-stock-item.zero{border-color:#e3b3b0;background:#fdf3f2}
 .size-stock-item.zero span{color:#b3261e}
 .pinfo .meta .sz-out{color:#b3261e;font-weight:700}
-/* PIN gate: a frosted-glass card floating over a warm near-black
-   backdrop — serif brand, champagne hairlines, glass tile keys.
-   No prompt text on a normal unlock; the prompt line only
-   appears while a PIN is being set up. */
-#gate{position:fixed;inset:0;z-index:100;color:#f7f3ea;display:grid;place-items:center;overflow:hidden;padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:radial-gradient(90% 65% at 18% -5%,rgba(201,180,138,.20),rgba(201,180,138,0) 55%),radial-gradient(80% 60% at 88% 108%,rgba(245,239,228,.12),rgba(245,239,228,0) 55%),linear-gradient(165deg,#171410 0%,#0b0a09 48%,#060605 100%)}
-#gate:before{content:"SARN.";position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);font-family:"Cormorant Garamond",Georgia,serif;font-size:min(34vw,430px);font-weight:600;letter-spacing:.08em;line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(245,239,228,.075);pointer-events:none}
-#gate:after{content:"";position:absolute;top:-30%;left:-12%;width:46%;height:170%;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,246,224,.055),rgba(255,255,255,0));filter:blur(6px);pointer-events:none;animation:gate-drift 11s ease-in-out infinite alternate}
-@keyframes gate-drift{from{transform:rotate(18deg) translateX(-4vw)}to{transform:rotate(18deg) translateX(9vw)}}
-.gate-card{position:relative;width:min(392px,100%);text-align:center;padding:40px 34px 30px;border-radius:38px;overflow:hidden;background:linear-gradient(158deg,rgba(255,255,255,.15),rgba(255,255,255,.055) 42%,rgba(255,255,255,.028) 100%);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(30px) saturate(165%);-webkit-backdrop-filter:blur(30px) saturate(165%);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.10),0 46px 90px -22px rgba(0,0,0,.82),0 14px 34px rgba(0,0,0,.5);animation:gate-in .7s cubic-bezier(.22,.8,.28,1) both}
-.gate-card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,250,236,.10) 48%,rgba(255,255,255,0) 62%);transform:translateX(-120%);animation:gate-sheen 7.5s ease-in-out 1.2s infinite;pointer-events:none}
-@keyframes gate-sheen{0%{transform:translateX(-120%)}38%,100%{transform:translateX(120%)}}
+/* PIN gate: black liquid-glass waves filling the screen, a glass
+   bubble holding the lock, serif brand, bare dots and glossy pill
+   keys. No prompt text on a normal unlock; the prompt line only
+   appears while a PIN is being set up. Animations: waves drift,
+   light sweeps across, the lock floats, keys/dots rise in with a
+   stagger, wrong PIN shakes, correct PIN springs the lock open. */
+#gate{position:fixed;inset:0;z-index:100;color:#fff;display:grid;place-items:center;overflow:hidden;padding:calc(22px + env(safe-area-inset-top,0px)) 20px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#000}
+.gate-waves{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(80% 55% at 12% -8%,rgba(255,255,255,.20),rgba(255,255,255,0) 55%),radial-gradient(70% 50% at 95% 105%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%),linear-gradient(160deg,#161616 0%,#030303 45%,#000 100%)}
+.gate-waves i{position:absolute;display:block;background:linear-gradient(150deg,rgba(255,255,255,.52),rgba(255,255,255,.14) 24%,rgba(18,18,18,.96) 52%,#000 78%);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 26px 26px 52px rgba(255,255,255,.16),inset -38px -38px 70px rgba(0,0,0,.95),0 34px 64px rgba(0,0,0,.85);animation:wave-drift 15s ease-in-out infinite alternate;will-change:transform}
+.gate-waves .w1{width:118vmin;height:82vmin;left:-42vmin;top:-38vmin;border-radius:58% 42% 55% 45%/48% 60% 40% 52%;transform:rotate(-18deg)}
+.gate-waves .w2{width:108vmin;height:78vmin;right:-46vmin;top:-16vmin;border-radius:44% 56% 48% 52%/58% 44% 56% 42%;transform:rotate(24deg);animation-duration:18s;animation-delay:-6s}
+.gate-waves .w3{width:96vmin;height:70vmin;left:-48vmin;top:38%;border-radius:52% 48% 60% 40%/44% 56% 44% 56%;transform:rotate(14deg);animation-duration:17s;animation-delay:-3s}
+.gate-waves .w4{width:112vmin;height:80vmin;right:-50vmin;bottom:-34vmin;border-radius:60% 40% 46% 54%/50% 62% 38% 50%;transform:rotate(-22deg);animation-duration:16s;animation-delay:-9s}
+.gate-waves .w5{width:84vmin;height:60vmin;left:-30vmin;bottom:-30vmin;border-radius:46% 54% 58% 42%/60% 42% 58% 40%;transform:rotate(10deg);animation-duration:19s;animation-delay:-12s}
+@keyframes wave-drift{from{translate:0 0;scale:1}to{translate:2.4vmin -1.8vmin;scale:1.045}}
+.gate-waves:after{content:"";position:absolute;inset:0;background:radial-gradient(10% 4% at 88% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),radial-gradient(8% 3.5% at 6% 47%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),radial-gradient(11% 4.5% at 96% 58%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),radial-gradient(13% 5% at 18% 100%,rgba(255,255,255,.4),rgba(255,255,255,0) 70%);animation:glint-breathe 7s ease-in-out infinite alternate}
+@keyframes glint-breathe{from{opacity:.55}to{opacity:1}}
+#gate:after{content:"";position:absolute;top:-30%;left:-14%;width:44%;height:170%;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.07),rgba(255,255,255,0));filter:blur(6px);pointer-events:none;animation:gate-drift 11s ease-in-out infinite alternate}
+@keyframes gate-drift{from{transform:rotate(18deg) translateX(-4vw)}to{transform:rotate(18deg) translateX(10vw)}}
+.gate-card{position:relative;width:min(404px,100%);text-align:center;padding:8px 4px 2px;animation:gate-in .7s cubic-bezier(.22,.8,.28,1) both}
 @keyframes gate-in{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .gate-card.shake{animation:gate-shake .38s cubic-bezier(.36,.07,.19,.97)}
 @keyframes gate-shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
-.gate-mark{position:relative;width:58px;height:58px;margin:2px auto 28px;transform:rotate(45deg);border:1px solid rgba(201,180,138,.55);border-radius:16px;display:grid;place-items:center;background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 22px -10px rgba(0,0,0,.7)}
-.gate-mark span{transform:rotate(-45deg);display:grid;place-items:center}
-.gate-mark svg{width:27px;height:27px;display:block;overflow:visible}
+.gate-mark{position:relative;width:94px;height:94px;margin:0 auto 26px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(90% 90% at 28% 18%,rgba(255,255,255,.34),rgba(255,255,255,.07) 46%,rgba(0,0,0,.5) 100%);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -14px 26px rgba(0,0,0,.55),inset 10px 10px 24px rgba(255,255,255,.10),0 22px 40px -14px rgba(0,0,0,.9),0 0 34px rgba(255,255,255,.10);animation:mark-in .8s cubic-bezier(.22,.8,.28,1) both,lock-float 6s ease-in-out 1s infinite alternate}
+@keyframes mark-in{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes lock-float{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.gate-mark span{display:grid;place-items:center}
+.gate-mark svg{width:44px;height:44px;display:block;overflow:visible;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}
 .gate-mark .lock-shackle{transform-box:fill-box;transform-origin:left bottom}
 .gate-mark .lock-body{transform-box:fill-box;transform-origin:center}
-/* Correct PIN: the shackle springs open on its left hinge, a
-   champagne ring pulses out, the dots light up, then the whole
+.gate-mark .lock-keyhole{transform-box:fill-box;transform-origin:center}
+/* Correct PIN: the shackle springs open on its left hinge, a white
+   ring pulses out of the bubble, the dots light up, then the whole
    gate fades away to reveal the dashboard underneath. */
 #gate.unlocking{pointer-events:none;animation:gate-out .45s ease .58s both}
 @keyframes gate-out{to{opacity:0}}
 #gate.unlocking .gate-card{animation:gate-card-out .5s cubic-bezier(.5,0,.75,.4) .55s both}
 @keyframes gate-card-out{to{opacity:0;transform:translateY(-16px) scale(1.035)}}
-#gate.unlocking .gate-mark{animation:lock-pop .95s cubic-bezier(.22,.8,.28,1) both;border-color:rgba(232,220,192,.95);background:linear-gradient(150deg,rgba(245,239,228,.34),rgba(201,180,138,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 34px rgba(201,180,138,.45),0 14px 28px -12px rgba(0,0,0,.7)}
-@keyframes lock-pop{0%{transform:rotate(45deg) scale(1)}22%{transform:rotate(45deg) scale(.93)}48%{transform:rotate(45deg) scale(1.16)}72%{transform:rotate(45deg) scale(1.07)}100%{transform:rotate(45deg) scale(1.1)}}
-#gate.unlocking .gate-mark:after{content:"";position:absolute;inset:-3px;border:1px solid rgba(232,220,192,.85);border-radius:50%;animation:lock-ring .8s cubic-bezier(.22,.8,.28,1) .16s both;pointer-events:none}
+#gate.unlocking .gate-mark{animation:lock-pop .95s cubic-bezier(.22,.8,.28,1) both;border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 26px rgba(0,0,0,.4),0 0 44px rgba(255,255,255,.5),0 18px 34px -12px rgba(0,0,0,.8)}
+@keyframes lock-pop{0%{transform:scale(1)}22%{transform:scale(.93)}48%{transform:scale(1.16)}72%{transform:scale(1.07)}100%{transform:scale(1.1)}}
+#gate.unlocking .gate-mark:after{content:"";position:absolute;inset:-2px;border:1px solid rgba(255,255,255,.9);border-radius:50%;animation:lock-ring .8s cubic-bezier(.22,.8,.28,1) .16s both;pointer-events:none}
 @keyframes lock-ring{from{opacity:.9;transform:scale(.72)}to{opacity:0;transform:scale(2.15)}}
 #gate.unlocking .lock-shackle{animation:shackle-open .62s cubic-bezier(.34,1.45,.5,1) .14s both}
 @keyframes shackle-open{0%{transform:rotate(0)}55%{transform:rotate(-47deg)}78%{transform:rotate(-36deg)}100%{transform:rotate(-41deg)}}
 #gate.unlocking .lock-body{animation:lock-body-jolt .62s cubic-bezier(.22,.8,.28,1) .14s both}
 @keyframes lock-body-jolt{0%{transform:translateY(0)}30%{transform:translateY(1.6px)}58%{transform:translateY(-1px)}100%{transform:translateY(0)}}
 #gate.unlocking .lock-keyhole{animation:keyhole-glow .5s ease .14s both}
-@keyframes keyhole-glow{to{fill:#fff6dd}}
-#gate.unlocking .pin-dots i{background:#e8dcc0;border-color:#e8dcc0;transform:scale(1.3);box-shadow:0 0 16px rgba(232,220,192,.9)}
+@keyframes keyhole-glow{to{transform:scale(1.3)}}
+#gate.unlocking .pin-dots i{background:#fff;border-color:#fff;transform:scale(1.3);box-shadow:0 0 18px rgba(255,255,255,.95)}
 #gate.unlocking .pin-dots i:nth-child(2){transition-delay:.05s}
 #gate.unlocking .pin-dots i:nth-child(3){transition-delay:.1s}
 #gate.unlocking .pin-dots i:nth-child(4){transition-delay:.15s}
@@ -98,39 +110,50 @@ label.f{display:block;font-size:9.5px;font-weight:600;letter-spacing:1.1px;text-
 #gate.unlocking .pin-dots i:nth-child(7){transition-delay:.3s}
 #gate.unlocking .pin-dots i:nth-child(8){transition-delay:.35s}
 #gate.unlocking .pin-pad,#gate.unlocking #pinSetBtn{opacity:.3;transform:translateY(7px);transition:opacity .4s ease .18s,transform .4s ease .18s}
-.gate-card .brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:54px;font-weight:600;letter-spacing:11px;text-indent:11px;line-height:1;color:#f5efe4}
-.gate-admin{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0 0;font-size:10px;font-weight:600;letter-spacing:6px;text-indent:6px;text-transform:uppercase;color:#c9b48a}
-.gate-admin:before,.gate-admin:after{content:"";width:38px;height:1px}
-.gate-admin:before{background:linear-gradient(90deg,rgba(201,180,138,0),rgba(201,180,138,.65))}
-.gate-admin:after{background:linear-gradient(90deg,rgba(201,180,138,.65),rgba(201,180,138,0))}
-#pinPrompt{margin:20px auto 0;max-width:300px;font-size:12.5px;line-height:1.75;color:#cfc8b8}
+.gate-card .brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:60px;font-weight:600;letter-spacing:13px;text-indent:13px;line-height:1;color:#fff;text-shadow:0 4px 22px rgba(0,0,0,.8);animation:gate-rise .8s cubic-bezier(.22,.8,.28,1) .08s both}
+.gate-admin{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0 0;font-size:12px;font-weight:500;letter-spacing:8px;text-indent:8px;text-transform:uppercase;color:#fff;animation:gate-rise .8s cubic-bezier(.22,.8,.28,1) .16s both}
+.gate-admin:before,.gate-admin:after{content:"";width:52px;height:1px}
+.gate-admin:before{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75))}
+.gate-admin:after{background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,0))}
+@keyframes gate-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#pinPrompt{margin:20px auto 0;max-width:300px;font-size:12.5px;line-height:1.75;color:#e6e6e6}
 #pinPrompt:empty{display:none}
-.pin-dots{display:flex;justify-content:center;gap:16px;width:fit-content;margin:30px auto 28px;padding:15px 24px;border-radius:999px;background:rgba(5,5,4,.32);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 2px 8px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.08);min-height:11px}
-.pin-dots i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(245,239,228,.45);display:block;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s}
-.pin-dots i.on{background:#f5efe4;border-color:#f5efe4;transform:scale(1.22);box-shadow:0 0 12px rgba(245,239,228,.75)}
-.pin-pad{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pin-pad button{height:62px;border-radius:20px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.045));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px -10px rgba(0,0,0,.65);color:#f7f3ea;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:24px;font-weight:300;line-height:1;padding:0;transition:background .15s,border-color .15s,color .15s,transform .12s,box-shadow .15s}
-@media(hover:hover){.pin-pad button:hover{background:linear-gradient(165deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border-color:rgba(255,255,255,.32);transform:translateY(-1px)}}
-.pin-pad button:active{background:#f5efe4;border-color:#f5efe4;color:#14120e;transform:scale(.955);box-shadow:0 0 24px rgba(245,239,228,.35)}
-.pin-pad button:focus-visible{outline:1px solid rgba(245,239,228,.8)!important;outline-offset:-4px}
-.pin-pad button.util{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);box-shadow:none;color:#c9b48a;font-size:17px;font-weight:400}
-.pin-pad button.util[data-pin="C"]{font-size:9.5px;font-weight:600;letter-spacing:2.2px}
-.pin-pad button.util:active{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.2);color:#fff;box-shadow:none}
-#pinError{min-height:18px;font-size:11.5px;color:#ffb4a8;margin:18px 0 0}
-#pinSetBtn{position:relative;margin:22px auto 0;width:100%;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,#efe3c8,#c9b48a);color:#1a1710;padding:14px 26px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 16px 30px -14px rgba(201,180,138,.55);transition:opacity .15s,transform .12s}
+.pin-dots{display:flex;justify-content:center;gap:34px;margin:36px auto 32px;min-height:13px;animation:gate-rise .8s cubic-bezier(.22,.8,.28,1) .24s both}
+.pin-dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);display:block;box-shadow:0 2px 8px rgba(0,0,0,.6);transition:background .16s,border-color .16s,transform .16s,box-shadow .16s}
+.pin-dots i.on{background:#fff;border-color:#fff;transform:scale(1.22);box-shadow:0 0 14px rgba(255,255,255,.85)}
+.pin-pad{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pin-pad button{height:66px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:linear-gradient(165deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(0,0,0,.38) 100%);backdrop-filter:blur(8px) saturate(150%);-webkit-backdrop-filter:blur(8px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 22px rgba(0,0,0,.48),inset 8px 8px 18px rgba(255,255,255,.07),0 16px 28px -12px rgba(0,0,0,.9);color:#fff;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:26px;font-weight:300;line-height:1;padding:0;display:grid;place-items:center;animation:key-in .65s cubic-bezier(.22,.8,.28,1) both;transition:background .15s,border-color .15s,color .15s,transform .12s,box-shadow .15s}
+.pin-pad button:nth-child(1){animation-delay:.30s}.pin-pad button:nth-child(2){animation-delay:.35s}.pin-pad button:nth-child(3){animation-delay:.40s}
+.pin-pad button:nth-child(4){animation-delay:.45s}.pin-pad button:nth-child(5){animation-delay:.50s}.pin-pad button:nth-child(6){animation-delay:.55s}
+.pin-pad button:nth-child(7){animation-delay:.60s}.pin-pad button:nth-child(8){animation-delay:.65s}.pin-pad button:nth-child(9){animation-delay:.70s}
+.pin-pad button:nth-child(10){animation-delay:.75s}.pin-pad button:nth-child(11){animation-delay:.80s}.pin-pad button:nth-child(12){animation-delay:.85s}
+@keyframes key-in{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(hover:hover){.pin-pad button:hover{background:linear-gradient(165deg,rgba(255,255,255,.32),rgba(255,255,255,.10) 45%,rgba(0,0,0,.3) 100%);border-color:rgba(255,255,255,.5);transform:translateY(-1px)}}
+.pin-pad button:active{background:#fff;border-color:#fff;color:#000;transform:scale(.955);box-shadow:0 0 28px rgba(255,255,255,.45)}
+.pin-pad button:focus-visible{outline:1px solid rgba(255,255,255,.85)!important;outline-offset:-4px}
+.pin-pad button.util{color:#fff;font-size:17px;font-weight:400}
+.pin-pad button.util[data-pin="C"]{font-size:11px;font-weight:500;letter-spacing:3px;text-indent:3px}
+.pin-pad button.util svg{width:25px;height:25px;display:block}
+.pin-pad button.util:active{background:#fff;border-color:#fff;color:#000}
+#pinError{min-height:18px;font-size:11.5px;color:#ffb4a8;margin:18px 0 0;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#pinSetBtn{position:relative;margin:22px auto 0;width:100%;min-height:56px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:linear-gradient(160deg,#fff,#cfcfcf);color:#000;padding:14px 26px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 34px -14px rgba(255,255,255,.4);transition:opacity .15s,transform .12s}
 #pinSetBtn:active{transform:scale(.98)}
 #pinSetBtn[hidden]{display:none}
 #pinSetBtn:disabled{opacity:.28;cursor:default;box-shadow:none}
-@media(max-height:720px){
- .gate-card{padding:28px 26px 22px;border-radius:32px}
- .gate-mark{width:48px;height:48px;margin-bottom:20px}
- .gate-mark svg{width:23px;height:23px}
- .gate-card .brand{font-size:42px}
- .gate-admin{margin-top:13px}
- .pin-dots{margin:22px auto 20px;padding:12px 20px}
- .pin-pad{gap:10px}
- .pin-pad button{height:54px;border-radius:17px;font-size:21px}
+@media(max-height:760px){
+ .gate-mark{width:76px;height:76px;margin-bottom:20px}
+ .gate-mark svg{width:36px;height:36px}
+ .gate-card .brand{font-size:47px;letter-spacing:10px;text-indent:10px}
+ .gate-admin{margin-top:12px}
+ .pin-dots{margin:26px auto 24px;gap:28px}
+ .pin-pad{gap:11px}
+ .pin-pad button{height:56px;font-size:22px}
  #pinError{margin-top:12px}
+}
+@media(max-width:380px){
+ .gate-card .brand{font-size:44px;letter-spacing:9px;text-indent:9px}
+ .gate-admin:before,.gate-admin:after{width:36px}
+ .pin-dots{gap:26px}
 }
 #app{display:none}
 .topbar{position:sticky;top:0;z-index:30;background:rgba(244,244,240,.88);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-bottom:1px solid rgba(10,10,10,.07);padding:0 4%;transform:translateY(0);transition:transform .3s cubic-bezier(.32,.72,.24,1)}
@@ -647,6 +670,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 4% 32px;font-size:9.5px;letter-s
 /* Delivery option switches (charge-only, free delivery) reuse the
    payment switch rows; an OFF delivery area dims its fields. */
 .del-toggle-list{display:grid;gap:8px;margin-bottom:14px}
+/* WhatsApp / Call button ON-OFF pair under each contact number */
+.contact-toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 14px}
+.contact-toggles .pay-row{gap:6px;padding:8px 10px;min-height:48px}
+.contact-toggles .pay-state{min-width:0}
+.social-row{margin-bottom:4px}
 /* District-wise delivery charge: all districts live inside one
    minimised box — tap its head (or type in the search) to expand
    the list, tap again to minimise it. The expanded list scrolls
@@ -1160,8 +1188,9 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
 <body>
 
 <div id="gate">
+  <div class="gate-waves" aria-hidden="true"><i class="w1"></i><i class="w2"></i><i class="w3"></i><i class="w4"></i><i class="w5"></i></div>
   <div class="gate-card" id="gateCard">
-    <div class="gate-mark" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="#e8dcc0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="lock-shackle" d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><rect class="lock-body" x="4.5" y="10.5" width="15" height="10" rx="2.5"/><circle class="lock-keyhole" cx="12" cy="15.4" r="1.15" fill="#e8dcc0" stroke="none"/></svg></span></div>
+    <div class="gate-mark" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="lock-shackle" d="M8.2 10.6V7.7a3.8 3.8 0 0 1 7.6 0v2.9" stroke="#fff" stroke-width="2.4"/><rect class="lock-body" x="4.8" y="10.6" width="14.4" height="9.8" rx="2.2" fill="#fff"/><g class="lock-keyhole"><circle cx="12" cy="14.6" r="1.35" fill="#000"/><path d="M12 15.4v2.3" stroke="#000" stroke-width="1.7"/></g></svg></span></div>
     <div class="brand">SARN<span>.</span></div>
     <h1 class="gate-admin">Admin</h1>
     <p id="pinPrompt"></p>
@@ -1224,7 +1253,7 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
       <button class="menu-item" type="button" data-view="pages"><span class="dot"></span>Pages &amp; FAQ</button>
       <div class="drawer-group">System</div>
       <button class="menu-item" type="button" data-view="pin"><span class="dot"></span>Admin PIN</button>
-      <button class="menu-item" type="button" data-view="firebase"><span class="dot"></span>Firebase সংযোগ</button>
+      <button class="menu-item" type="button" data-view="firebase"><span class="dot"></span>Firebase add</button>
       <button class="menu-item" type="button" data-view="data"><span class="dot"></span>Export / Import</button>
     </nav>
   </aside>
@@ -1548,7 +1577,7 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
     </section>
 
     <section class="view" id="view-firebase">
-      <div class="view-head"><div><span class="eyebrow">Backend</span><h2>Firebase সংযোগ</h2></div></div>
+      <div class="view-head"><div><span class="eyebrow">Backend</span><h2>Firebase add</h2></div></div>
       <div id="firebaseBody"></div>
     </section>
 
@@ -1969,7 +1998,8 @@ function seedState(){
          [{label, number}] beyond the main WhatsApp number above;
          contactPhones mirrors every number (main first, deduped)
          as plain strings for the customer website. */
-      contactNumbers:[], contactPhones:[],
+      contactNumbers:[], contactPhones:[], contactPhoneDetails:[],
+      mainWhatsappOn:'show', mainCallOn:'show',
       bkash:'01XXXXXXXXX', nagad:'01XXXXXXXXX', rocket:'01XXXXXXXXX',
       deliveryInside:60, deliveryOutside:120,
       /* Delivery (Delivery tab). District-wise charge:
@@ -1987,6 +2017,15 @@ function seedState(){
       deliveryDistrictCharges:{},
       zoneInsideOn:'show', zoneOutsideOn:'show',
       facebook:'', instagram:'', tiktok:'',
+      /* Social links (Contact tab): socialLinks is [{name, url}] —
+         names editable, more links can be added; facebook /
+         instagram / tiktok + footer texts mirror the matching
+         entries for older pages. */
+      socialLinks:[
+        {name:'Facebook', url:''},
+        {name:'Instagram', url:''},
+        {name:'TikTok', url:''}
+      ],
       currency:'৳', themeInk:'#090909', themePaper:'#f5f5f2', themeAccent:'#090909',
       zoneInsideName:'Inside Dhaka', zoneOutsideName:'Outside Dhaka',
       payCodText:'Pay in cash when your order arrives.',
@@ -2416,6 +2455,7 @@ function normalize(s){
   syncAiChat(s.settings);
   syncEmailOffer(s.settings);
   syncContactNumbers(s.settings);
+  syncSocialLinks(s.settings);
   /* The old default delivery-page text promised free delivery above
      an amount; swap that exact default for the no-limit wording.
      Admin-edited text is left untouched. */
@@ -2655,25 +2695,82 @@ function syncEmailOffer(st){
 }
 /* Normalise extra contact numbers and mirror all numbers (main
    WhatsApp first) into contactPhones for the customer website.
-   Blank rows stay while the admin is typing them; the mirror
-   only carries real numbers. */
+   Each number carries whatsapp / call button switches ('show' /
+   'hide', both ON by default; the main number uses
+   mainWhatsappOn / mainCallOn). contactPhoneDetails mirrors
+   every number with its label + switches, main first, so the
+   customer Contact page can hide each button per number.
+   Blank rows stay while the admin is typing them; the mirrors
+   only carry real numbers. */
 function syncContactNumbers(st){
   if(!st) return;
+  st.mainWhatsappOn = normShowHide(st.mainWhatsappOn, 'show');
+  st.mainCallOn = normShowHide(st.mainCallOn, 'show');
   var list = Array.isArray(st.contactNumbers) ? st.contactNumbers : [];
   st.contactNumbers = list.slice(0, 10).map(function(c){
     c = c || {};
-    return {label:String(c.label || ''), number:String(c.number || '')};
+    return {label:String(c.label || ''), number:String(c.number || ''),
+            whatsapp:normShowHide(c.whatsapp, 'show'),
+            call:normShowHide(c.call, 'show')};
   });
-  var seen = {}, phones = [];
-  [st.whatsapp].concat(st.contactNumbers.map(function(c){ return c.number; }))
-    .forEach(function(n){
-      n = String(n || '').trim();
-      if(n && !seen[n]){ seen[n] = 1; phones.push(n); }
+  var seen = {}, phones = [], details = [];
+  [{label:'WhatsApp', number:st.whatsapp,
+    whatsapp:st.mainWhatsappOn, call:st.mainCallOn, main:true}]
+    .concat(st.contactNumbers)
+    .forEach(function(c){
+      var n = String(c.number || '').trim();
+      if(!n || seen[n]) return;
+      seen[n] = 1; phones.push(n);
+      details.push({label:String(c.label || ''), number:n,
+                    whatsapp:normShowHide(c.whatsapp, 'show'),
+                    call:normShowHide(c.call, 'show'),
+                    main:!!c.main});
     });
   st.contactPhones = phones;
+  st.contactPhoneDetails = details;
+}
+/* Social links: socialLinks [{name, url}] is the editable list
+   (Contact tab) — existing names can be renamed and more links
+   added. Old data without the list is seeded from the legacy
+   facebook / instagram / tiktok fields + footer link texts.
+   Those legacy fields stay mirrored from the matching entry
+   (matched by name or domain) for pages still reading them. */
+function syncSocialLinks(st){
+  if(!st) return;
+  var c = st.content || {};
+  if(!Array.isArray(st.socialLinks)){
+    var seedName = function(text, fallback){
+      var t = String(text || '').replace(/\s*↗\s*$/, '').trim();
+      return t || fallback;
+    };
+    st.socialLinks = [
+      {name:seedName(c.footFbText, 'Facebook'), url:String(st.facebook || '')},
+      {name:seedName(c.footIgText, 'Instagram'), url:String(st.instagram || '')},
+      {name:seedName(c.footTtText, 'TikTok'), url:String(st.tiktok || '')}
+    ];
+  }
+  st.socialLinks = st.socialLinks.slice(0, 10).map(function(l){
+    l = l || {};
+    return {name:String(l.name || ''), url:String(l.url || '')};
+  });
+  var mirror = function(key, footKey, words){
+    var hit = null;
+    st.socialLinks.forEach(function(l){
+      if(hit) return;
+      var hay = (l.name + ' ' + l.url).toLowerCase();
+      if(words.some(function(w){ return hay.indexOf(w) > -1; })) hit = l;
+    });
+    st[key] = hit ? hit.url.trim() : '';
+    if(hit && hit.name.trim() && st.content)
+      st.content[footKey] = hit.name.trim()
+        + (/↗\s*$/.test(hit.name) ? '' : ' ↗');
+  };
+  mirror('facebook', 'footFbText', ['facebook', 'fb.com', 'fb.watch']);
+  mirror('instagram', 'footIgText', ['instagram']);
+  mirror('tiktok', 'footTtText', ['tiktok']);
 }
 function saveState(){
-  if(state && state.settings){ syncDeliverySettings(state.settings); syncPayLogoOnly(state.settings); syncCouponAds(state.settings); syncAds(state.settings); syncAiChat(state.settings); syncEmailOffer(state.settings); syncContactNumbers(state.settings); }
+  if(state && state.settings){ syncDeliverySettings(state.settings); syncPayLogoOnly(state.settings); syncCouponAds(state.settings); syncAds(state.settings); syncAiChat(state.settings); syncEmailOffer(state.settings); syncContactNumbers(state.settings); syncSocialLinks(state.settings); }
   var ok = true;
   try{ localStorage.setItem(DB_KEY, JSON.stringify(state)); }
   catch(e){ ok = false; toast('Storage full — remove a large product image'); }
@@ -3203,7 +3300,9 @@ function buildPinPad(){
   var keys = ['1','2','3','4','5','6','7','8','9','C','0','⌫'];
   $('pinPad').innerHTML = keys.map(function(k){
     var util = (k==='C' || k==='⌫') ? ' class="util"' : '';
-    var label = k==='C' ? 'CLEAR' : k;
+    var label = k==='C' ? 'CLEAR' : k==='⌫'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5h9a1.8 1.8 0 0 1 1.8 1.8v9.4a1.8 1.8 0 0 1-1.8 1.8h-9L3.8 12z"/><path d="m12 9.6 4.8 4.8M16.8 9.6 12 14.4"/></svg>'
+      : k;
     return '<button type="button"'+util+' data-pin="'+k+'" aria-label="'+(k==='⌫'?'Delete':label)+'">'+label+'</button>';
   }).join('');
 }
@@ -3347,7 +3446,7 @@ var SECTION_TITLES = {
   categories:'Categories', brand:'Brand', website:'Website / Hero', ad:'Ad',
   headings:'Headings & Menu', footer:'Footer', design:'Colours & Fonts',
   contact:'Contact', pages:'Pages & FAQ', pin:'Admin PIN',
-  firebase:'Firebase সংযোগ', data:'Export / Import'
+  firebase:'Firebase add', data:'Export / Import'
 };
 var currentView = 'dashboard';
 function showHeader(){
@@ -9754,7 +9853,6 @@ function renderSettings(){
     + '<div class="grid2">' + cField('footLabelsText','Link: Selected labels — text') + cField('footLabelsLink','Link: Selected labels — address') + '</div>'
     + '<div class="grid2">' + cField('footWaText','Link: WhatsApp order — text') + cField('footMailText','Link: Contact by email — text') + '</div>'
     + '<div class="grid2">' + cField('footAboutText','Link: About — text') + cField('footAboutLink','Link: About — address') + '</div>'
-    + '<div class="grid3">' + cField('footFbText','Facebook link text') + cField('footIgText','Instagram link text') + cField('footTtText','TikTok link text') + '</div>'
     + '<div class="grid2">' + cField('footDeliveryText','Link: Delivery & returns — text') + cField('footDeliveryLink','Link: Delivery & returns — address') + '</div>'
     + '<div class="grid2">' + cField('footFaqText','Link: FAQ — text') + cField('footFaqLink','Link: FAQ — address') + '</div>'
     + '<div class="grid2">' + cField('footPrivacyText','Link: Privacy — text') + cField('footPrivacyLink','Link: Privacy — address') + '</div>'
@@ -9768,6 +9866,22 @@ function renderSettings(){
     + sSelect('bodyFont','Body font style (ছোট লেখার ধরন)',[['default','Default'],['serif','Serif'],['rounded','Rounded'],['mono','Mono']])
     + '</div></div>';
 
+  /* WhatsApp / Call button switch pair for one number.
+     target is 'main' or the extra number's index. */
+  var contactToggles = function(target, waOn, callOn){
+    var row = function(kind, label, on){
+      return '<div class="pay-row' + (on ? '' : ' off') + '">'
+        + '<span class="pay-name">' + label + '</span>'
+        + '<span class="pay-state">' + (on ? 'ON' : 'OFF') + '</span>'
+        + '<button type="button" class="switch' + (on ? ' on' : '')
+        + '" role="switch" aria-checked="' + on + '" aria-label="'
+        + label + ' বাটন" data-contact-toggle="' + target + ':' + kind
+        + '"><i></i></button></div>';
+    };
+    return '<div class="contact-toggles">'
+      + row('whatsapp', 'WhatsApp', waOn !== 'hide')
+      + row('call', 'Call', callOn !== 'hide') + '</div>';
+  };
   var contactNumberRows = (state.settings.contactNumbers || []).map(function(c, i){
     return '<div class="grid2" style="align-items:end">'
       + '<div class="field"><label class="f" for="contact-label-' + i + '">নম্বরের নাম (যেমন: কল / WhatsApp)</label>'
@@ -9778,17 +9892,31 @@ function renderSettings(){
       + '" data-contact-number="' + i + '" value="' + esc(c.number)
       + '" placeholder="01XXXXXXXXX" autocomplete="off" style="flex:1;min-width:0">'
       + '<button class="btn danger mini" type="button" data-contact-del="' + i + '">মুছুন</button></span></div>'
+      + '</div>'
+      + contactToggles(i, c.whatsapp, c.call);
+  }).join('');
+  var socialRows = (state.settings.socialLinks || []).map(function(l, i){
+    return '<div class="grid2 social-row" style="align-items:end">'
+      + '<div class="field"><label class="f" for="social-name-' + i + '">নাম</label>'
+      + '<input type="text" id="social-name-' + i + '" data-social-name="' + i
+      + '" value="' + esc(l.name) + '" placeholder="Facebook" autocomplete="off"></div>'
+      + '<div class="field"><label class="f" for="social-url-' + i + '">লিংক</label>'
+      + '<span style="display:flex;gap:8px"><input type="url" id="social-url-' + i
+      + '" data-social-url="' + i + '" value="' + esc(l.url)
+      + '" placeholder="https://…" autocomplete="off" style="flex:1;min-width:0">'
+      + '<button class="btn danger mini" type="button" data-social-del="' + i + '">মুছুন</button></span></div>'
       + '</div>';
   }).join('');
   var contactPanel = '<div class="panel"><h3>Contact &amp; orders</h3>'
     + '<div class="grid2">' + sField('whatsapp','WhatsApp order number','tel','01560102843') + sField('email','Email','email') + '</div>'
+    + contactToggles('main', state.settings.mainWhatsappOn, state.settings.mainCallOn)
     + '<h3 style="margin-top:18px">আরও নম্বর</h3>'
     + (contactNumberRows || '<p class="empty" style="padding:2px 0 10px">আর কোনো নম্বর নেই।</p>')
     + '<button class="btn ghost" type="button" id="addContactNumberBtn" style="width:100%">+ নম্বর যোগ করুন</button>'
     + sField('address','Address')
-    + '<div class="grid3">' + sField('facebook','Facebook link','url','https://facebook.com/…')
-    + sField('instagram','Instagram link','url','https://instagram.com/…')
-    + sField('tiktok','TikTok link','url','https://tiktok.com/@…') + '</div>'
+    + '<h3 style="margin-top:18px">সোশ্যাল লিংক</h3>'
+    + (socialRows || '<p class="empty" style="padding:2px 0 10px">কোনো সোশ্যাল লিংক নেই।</p>')
+    + '<button class="btn ghost" type="button" id="addSocialLinkBtn" style="width:100%">+ সোশ্যাল লিংক যোগ করুন</button>'
     + '</div>';
 
   var deliveryPanel = '<div class="panel" id="panel-delivery"><h3>জেলা অনুযায়ী চার্জ — District charge</h3>'
@@ -9850,7 +9978,7 @@ function renderSettings(){
     var list = state.settings.contactNumbers
       || (state.settings.contactNumbers = []);
     if(list.length >= 10){ toast('সর্বোচ্চ ১০টা নম্বর দেওয়া যাবে'); return; }
-    list.push({label:'', number:''});
+    list.push({label:'', number:'', whatsapp:'show', call:'show'});
     saveState();
     var y = window.scrollY;
     renderAll(); showView('contact'); jumpScroll(y);
@@ -9865,6 +9993,61 @@ function renderSettings(){
       var y = window.scrollY;
       renderAll(); showView('contact'); jumpScroll(y);
       toast('নম্বর মুছে ফেলা হয়েছে');
+    });
+  });
+  var addSocialBtn = $('addSocialLinkBtn');
+  if(addSocialBtn) addSocialBtn.addEventListener('click', function(){
+    collectSettings(); /* keep typed names/links */
+    var list = state.settings.socialLinks
+      || (state.settings.socialLinks = []);
+    if(list.length >= 10){ toast('সর্বোচ্চ ১০টা সোশ্যাল লিংক দেওয়া যাবে'); return; }
+    list.push({name:'', url:''});
+    saveState();
+    var y = window.scrollY;
+    renderAll(); showView('contact'); jumpScroll(y);
+    var input = $('social-name-' + (list.length - 1));
+    if(input) input.focus();
+  });
+  document.querySelectorAll('[data-social-del]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      collectSettings();
+      state.settings.socialLinks.splice(Number(btn.dataset.socialDel), 1);
+      saveState();
+      var y = window.scrollY;
+      renderAll(); showView('contact'); jumpScroll(y);
+      toast('সোশ্যাল লিংক মুছে ফেলা হয়েছে');
+    });
+  });
+  /* WhatsApp / Call button ON-OFF per number — flips, saves and
+     auto-pushes at once, like the payment switches. */
+  document.querySelectorAll('[data-contact-toggle]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      collectSettings(); /* keep anything typed in the panel */
+      var parts = btn.dataset.contactToggle.split(':');
+      var kind = parts[1]; /* 'whatsapp' or 'call' */
+      var on;
+      if(parts[0] === 'main'){
+        var key = kind === 'whatsapp' ? 'mainWhatsappOn' : 'mainCallOn';
+        on = state.settings[key] === 'hide'; /* state after the flip */
+        state.settings[key] = on ? 'show' : 'hide';
+      } else {
+        var c = (state.settings.contactNumbers || [])[Number(parts[0])];
+        if(!c) return;
+        on = c[kind] === 'hide';
+        c[kind] = on ? 'show' : 'hide';
+      }
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-checked', String(on));
+      var rowEl = btn.closest('.pay-row');
+      if(rowEl){
+        rowEl.classList.toggle('off', !on);
+        var stateEl = rowEl.querySelector('.pay-state');
+        if(stateEl) stateEl.textContent = on ? 'ON' : 'OFF';
+      }
+      saveState(); /* local save + auto-push to Firebase */
+      toast((kind === 'whatsapp' ? 'WhatsApp' : 'Call') + ' বাটন '
+        + (on ? 'ON' : 'OFF')
+        + (fbHasSession() ? ' — Firebase-এ পাঠানো হচ্ছে' : ' — Save হয়েছে'));
     });
   });
   $('changePinBtn').addEventListener('click', changePin);
@@ -10109,6 +10292,17 @@ function collectSettings(){
   document.querySelectorAll('[data-contact-number]').forEach(function(input){
     var c = contactNums[Number(input.dataset.contactNumber)];
     if(c) c.number = input.value.trim();
+  });
+  /* social links (Contact tab) */
+  var socials = state.settings.socialLinks
+    || (state.settings.socialLinks = []);
+  document.querySelectorAll('[data-social-name]').forEach(function(input){
+    var l = socials[Number(input.dataset.socialName)];
+    if(l) l.name = input.value.trim();
+  });
+  document.querySelectorAll('[data-social-url]').forEach(function(input){
+    var l = socials[Number(input.dataset.socialUrl)];
+    if(l) l.url = input.value.trim();
   });
   /* custom payment methods (Payment tab) */
   var customs = state.settings.customPayments || (state.settings.customPayments = []);
@@ -11089,17 +11283,23 @@ function testFirebase(){
     })
     .catch(function(){ setFbStatus('err', 'সংযোগ পাওয়া যাচ্ছে না।'); });
 }
+/* Firebase config details stay minimised in a tap-to-open box
+   (same pattern as the district list); Admin login comes first.
+   The config inputs stay in the page while minimised, so
+   collectSettings() keeps reading them as before. */
+var fbConfigOpen = false;
+function setFbConfigOpen(open){
+  fbConfigOpen = !!open;
+  var box = $('fbConfigBox'), body = $('fbConfigBody'), head = $('fbConfigToggle');
+  if(box) box.classList.toggle('open', fbConfigOpen);
+  if(body) body.hidden = !fbConfigOpen;
+  if(head) head.setAttribute('aria-expanded', String(fbConfigOpen));
+}
 function renderFirebase(){
   var kind = fbState.kind || (fbHasSession() ? 'ok' : fbSessionExpired ? 'err' : '');
   $('firebaseBody').innerHTML =
     '<div class="fb-status '+kind+'" id="fbStatusBox">'+esc(fbStatusText())+'</div>'
-    + '<div class="panel"><h3>Firebase config</h3>'
-    + ''
-    + '<div class="grid2">' + sField('firebaseApiKey','apiKey') + sField('firebaseAuthDomain','authDomain') + '</div>'
-    + '<div class="grid2">' + sField('firebaseProjectId','projectId') + sField('firebaseStorageBucket','storageBucket') + '</div>'
-    + '<div class="grid2">' + sField('firebaseMessagingSenderId','messagingSenderId') + sField('firebaseAppId','appId') + '</div>'
-    + sField('firebaseMeasurementId','measurementId')
-    + '<h3 style="margin-top:20px">Admin login</h3>'
+    + '<div class="panel"><h3>Admin login</h3>'
     + (fbHasSession()
         ? '<p class="help" style="margin-bottom:14px">✓ Login করা আছে'
           + (fbSessionEmail ? ' — ' + esc(fbSessionEmail) : '')
@@ -11118,6 +11318,21 @@ function renderFirebase(){
     + '<button class="btn ghost" type="button" id="pushFbBtn">Firebase-এ পাঠান ↑</button>'
     + '<button class="btn ghost" type="button" id="pullFbBtn">Firebase থেকে আনুন ↓</button>'
     + '</div>'
+    + '<div class="dist-box' + (fbConfigOpen ? ' open' : '') + '" id="fbConfigBox" style="margin-top:16px">'
+    + '<button class="dist-box-head" type="button" id="fbConfigToggle" aria-expanded="' + fbConfigOpen + '" aria-controls="fbConfigBody">'
+    + '<span class="dist-box-title">Firebase config'
+    + (String(state.settings.firebaseProjectId || '').trim()
+        ? '<small>' + esc(state.settings.firebaseProjectId) + '</small>' : '')
+    + '</span>'
+    + '<span class="dist-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span>'
+    + '</button>'
+    + '<div class="dist-box-body" id="fbConfigBody"' + (fbConfigOpen ? '' : ' hidden') + '>'
+    + '<div style="padding:14px 14px 2px">'
+    + '<div class="grid2">' + sField('firebaseApiKey','apiKey') + sField('firebaseAuthDomain','authDomain') + '</div>'
+    + '<div class="grid2">' + sField('firebaseProjectId','projectId') + sField('firebaseStorageBucket','storageBucket') + '</div>'
+    + '<div class="grid2">' + sField('firebaseMessagingSenderId','messagingSenderId') + sField('firebaseAppId','appId') + '</div>'
+    + sField('firebaseMeasurementId','measurementId')
+    + '</div></div></div>'
     + '</div>'
     + '<div class="panel"><h3>Push notification</h3>'
     + '<p class="help" id="pushStatusBox" style="margin-bottom:14px">' + esc(pushStatusText()) + '</p>'
@@ -11136,6 +11351,7 @@ function renderFirebase(){
     + '<button class="btn ghost small" type="button" id="restoreRulesBtn">লুকানো Rules লেখা আবার দেখান</button></div>'
     + '</div>';
 
+  $('fbConfigToggle').addEventListener('click', function(){ setFbConfigOpen(!fbConfigOpen); });
   $('saveFbBtn').addEventListener('click', function(){
     collectSettings();
     fbSuppress = true; saveState(); fbSuppress = false;
