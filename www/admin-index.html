@@ -7873,27 +7873,51 @@ function payLogoFieldHTML(key, onlyKey, label){
     + esc(img.indexOf('data:') === 0 ? '' : img) + '" placeholder="https://…"></div>'
     + '</div>';
 }
-/* Logo upload: PNG so a transparent background stays transparent,
-   capped small — it only ever shows as a little method badge. */
+/* Logo upload: WebP (PNG where WebP is unavailable) so a transparent
+   background stays transparent, capped really small — it only ever
+   shows as a little method badge, and every logo lives inside the
+   one store document in Firebase, which has a hard size limit.
+   Oversized logos filled that document up, so a newly uploaded logo
+   (COD) silently never reached Firebase / the customer website. */
+function encodeLogoImage(img){
+  function encode(max){
+    var scale = Math.min(1, max / Math.max(img.width, img.height));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    var webp = canvas.toDataURL('image/webp', 0.85);
+    return webp.indexOf('data:image/webp') === 0 ? webp : canvas.toDataURL('image/png');
+  }
+  var max = 320, data = encode(max);
+  while(data.length > 70000 && max > 120){ max = Math.round(max * 0.7); data = encode(max); }
+  return data;
+}
+/* QR upload: PNG on white so it stays sharp and scannable, but capped
+   — an uncapped 800px PNG QR alone took a quarter of the store doc. */
+function encodeQrImage(img){
+  function encode(max){
+    var scale = Math.min(1, max / Math.max(img.width, img.height));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
+  }
+  var max = 640, data = encode(max);
+  while(data.length > 160000 && max > 320){ max = Math.round(max * 0.75); data = encode(max); }
+  return data;
+}
 function readLogoFile(file, apply){
   var reader = new FileReader();
   reader.onerror = function(){ toast('ছবিটা পড়া যায়নি — JPG বা PNG ছবি দিয়ে আবার চেষ্টা করুন'); };
   reader.onload = function(){
     var img = new Image();
     img.onerror = reader.onerror;
-    img.onload = function(){
-      function encode(max){
-        var scale = Math.min(1, max / Math.max(img.width, img.height));
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL('image/png');
-      }
-      var max = 480, data = encode(max);
-      while(data.length > 260000 && max > 160){ max = Math.round(max * 0.7); data = encode(max); }
-      apply(data);
-    };
+    img.onload = function(){ apply(encodeLogoImage(img)); };
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
@@ -8252,17 +8276,9 @@ function renderPayment(){
         var img = new Image();
         img.onload = function(){
           collectSettings(); /* keep typing; QR set after so it is not overwritten */
-          var max = 800, scale = Math.min(1, max / Math.max(img.width, img.height));
-          var canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          var ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           var cp = state.settings.customPayments[i];
           if(!cp) return;
-          cp.qr = canvas.toDataURL('image/png');
+          cp.qr = encodeQrImage(img);
           var url = $('custom-qr-url-' + i);
           if(url) url.value = '';
           var prev = $('custom-qr-prev-' + i);
@@ -9968,16 +9984,7 @@ function bindQrUpload(input){
     reader.onload = function(){
       var img = new Image();
       img.onload = function(){
-        /* keep the QR sharp: PNG, no JPEG blur */
-        var max = 800, scale = Math.min(1, max / Math.max(img.width, img.height));
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        state.settings[key] = canvas.toDataURL('image/png');
+        state.settings[key] = encodeQrImage(img);
         var url = $('set-' + key);
         if(url) url.value = '';
         updateQrPreview(key);
@@ -10722,8 +10729,54 @@ function setFbStatus(kind, msg){
   var box = $('fbStatusBox');
   if(box){ box.className = 'fb-status ' + kind; box.textContent = msg; }
 }
+/* Logos/QRs uploaded before the size caps above are still sitting in
+   settings at their old, huge size and fill the store document, so
+   Firebase rejects every push that adds anything new (that is why the
+   COD logo never updated). Before each push, re-encode any oversized
+   payment picture at the new small size — same picture, far fewer
+   bytes — and keep the shrunk copy locally too. */
+function shrinkOversizedPayImages(){
+  var st = state.settings, jobs = [];
+  function job(get, set, cap, encode){
+    var v = String(get() || '');
+    if(v.indexOf('data:image/') !== 0 || v.length <= cap) return;
+    jobs.push(new Promise(function(resolve){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var data = encode(img);
+          if(data.length < v.length && String(get() || '') === v) set(data);
+        }catch(e){}
+        resolve();
+      };
+      img.onerror = function(){ resolve(); };
+      img.src = v;
+    }));
+  }
+  PAY_LOGO_KEYS.forEach(function(k){
+    job(function(){ return st[k]; }, function(d){ st[k] = d; }, 70000, encodeLogoImage);
+  });
+  QR_KEYS.forEach(function(k){
+    job(function(){ return st[k]; }, function(d){ st[k] = d; }, 160000, encodeQrImage);
+  });
+  (st.customPayments || []).forEach(function(cp){
+    job(function(){ return cp.logo; }, function(d){ cp.logo = d; }, 70000, encodeLogoImage);
+    job(function(){ return cp.qr; }, function(d){ cp.qr = d; }, 160000, encodeQrImage);
+  });
+  job(function(){ return st.logoImage; }, function(d){ st.logoImage = d; }, 120000, encodeLogoImage);
+  if(!jobs.length) return Promise.resolve(false);
+  return Promise.all(jobs).then(function(){
+    fbSuppress = true; saveState(); fbSuppress = false;
+    return true;
+  });
+}
 function fbPayload(){
   var clone = JSON.parse(JSON.stringify(state));
+  /* The legacy single-ad image duplicates the first ad slide's image
+     byte for byte — sending both wastes a big chunk of the document. */
+  if(clone.settings.adImage && Array.isArray(clone.settings.ads)
+     && clone.settings.ads.some(function(ad){ return ad && ad.image === clone.settings.adImage; }))
+    delete clone.settings.adImage;
   delete clone.settings.adminPin;      /* PIN never leaves this browser */
   ['firebaseApiKey','firebaseAuthDomain','firebaseProjectId','firebaseStorageBucket',
    'firebaseMessagingSenderId','firebaseAppId','firebaseMeasurementId','firebaseAutoSync','firebaseAdminEmail']
@@ -10739,7 +10792,7 @@ function fbPayload(){
 function fbErrorBn(status){
   if(status === 403) return 'Firebase অনুমতি দিচ্ছে না (403)। Admin login আর Rules দেখুন।';
   if(status === 404) return 'Firebase-এ তথ্য নেই (404)। “Firebase-এ পাঠান” চাপুন।';
-  if(status === 400) return 'Firebase তথ্য নিতে পারছে না (400)। বড় ছবির বদলে Image URL দিন।';
+  if(status === 400) return 'ছবি বেশি বড় হয়ে Firebase-এর জায়গা ভরে গেছে (400) — বড় ছবি মুছুন বা Image URL দিন, তারপর আবার Save করুন।';
   return 'Firebase-এ সমস্যা (' + status + ')।';
 }
 function pushToFirebase(manual){
@@ -10753,7 +10806,25 @@ function pushToFirebase(manual){
       return false;
     });
 }
+var fbPushInFlight = false, fbPushQueued = false;
 function pushToFirebaseNow(manual, manualRetryDone){
+  /* One push at a time: a slower older push must never land after a
+     newer one and undo it. A change made mid-push queues one more. */
+  if(fbPushInFlight){ fbPushQueued = true; return Promise.resolve(false); }
+  fbPushInFlight = true;
+  return shrinkOversizedPayImages()
+    .then(function(){ return pushToFirebaseNowInner(manual, manualRetryDone); })
+    .then(function(ok){
+      fbPushInFlight = false;
+      if(fbPushQueued){ fbPushQueued = false; scheduleFbPush(); }
+      return ok;
+    }, function(err){
+      fbPushInFlight = false;
+      if(fbPushQueued){ fbPushQueued = false; scheduleFbPush(); }
+      throw err;
+    });
+}
+function pushToFirebaseNowInner(manual, manualRetryDone){
   setFbStatus('busy', 'Firebase-এ তথ্য পাঠানো হচ্ছে…');
   /* Structured fields (products + settings) — exactly what the
      customer website reads from store/main. */
@@ -10771,7 +10842,7 @@ function pushToFirebaseNow(manual, manualRetryDone){
       if(r.status === 401 && fbRefreshToken && !manualRetryDone){
         manualRetryDone = true;
         fbIdToken = ''; fbTokenExpiry = 0;
-        return fbRefreshSession().then(function(){ return pushToFirebaseNow(manual, true); });
+        return fbRefreshSession().then(function(){ return pushToFirebaseNowInner(manual, true); });
       }
       if(!r.ok) throw {status:r.status};
       setFbStatus('ok', 'হয়ে গেছে — তথ্য Firebase-এ গেছে। কাস্টমার ওয়েবসাইট এখন এই তথ্যই দেখাবে। (' + new Date().toLocaleTimeString() + ')');
@@ -10783,7 +10854,10 @@ function pushToFirebaseNow(manual, manualRetryDone){
         : e && e.status ? fbErrorBn(e.status)
         : 'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। তথ্য এই ব্রাউজারে Save আছে, পরে আবার চেষ্টা করুন।';
       setFbStatus('err', msg);
-      if(manual || (e && e.expired)) toast((e && e.expired)
+      /* A full document must never fail silently — that is how a new
+         logo looked saved here but never reached the customer site. */
+      if(e && e.status === 400) toast(msg);
+      else if(manual || (e && e.expired)) toast((e && e.expired)
         ? 'Firebase login-এর মেয়াদ শেষ — একবার আবার Admin login করুন'
         : 'Firebase-এ পাঠানো যায়নি — উপরে কারণ দেখুন');
       return false;
