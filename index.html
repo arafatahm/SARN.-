@@ -1019,11 +1019,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0!import
   .hero-art.has-img .hero-index{bottom:24px}
 }
 /* Admin logo image at the top of the website (header brand):
-   settings.logoImage replaces the logo text when uploaded. */
-.brand{display:inline-flex;align-items:center;min-width:0}
-.brand-logo-img{height:46px;width:auto;max-width:190px;object-fit:contain;display:block}
+   the uploaded logo (settings.logoImage) sits beside the store
+   name — both stay, the logo never replaces the name. */
+.brand{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.brand-logo-img{height:40px;width:auto;max-width:110px;object-fit:contain;display:block;flex:none}
+.brand-name{white-space:nowrap}
+.brand.has-logo{font-size:25px;letter-spacing:4px}
 @media(max-width:860px){
-  .brand-logo-img{height:38px;max-width:150px}
+  .brand{gap:8px}
+  .brand-logo-img{height:34px;max-width:84px}
+  .brand.has-logo{font-size:22px;letter-spacing:4px}
 }
 </style>
 <style id="sarn-hero-hotspots">
@@ -1167,27 +1172,26 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
   border-radius:18px;padding:10px 14px;font-size:14px;letter-spacing:.2px;font-weight:700;
   color:#33312b;cursor:pointer;text-align:left;min-width:0}
 .pay-collapsed{width:100%;margin:0 0 16px}
-.pay-sub-chev{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.16);color:#fff}
-.pay-sub-chev svg{width:14px;height:14px}
+.pay-sub-chev{flex:none;display:grid;place-items:center;color:#090909}
+.pay-sub-chev svg{width:16px;height:16px}
 .pay-sub--cod{grid-column:1/-1}
 .pay-sub:only-child{grid-column:1/-1}
+/* Every payment button is the same single colour — white, with the
+   same neutral icon tile. The chosen one is marked only by a
+   thicker black border and a small square tick (no round
+   selector, no second button colour). */
 .pay-sub-icon{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
   background:#f0ede4;color:#090909;font-size:18px;font-weight:900;line-height:1}
 .pay-sub-icon svg{width:22px;height:22px}
-.pay-sub--cod .pay-sub-icon{background:#e7f4ec;color:#177245}
-.pay-sub--bkash .pay-sub-icon{background:#fde7f1;color:#e2136e;font-style:italic}
-.pay-sub--nagad .pay-sub-icon{background:#ffece4;color:#e0441c}
-.pay-sub--rocket .pay-sub-icon{background:#f2e8f7;color:#8c3494}
-.pay-sub--card .pay-sub-icon{background:#eceef2;color:#23262b}
+.pay-sub--bkash .pay-sub-icon{font-style:italic}
 .pay-sub-name{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
-.pay-sub-check{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #cfc9ba;
-  display:grid;place-items:center;color:transparent}
+.pay-sub-check{flex:none;width:22px;height:22px;border-radius:7px;
+  display:grid;place-items:center;color:transparent;visibility:hidden}
 .pay-sub-check svg{width:12px;height:12px;opacity:0;transform:scale(.5);
   transition:opacity .2s,transform .25s var(--ease)}
-.pay-sub.active{background:#090909;border-color:#090909;color:#fff;
-  box-shadow:0 12px 26px rgba(9,9,9,.20)}
-.pay-sub.active .pay-sub-check{background:#fff;border-color:#fff;color:#090909}
+.pay-sub.active{background:#fff;border-color:#090909;color:#090909;
+  box-shadow:inset 0 0 0 1.5px #090909,0 8px 20px rgba(9,9,9,.08)}
+.pay-sub.active .pay-sub-check{background:#090909;color:#fff;visibility:visible}
 .pay-sub.active .pay-sub-check svg{opacity:1;transform:scale(1)}
 .pay-sub:focus-visible{outline:2px solid #090909;outline-offset:2px}
 @media(hover:hover){
@@ -1195,7 +1199,7 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
     box-shadow:0 8px 20px rgba(9,9,9,.08)}
 }
 /* Payment method picture/logo (admin-set) shown in place of the name */
-.pay-sub.has-img .pay-sub-icon{width:auto;flex:1;background:#fff;padding:4px 8px}
+.pay-sub.has-img .pay-sub-icon{width:auto;flex:1;background:transparent;padding:4px 8px}
 .pay-sub-img{height:26px;width:auto;max-width:130px;object-fit:contain;display:block}
 /* Advance channels: minimized to the chosen one too; opened, they
    are compact three-per-row cards, icon over name */
@@ -1342,9 +1346,8 @@ button.size-guide-link{background:none;border:0;padding:2px 0;min-height:0;font:
 .opt.active{animation:sarnPop .3s var(--ease) both}
 
 /* payment pills + detail: picture only when one is set, else the name */
-.pay-sub .radio-dot{transition:border-color .25s,transform .25s var(--ease)}
+.pay-sub-check{transition:background .2s,transform .25s var(--ease)}
 .pay-sub.active{animation:sarnPop .32s var(--ease) both}
-.pay-sub.active .radio-dot{transform:scale(1.15)}
 .pay-sub-img{transition:transform .3s var(--ease)}
 .pay-sub:hover .pay-sub-img{transform:scale(1.07)}
 .pay-detail-panel{animation:sarnSlideDown .4s var(--ease) both}
@@ -4737,7 +4740,7 @@ function trxFieldsHTML(label,senderOptional,qr){
     +'<input id="coSender" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><span class="err-msg">Enter your 11-digit number.</span></div></div>'
     +(qr?qr.panel:'');
 }
-/* Payment method card: brand-tinted icon tile + name + tick circle.
+/* Payment method card: neutral icon tile + name + square tick when chosen.
    Picture given in admin -> picture only, no name; no picture ->
    icon + name. (Name stays as label + fallback if the picture
    fails to load.) Same for admin-added methods. */
@@ -5988,35 +5991,44 @@ function positionHeroHotspots(){
 })();
 /* Header logo at the top of the website: the logo image uploaded
    in the admin panel (settings.logoImage, synced via Firebase)
-   shows here; with no image uploaded, the admin logo text
-   (settings.logoText) shows instead. A broken image falls back
-   to the text so the top never sits empty. */
+   shows beside the store name (settings.logoText) — both stay,
+   the logo never replaces the name. With no image uploaded the
+   name shows alone, and a broken image simply drops out,
+   leaving the name. */
 function renderBrandLogo(){
   var el=$('brandName'); if(!el) return;
   var s=state.settings||{};
   var text=cleanArrows(s.logoText||s.storeName||'SARN.')||'SARN.';
   var src=String(s.logoImage||'').trim();
-  if(src && /^(data:image\/|https?:\/\/|assets\/)/i.test(src)){
-    el.setAttribute('aria-label',text+' — Store home');
-    var current=el.querySelector('img.brand-logo-img');
-    if(current && el.dataset.logoSrc===src){ current.alt=text; return; }
-    el.dataset.logoSrc=src;
-    el.textContent='';
+  var hasLogo=!!(src && /^(data:image\/|https?:\/\/|assets\/)/i.test(src));
+  el.setAttribute('aria-label',text+' — Store home');
+  var nameEl=el.querySelector('.brand-name');
+  var current=el.querySelector('img.brand-logo-img');
+  if(hasLogo && current && nameEl && el.dataset.logoSrc===src){
+    nameEl.textContent=text;
+    el.classList.add('has-logo');
+    return;
+  }
+  el.dataset.logoSrc=hasLogo?src:'';
+  el.textContent='';
+  el.classList.toggle('has-logo',hasLogo);
+  if(hasLogo){
     var img=document.createElement('img');
     img.className='brand-logo-img';
-    img.alt=text;
+    img.alt='';
     img.onerror=function(){
       if(el.dataset.logoSrc!==src) return;
       el.dataset.logoSrc='';
-      el.textContent=text;
+      el.classList.remove('has-logo');
+      if(img.parentNode) img.parentNode.removeChild(img);
     };
     img.src=src;
     el.appendChild(img);
-  }else{
-    el.dataset.logoSrc='';
-    el.setAttribute('aria-label','Store home');
-    el.textContent=text;
   }
+  var name=document.createElement('span');
+  name.className='brand-name';
+  name.textContent=text;
+  el.appendChild(name);
 }
 function applyContent(){
   var s=state.settings, c=s.content||defaultContent();
