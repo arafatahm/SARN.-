@@ -2705,8 +2705,42 @@ function loadState(){
   return seed;
 }
 var state = loadState();
+/* Cache the store on this device for the next visit. Product and
+   settings images arrive from Firestore as large data: strings and
+   can overflow the browser's ~5MB localStorage quota, so when the
+   full state does not fit, cache a slim copy with the big embedded
+   images blanked out (the live images return from Firestore on
+   open; bag/wishlist only store product ids, so nothing the
+   customer saved is lost). Never warn the customer about storage —
+   there is nothing they can do about it; failing silently just
+   means the next visit loads fresh from Firestore. */
+function slimStateForCache(maxDataLen){
+  var copy;
+  try{ copy = JSON.parse(JSON.stringify(state)); }catch(e){ return null; }
+  (function walk(v){
+    if(!v || typeof v !== 'object') return;
+    Object.keys(v).forEach(function(k){
+      var val = v[k];
+      if(typeof val === 'string'){
+        if(val.length > maxDataLen && val.slice(0,5) === 'data:') v[k] = '';
+      } else walk(val);
+    });
+  })(copy);
+  return copy;
+}
 function saveState(){
-  try{ localStorage.setItem(DB_KEY, JSON.stringify(state)); }catch(e){ toast('Storage full — remove a large product image'); }
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(state)); return; }catch(e){}
+  var limits = [20000, 512];
+  for(var i = 0; i < limits.length; i++){
+    var slim = slimStateForCache(limits[i]);
+    if(!slim) return;
+    try{ localStorage.setItem(DB_KEY, JSON.stringify(slim)); return; }catch(e){}
+  }
+  /* Still no room (other data fills this origin): drop the stale
+     cache so at least the slim copy can land next time. */
+  try{ localStorage.removeItem(DB_KEY); }catch(e){}
+  var last = slimStateForCache(512);
+  if(last){ try{ localStorage.setItem(DB_KEY, JSON.stringify(last)); }catch(e){} }
 }
 
 
