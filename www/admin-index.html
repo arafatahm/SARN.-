@@ -3205,6 +3205,8 @@ function unlock(){
   orderAlertUnlocked = true;
   primeOrderSound(); /* PIN tap is the user gesture that unlocks sound */
   if(navigator.vibrate) navigator.vibrate(18);
+  if(typeof reconcileRedeemedGiftCodes === 'function')
+    reconcileRedeemedGiftCodes(false);
   /* The dashboard renders underneath while the lock springs open
      on top of it; the gate then fades away to reveal it. The full
      PIN dots stay lit through the animation. */
@@ -3215,6 +3217,8 @@ function unlock(){
   if(typeof startOrderPolling === 'function') startOrderPolling();
   if(typeof pullSubscribersFromFirebase === 'function') pullSubscribersFromFirebase();
   if(typeof startChatPolling === 'function') startChatPolling();
+  if(typeof backfillGiftCodesToFirebase === 'function')
+    backfillGiftCodesToFirebase(true);
   /* Register this phone for push (permission asked once; after that
      silent) so new orders ring even with the app closed. */
   if(typeof initPushNotifications === 'function') initPushNotifications(false);
@@ -3358,6 +3362,14 @@ $('drawerNav').addEventListener('click', function(e){
   if(!b) return;
   showView(b.dataset.view);
   if(b.dataset.view === 'subscribers') pullSubscribersFromFirebase();
+  if(b.dataset.view === 'giftcards'){
+    if(typeof reconcileRedeemedGiftCodes === 'function'
+        && reconcileRedeemedGiftCodes(false)){
+      renderAll(); showView('giftcards');
+    }
+    if(typeof backfillGiftCodesToFirebase === 'function')
+      backfillGiftCodesToFirebase(true);
+  }
 });
 /* Auto-hide header: scrolling down slides the header away so
    the form gets the whole screen; any scroll back up (or reaching the
@@ -5412,11 +5424,17 @@ function setOrderStatus(o, next, btn){
       fbSuppress = true; saveState(); fbSuppress = false;
       renderAll();
       if(typeof refreshOrderDetails === 'function') refreshOrderDetails();
-      toast(giftIssued.length
-        ? '✓ '+o.id+' Confirmed — গিফট কোড এখন কাস্টমারের সাইটে (Orders পেজে) দেখাবে'
-        : next === 'Confirmed'
-        ? '✓ '+o.id+' Confirmed — কাস্টমার ওয়েবসাইটেও Confirmed দেখাবে'
-        : o.id+' → '+next+' — ওয়েবসাইটেও আপডেট হয়েছে');
+      if(giftIssued.length){
+        syncGiftCodesToFirebase(giftIssued).then(function(giftOk){
+          toast(giftOk
+            ? '✓ '+o.id+' Confirmed — গিফট কোড কাস্টমারের সাইটে দেখাবে, checkout-এও চলবে'
+            : o.id+' Confirmed, কিন্তু গিফট কোড checkout-এর জন্য Firebase-এ যায়নি — Gift Cards-এ Save করুন');
+        });
+      } else {
+        toast(next === 'Confirmed'
+          ? '✓ '+o.id+' Confirmed — কাস্টমার ওয়েবসাইটেও Confirmed দেখাবে'
+          : o.id+' → '+next+' — ওয়েবসাইটেও আপডেট হয়েছে');
+      }
     } else {
       statusAnim[String(o.id)] = {kind:'failed', status:prev, at:Date.now()};
       renderAll();
@@ -8721,6 +8739,125 @@ function pushGiftCodesToOrder(orderId){
     giftCardCodes:fbEncodeValue(mine.map(giftCodePublic))
   });
 }
+/* Checkout record for one issued code: customer checkout looks up
+   giftCards/{CODE} in Firestore and reads {amount, on, used, expiry,
+   status}. The admin ledger (state.giftCardCodes) alone is invisible
+   to checkout — without this document every real code reads
+   "This code is not valid." Only the fields checkout needs go in;
+   buyer name/phone stay in the admin ledger. */
+var giftCodesBackfillDone = false, giftCodesBackfillInFlight = false;
+function giftCodeDocUrl(code){
+  return 'https://firestore.googleapis.com/v1/projects/'
+    + encodeURIComponent(state.settings.firebaseProjectId.trim())
+    + '/databases/(default)/documents/giftCards/'
+    + encodeURIComponent(code)
+    + '?key=' + encodeURIComponent(state.settings.firebaseApiKey.trim());
+}
+function pushGiftCodeToFirebase(c, deleted){
+  var code = String((c && c.code) || '').trim().toUpperCase();
+  if(!code || (!deleted && c.status === 'pending') || !fbConfigured())
+    return Promise.resolve(false);
+  var used = !!deleted || c.status === 'used';
+  var fields = {
+    code:{stringValue:code},
+    amount:fbEncodeValue(Math.max(0, Number(c.amount) || 0)),
+    on:{booleanValue:!used},
+    used:{booleanValue:used},
+    redeemed:{booleanValue:used},
+    status:{stringValue:deleted ? 'deleted' : (used ? 'used' : 'unused')},
+    expiry:{stringValue:String(c.expiry || '')},
+    updatedAt:{stringValue:new Date().toISOString()}
+  };
+  function send(retried){
+    return ensureFbAuth().then(function(){
+      var headers = {'Content-Type':'application/json'};
+      Object.assign(headers, fbAuthHeaders());
+      return fetch(giftCodeDocUrl(code), {
+        method:'PATCH', headers:headers,
+        body:JSON.stringify({fields:fields})
+      });
+    }).then(function(r){
+      if(r.status === 401 && fbRefreshToken && !retried){
+        fbIdToken = ''; fbTokenExpiry = 0;
+        return send(true);
+      }
+      return !!r.ok;
+    });
+  }
+  return send(false).then(function(ok){
+    if(!ok) giftCodesBackfillDone = false;
+    return ok;
+  }).catch(function(){
+    giftCodesBackfillDone = false;
+    return false;
+  });
+}
+function syncGiftCodesToFirebase(codes){
+  var list = (codes || state.giftCardCodes || []).filter(function(c){
+    return c && c.code && c.status !== 'pending';
+  });
+  if(!list.length) return Promise.resolve(true);
+  return Promise.all(list.map(function(c){
+    return pushGiftCodeToFirebase(c);
+  })).then(function(results){
+    return results.every(function(ok){ return ok; });
+  });
+}
+/* Codes issued before this sync existed have no checkout record yet —
+   write them all once per session (unlock / login / opening the tab),
+   so an already-active code starts working at checkout by itself. */
+function backfillGiftCodesToFirebase(showError){
+  if(giftCodesBackfillDone || giftCodesBackfillInFlight)
+    return Promise.resolve(giftCodesBackfillDone);
+  var list = (state.giftCardCodes || []).filter(function(c){
+    return c && c.code && c.status !== 'pending';
+  });
+  if(!list.length){
+    giftCodesBackfillDone = true;
+    return Promise.resolve(true);
+  }
+  if(!fbConfigured() || !fbHasSession())
+    return Promise.resolve(false);
+  giftCodesBackfillInFlight = true;
+  return syncGiftCodesToFirebase(list).then(function(ok){
+    giftCodesBackfillInFlight = false;
+    giftCodesBackfillDone = ok;
+    if(!ok && showError)
+      toast('Gift code checkout-এর জন্য Firebase-এ যায়নি — Admin login আর Rules-এ giftCards দেখে Gift Cards-এ Save করুন');
+    return ok;
+  });
+}
+/* A code spent at checkout arrives on its order as
+   redeemedGiftCardCode — flip the ledger to used and sync the
+   checkout record, so the same code cannot be spent twice. */
+function reconcileRedeemedGiftCodes(syncChanged){
+  var changed = [];
+  (state.orders || []).forEach(function(o){
+    var code = String((o && o.redeemedGiftCardCode) || '').trim().toUpperCase();
+    if(!code) return;
+    var c = (state.giftCardCodes || []).find(function(x){
+      return String(x.code || '').trim().toUpperCase() === code;
+    });
+    if(c && c.status === 'unused'){
+      c.status = 'used';
+      c.usedAt = (o.date && !isNaN(Date.parse(o.date)))
+        ? o.date : new Date().toISOString();
+      changed.push(c);
+    }
+  });
+  if(!changed.length) return 0;
+  fbSuppress = true; saveState(); fbSuppress = false;
+  if(syncChanged !== false){
+    syncGiftCodesToFirebase(changed).then(function(ok){
+      if(!ok)
+        toast('ব্যবহৃত Gift code Firebase-এ আপডেট হয়নি — Gift Cards-এ Save করুন');
+    });
+    changed.forEach(function(c){
+      if(c.orderId) pushGiftCodesToOrder(c.orderId);
+    });
+  }
+  return changed.length;
+}
 function giftOrderDetailsHTML(o){
   if(!orderHasGiftCard(o) && !(o.giftCardCodes || []).length && !o.giftCardCode)
     return '';
@@ -8921,7 +9058,19 @@ function renderGiftCards(){
     collectSettings();
     var bad = gcSettings().denominations.some(function(d){ return !(d.amount > 0); });
     if(bad){ toast('কার্ডের দাম বসান — 0 হবে না'); return; }
+    reconcileRedeemedGiftCodes(false);
     saveSettings();
+    var codes = (state.giftCardCodes || []).filter(function(c){
+      return c && c.code && c.status !== 'pending';
+    });
+    if(codes.length){
+      syncGiftCodesToFirebase(codes).then(function(ok){
+        giftCodesBackfillDone = ok;
+        toast(ok
+          ? 'Save হয়েছে — Gift code checkout-এ চলবে'
+          : 'Save হয়েছে, কিন্তু Gift code Firebase-এ যায়নি — Admin login আর Rules-এ giftCards দেখুন');
+      });
+    }
   });
   $('gcToggle').addEventListener('click', function(){
     collectSettings();
@@ -9003,12 +9152,17 @@ function renderGiftCards(){
       c.issuedAt = new Date().toISOString();
       c.expiry = gcExpiryFromToday();
       saveState(); rerender();
-      if(c.orderId){
-        pushGiftCodesToOrder(c.orderId).then(function(ok){
-          toast(ok ? '✓ Confirm — কোড এখন কাস্টমারের সাইটে দেখাবে: ' + c.code
-                   : 'কোড তৈরি হয়েছে: ' + c.code + ' — সাইটে পাঠানো যায়নি, Admin login দেখুন');
+      var orderPush = c.orderId
+        ? pushGiftCodesToOrder(c.orderId) : Promise.resolve(true);
+      Promise.all([pushGiftCodeToFirebase(c), orderPush])
+        .then(function(res){
+          if(res[0] && res[1])
+            toast('✓ Confirm — কোড তৈরি হয়েছে, checkout-এ চলবে: ' + c.code);
+          else if(!res[0])
+            toast('কোড তৈরি হয়েছে: ' + c.code + ' — checkout-এর জন্য Firebase-এ যায়নি, Admin login আর Rules-এ giftCards দেখে Save করুন');
+          else
+            toast('কোড তৈরি হয়েছে: ' + c.code + ' — সাইটে পাঠানো যায়নি, Admin login দেখুন');
         });
-      } else toast('✓ Confirm — কোড তৈরি হয়েছে: ' + c.code);
     });
   });
   $('giftCardsBody').querySelectorAll('[data-gc-copy]').forEach(function(btn){
@@ -9042,7 +9196,11 @@ function renderGiftCards(){
       c.usedAt = new Date().toISOString();
       saveState(); rerender();
       if(c.orderId) pushGiftCodesToOrder(c.orderId);
-      toast(c.code + ' ব্যবহার শেষ — এই কোড আর চলবে না');
+      pushGiftCodeToFirebase(c).then(function(ok){
+        toast(ok
+          ? c.code + ' ব্যবহার শেষ — এই কোড আর চলবে না'
+          : c.code + ' ব্যবহার শেষ, কিন্তু checkout-এর record আপডেট হয়নি — Gift Cards-এ Save করুন');
+      });
     });
   });
   $('giftCardsBody').querySelectorAll('[data-gc-code-del]').forEach(function(btn){
@@ -9055,8 +9213,27 @@ function renderGiftCards(){
         return;
       }
       collectSettings();
-      (state.giftCardCodes || []).splice(Number(btn.dataset.gcCodeDel), 1);
-      saveState(); rerender();
+      var delCode = (state.giftCardCodes || [])[Number(btn.dataset.gcCodeDel)];
+      if(!delCode || !delCode.code){
+        if(delCode)
+          (state.giftCardCodes || []).splice(
+            state.giftCardCodes.indexOf(delCode), 1);
+        saveState(); rerender();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'মোছা হচ্ছে…';
+      pushGiftCodeToFirebase(delCode, true).then(function(ok){
+        if(!ok){
+          toast('কোড মোছা যায়নি — checkout-এর record সরেনি, Admin login আর Rules দেখুন');
+          rerender();
+          return;
+        }
+        var at = (state.giftCardCodes || []).indexOf(delCode);
+        if(at !== -1) state.giftCardCodes.splice(at, 1);
+        saveState(); rerender();
+        toast(delCode.code + ' মুছে ফেলা হয়েছে — checkout-এ আর চলবে না');
+      });
     });
   });
 }
@@ -10061,6 +10238,10 @@ function fbSignIn(){
       if(orderAlertUnlocked) startOrderPolling(); /* order news starts right away */
       /* A push token waiting on login can now be saved to Firebase. */
       if(typeof savePushTokenToFirebase === 'function') savePushTokenToFirebase(false);
+      if(typeof reconcileRedeemedGiftCodes === 'function')
+        reconcileRedeemedGiftCodes(false);
+      if(typeof backfillGiftCodesToFirebase === 'function')
+        backfillGiftCodesToFirebase(true);
       state.settings.firebaseAdminEmail = email;
       if(pwEl) pwEl.value = '';
       setFbStatus('ok', 'Admin login হয়েছে — এখন থেকে Save করলেই নিজে নিজে Firebase-এ যাবে। আলাদা করে “Firebase-এ পাঠান” চাপতে হবে না, পেজ বন্ধ করে আবার খুললেও login থেকে যাবে।');
@@ -10418,11 +10599,14 @@ function pullOrdersFromFirebase(fromPull){
         finalSyncRetryAt[o.id] = Date.now();
         pushOrderFinalToFirebase(o);
       });
+      var redeemedGiftChanged =
+        (typeof reconcileRedeemedGiftCodes === 'function')
+          ? reconcileRedeemedGiftCodes(true) : 0;
       /* Rings/badges for genuinely new orders; silent baseline on
          the very first fetch. */
       registerFetchedOrders(
         fetched.map(function(o){ return o.id; }), addedOrders);
-      if(addedOrders.length || changedOrders) renderAll();
+      if(addedOrders.length || changedOrders || redeemedGiftChanged) renderAll();
       else renderOrderAlerts();
       if(fromPull){
         showView('firebase');
@@ -11591,7 +11775,7 @@ function chatNotify(t){
   }catch(e){}
 }
 /* A customer just messaged: ring + vibrate + the big tappable
-   alert (tap opens that thread), bell/menu badges via renderChat,
+   alert — tap opens that thread; bell/menu badges via renderChat,
    and a browser notification when this tab is in the background.
    Closed-app push is the sender's job — it watches the chats
    collection and pushes to the adminTokens saved by the push
