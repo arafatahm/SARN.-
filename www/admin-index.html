@@ -12146,6 +12146,16 @@ function renderAiChat(){
     if(e.key === 'Enter'){ e.preventDefault(); runAiTest(); }
   });
 }
+function aiTestFetch(url, opts, ms){
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ms || 30000) : null;
+  opts = opts || {};
+  if(ctrl) opts.signal = ctrl.signal;
+  return fetch(url, opts).then(function(r){
+    if(timer) clearTimeout(timer);
+    return r;
+  }, function(e){ if(timer) clearTimeout(timer); throw e; });
+}
 function runAiTest(){
   if(aiTestBusy) return;
   var input = $('aiTestInput');
@@ -12158,21 +12168,59 @@ function runAiTest(){
   aiTestReply = '';
   renderAiChat();
   var prompt = a.instructions + '\n\nCustomer: ' + q + '\nAssistant:';
-  var url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt)
-    + '?model=' + encodeURIComponent(a.model || 'openai');
-  var ctrl = ('AbortController' in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 45000) : null;
-  fetch(url, ctrl ? {signal:ctrl.signal} : {})
-    .then(function(r){ if(!r.ok) throw {status:r.status}; return r.text(); })
+  var model = String(a.model || 'openai').trim().toLowerCase();
+  if(model === 'openai') model = 'openai-fast'; /* classic alias that answers */
+  /* Pollinations' free tier allows about one reply every 45
+     seconds per network and answers 402 while the limit runs —
+     wait it out and retry once instead of failing at once.
+     LLM7's free tier is the backup, same as the website. */
+  function askPollinations(retried){
+    var url = 'https://text.pollinations.ai/'
+      + encodeURIComponent(prompt.slice(0, 6000))
+      + '?model=' + encodeURIComponent(model)
+      + '&seed=' + Math.floor(Math.random() * 100000);
+    return aiTestFetch(url, {}, 30000).then(function(r){
+      return r.text().then(function(text){
+        if(r.ok && String(text || '').trim()) return String(text).trim();
+        if(r.status === 402 && !retried){
+          var m = /wait\s+(\d+)\s+second/i.exec(text || '');
+          var wait = Math.min(50, Math.max(5, m ? Number(m[1]) + 2 : 47));
+          aiTestReply = 'একটু অপেক্ষা করুন…';
+          renderAiChat();
+          return new Promise(function(done){
+            setTimeout(done, wait * 1000);
+          }).then(function(){ return askPollinations(true); });
+        }
+        throw new Error('ai-' + r.status);
+      });
+    });
+  }
+  function askLlm7(){
+    return aiTestFetch('https://api.llm7.io/v1/chat/completions', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'default', messages:[
+        {role:'system', content:a.instructions},
+        {role:'user', content:q}]})
+    }, 30000).then(function(r){
+      if(!r.ok) throw new Error('ai2-' + r.status);
+      return r.json();
+    }).then(function(data){
+      var text = data && data.choices && data.choices[0]
+        && data.choices[0].message ? data.choices[0].message.content : '';
+      if(!String(text || '').trim()) throw new Error('ai2-empty');
+      return String(text).trim();
+    });
+  }
+  askPollinations(false)
+    .catch(askLlm7)
     .then(function(text){
-      aiTestReply = String(text || '').trim() || a.fallback;
+      aiTestReply = text || a.fallback;
     })
     .catch(function(){
       aiTestReply = a.fallback;
       toast('AI উত্তর দিল না — ইন্টারনেট দেখে আবার টেস্ট করুন');
     })
     .then(function(){
-      if(timer) clearTimeout(timer);
       aiTestBusy = false;
       renderAiChat();
     });
