@@ -2704,14 +2704,30 @@ function syncEmailOffer(st){
    only carry real numbers. */
 function syncContactNumbers(st){
   if(!st) return;
-  st.mainWhatsappOn = normShowHide(st.mainWhatsappOn, 'show');
-  st.mainCallOn = normShowHide(st.mainCallOn, 'show');
+  st.mainWhatsappOn = normShowHide(
+    st.mainWhatsappOn !== undefined ? st.mainWhatsappOn
+                                    : st.whatsappButtonOn, 'show');
+  st.mainCallOn = normShowHide(
+    st.mainCallOn !== undefined ? st.mainCallOn
+                                : st.callButtonOn, 'show');
+  /* The customer site checks whatsappButtonOn / callButtonOn for the
+     main number BEFORE mainWhatsappOn / mainCallOn, and its own
+     built-in defaults ('show') fill those fields in when the store
+     doc does not carry them — so the switches looked stuck ON on
+     the site no matter what was set here. Mirror them. */
+  st.whatsappButtonOn = st.mainWhatsappOn;
+  st.callButtonOn = st.mainCallOn;
   var list = Array.isArray(st.contactNumbers) ? st.contactNumbers : [];
   st.contactNumbers = list.slice(0, 10).map(function(c){
     c = c || {};
+    var wa = normShowHide(c.whatsapp !== undefined ? c.whatsapp
+                                                   : c.whatsappOn, 'show');
+    var cl = normShowHide(c.call !== undefined ? c.call
+                                               : c.callOn, 'show');
+    /* whatsappOn / callOn mirror whatsapp / call: the site reads
+       those names first for extra numbers. */
     return {label:String(c.label || ''), number:String(c.number || ''),
-            whatsapp:normShowHide(c.whatsapp, 'show'),
-            call:normShowHide(c.call, 'show')};
+            whatsapp:wa, call:cl, whatsappOn:wa, callOn:cl};
   });
   var seen = {}, phones = [], details = [];
   [{label:'WhatsApp', number:st.whatsapp,
@@ -2721,9 +2737,11 @@ function syncContactNumbers(st){
       var n = String(c.number || '').trim();
       if(!n || seen[n]) return;
       seen[n] = 1; phones.push(n);
+      var dwa = normShowHide(c.whatsapp, 'show');
+      var dcl = normShowHide(c.call, 'show');
       details.push({label:String(c.label || ''), number:n,
-                    whatsapp:normShowHide(c.whatsapp, 'show'),
-                    call:normShowHide(c.call, 'show'),
+                    whatsapp:dwa, call:dcl,
+                    whatsappOn:dwa, callOn:dcl,
                     main:!!c.main});
     });
   st.contactPhones = phones;
@@ -2761,9 +2779,19 @@ function syncSocialLinks(st){
       if(words.some(function(w){ return hay.indexOf(w) > -1; })) hit = l;
     });
     st[key] = hit ? hit.url.trim() : '';
-    if(hit && hit.name.trim() && st.content)
-      st.content[footKey] = hit.name.trim()
-        + (/↗\s*$/.test(hit.name) ? '' : ' ↗');
+    /* The site names its built-in links from facebookName /
+       instagramName / tiktokName first, then the footer texts.
+       Mirror the edited name there too, and clear both when the
+       link is deleted — a stale footer name kept the deleted
+       link showing on the site. */
+    st[key + 'Name'] = hit ? hit.name.trim() : '';
+    if(st.content){
+      if(hit && hit.name.trim())
+        st.content[footKey] = hit.name.trim()
+          + (/↗\s*$/.test(hit.name) ? '' : ' ↗');
+      else if(!hit)
+        st.content[footKey] = '';
+    }
   };
   mirror('facebook', 'footFbText', ['facebook', 'fb.com', 'fb.watch']);
   mirror('instagram', 'footIgText', ['instagram']);
@@ -10018,6 +10046,20 @@ function renderSettings(){
       toast('সোশ্যাল লিংক মুছে ফেলা হয়েছে');
     });
   });
+  /* Typing in the Contact panel (social name/link, number label/
+     number) saves and auto-pushes by itself after a short pause,
+     without re-rendering, so a newly added link or number reaches
+     the site without hunting for the Save button. */
+  document.querySelectorAll('[data-social-name],[data-social-url],'
+    + '[data-contact-label],[data-contact-number]').forEach(function(input){
+    input.addEventListener('input', function(){
+      clearTimeout(contactAutoSaveTimer);
+      contactAutoSaveTimer = setTimeout(function(){
+        collectSettings();
+        saveState(); /* local save + auto-push to Firebase */
+      }, 800);
+    });
+  });
   /* WhatsApp / Call button ON-OFF per number — flips, saves and
      auto-pushes at once, like the payment switches. */
   document.querySelectorAll('[data-contact-toggle]').forEach(function(btn){
@@ -10660,6 +10702,7 @@ function renderPages(){
 /* ---------- Firebase (Firestore REST, no SDK needed) ---------- */
 var fbState = {kind:'', msg:''};
 var fbPushTimer = null, fbSuppress = false;
+var contactAutoSaveTimer = null; /* Contact panel typing auto-save */
 var fbIdToken = '', fbTokenExpiry = 0;
 /* Persistent admin session: only the Firebase refresh token (and the
    admin email, for display) is kept in localStorage — the password is
@@ -10981,6 +11024,28 @@ function fbPayload(){
   delete clone.giftCardCodes; /* issued codes + buyers never go public */
   delete clone.returns; /* return ledger + customer details stay private */
   delete clone.cart; delete clone.wishlist;
+  /* Deleted built-in social links: the site always starts from its
+     Facebook / Instagram / TikTok built-ins and only drops one with
+     no URL when some other social entry exists — deleting every
+     link brought all three back (dimmed) on the site. Send an
+     explicit on:'hide' marker for each built-in that is no longer
+     in the admin list so the deletion reaches the site. Markers
+     live only in this payload, never in the admin list itself. */
+  if(clone.settings){
+    var links = Array.isArray(clone.settings.socialLinks)
+      ? clone.settings.socialLinks.slice() : [];
+    [['facebook', 'Facebook', ['facebook', 'fb.com', 'fb.watch']],
+     ['instagram', 'Instagram', ['instagram']],
+     ['tiktok', 'TikTok', ['tiktok']]].forEach(function(pair){
+      var present = links.some(function(l){
+        var hay = ((l && l.name) + ' ' + (l && l.url)).toLowerCase();
+        return pair[2].some(function(w){ return hay.indexOf(w) > -1; });
+      });
+      if(!present)
+        links.push({key:pair[0], name:pair[1], url:'', on:'hide'});
+    });
+    clone.settings.socialLinks = links;
+  }
   return clone;
 }
 function fbErrorBn(status){
