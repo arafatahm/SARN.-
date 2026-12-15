@@ -1501,8 +1501,16 @@ html.ad-open,body.ad-open{overflow:hidden;overscroll-behavior:none}
 .site-ad{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
   padding:18px;background:rgba(8,8,8,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .site-ad.open{display:flex;animation:sarnFade .3s ease both}
-.site-ad-card{position:relative;width:min(430px,94vw);max-height:92dvh;overflow:hidden;background:#fff;
-  border-radius:24px;box-shadow:0 34px 90px rgba(0,0,0,.45);animation:sarnAdIn .55s cubic-bezier(.22,1,.36,1) both}
+/* No fixed card size: siteAdFit() sizes the card from the active
+   picture's own proportions, scaled only to fit the screen, so
+   the picture itself is the card — never cropped, never boxed
+   into a preset shape. The width below is just the starting
+   point before the picture's size is known. */
+.site-ad-card{position:relative;width:min(430px,94vw);max-width:100%;max-height:calc(100dvh - 28px);
+  overflow:hidden;background:#fff;border-radius:24px;box-shadow:0 34px 90px rgba(0,0,0,.45);
+  animation:sarnAdIn .55s cubic-bezier(.22,1,.36,1) both;
+  transition:width .45s cubic-bezier(.22,1,.36,1)}
+.site-ad-card.site-ad-noanim,.site-ad-card.site-ad-noanim .site-ad-viewport{transition:none}
 @keyframes sarnAdIn{from{opacity:0;transform:translateY(34px) scale(.93)}to{opacity:1;transform:none}}
 .site-ad-close{position:absolute;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;
   border:1px solid rgba(255,255,255,.65);background:rgba(9,9,9,.55);color:#fff;font-size:19px;line-height:1;
@@ -1510,17 +1518,15 @@ html.ad-open,body.ad-open{overflow:hidden;overscroll-behavior:none}
   transition:transform .2s var(--ease),background .25s}
 .site-ad-close:hover{background:#090909}
 .site-ad-close:active{transform:scale(.9) rotate(90deg)}
-.site-ad-viewport{overflow:hidden}
-.site-ad-track{display:flex;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.site-ad-viewport{overflow:hidden;transition:height .45s cubic-bezier(.22,1,.36,1)}
+.site-ad-track{display:flex;align-items:flex-start;transition:transform .6s cubic-bezier(.22,1,.36,1)}
 .site-ad-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;position:relative}
-.site-ad-media{display:block;overflow:hidden;background:#111;position:relative}
-/* min-height keeps the card (and its close button) visible while
-   the picture is still loading on a slow connection — without it
-   a picture-only ad collapses to zero height and only the blurred
-   backdrop is left on screen. */
-.site-ad-media img{width:100%;height:auto;min-height:min(260px,46dvh);max-height:62dvh;object-fit:cover;display:block}
-.site-ad-slide.active .site-ad-media img{animation:sarnAdZoom 6s ease both}
-@keyframes sarnAdZoom{from{transform:scale(1.07)}to{transform:scale(1)}}
+.site-ad-media{display:block;overflow:hidden;position:relative}
+/* The picture shows whole, at its own ratio: no fixed height, no
+   cover-crop, no zoom. While it is still loading, siteAdFit()
+   holds a temporary square card so the popup (and its close
+   button) stays visible, then the card reshapes to the picture. */
+.site-ad-media img{width:100%;height:auto;display:block}
 /* Invisible links: the card-wide cover (the ad's own link) and any
    hotspot links placed on the picture. Nothing is drawn — no
    dots, borders or shading — only the tap area is there. The
@@ -1579,7 +1585,7 @@ html.ad-open,body.ad-open{overflow:hidden;overscroll-behavior:none}
 @keyframes sarnAdProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .site-ad-card.has-dots .site-ad-body{padding-bottom:52px}
 @media(prefers-reduced-motion:reduce){
-  .site-ad-dots button,.site-ad-track{transition:none}
+  .site-ad-dots button,.site-ad-track,.site-ad-card,.site-ad-viewport{transition:none}
   .site-ad-progress.run{animation:none}
 }
 /* Coupon offer slide: black ticket, tap the code to copy it. */
@@ -8533,6 +8539,73 @@ function siteAdSlideHTML(ad,i){
     +'" role="group" aria-label="Offer '+(i+1)+'">'
     +media+body+cover+(ad.image?'':hotspots)+'</div>';
 }
+/* The picture is the card: size the popup from the active
+   slide's own picture proportions, scaled down only enough to
+   fit the screen. A wide picture makes a wide, short card, a
+   tall picture a tall, narrow one, a square one a square card —
+   the whole picture always shows, nothing is cropped to a fixed
+   shape. Words under the picture (when the ad has any) count
+   into the height, so picture + words still fit the screen.
+   Slides without a picture (coupon / text) keep the plain
+   430px-max card. Resizing animates between slides. */
+function siteAdFit(){
+  var wrap=$('siteAd'); if(!wrap) return;
+  var card=wrap.querySelector('.site-ad-card');
+  var viewport=wrap.querySelector('.site-ad-viewport');
+  var slide=wrap.querySelector('.site-ad-slide.active')
+    ||wrap.querySelector('.site-ad-slide');
+  if(!card||!viewport||!slide) return;
+  var cs=window.getComputedStyle(wrap);
+  var maxW=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  var maxH=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  maxW=Math.min(maxW,640); /* screen-fit cap only; the ratio is the picture's */
+  if(maxW<200||maxH<200) return;
+  var img=slide.querySelector('.site-ad-media img');
+  var body=slide.querySelector('.site-ad-body');
+  var startW=card.offsetWidth, startH=viewport.offsetHeight;
+  var targetW,targetH,bodyH=0,i,nextW;
+  card.classList.add('site-ad-noanim'); /* measure at the target width first */
+  if(img&&img.naturalWidth&&img.naturalHeight){
+    var ratio=img.naturalWidth/img.naturalHeight;
+    targetW=maxW;
+    for(i=0;i<4;i++){
+      card.style.width=targetW+'px';
+      bodyH=body?body.offsetHeight:0;
+      nextW=Math.min(maxW,Math.max(0,maxH-bodyH)*ratio);
+      if(Math.abs(nextW-targetW)<1){ targetW=nextW; break; }
+      targetW=nextW;
+    }
+    card.style.width=targetW+'px';
+    bodyH=body?body.offsetHeight:0;
+    targetH=targetW/ratio+bodyH;
+  }else if(img){
+    /* Picture still loading: hold a square card so the popup and
+       its close button stay on screen; it reshapes on load. */
+    targetW=Math.min(430,maxW);
+    card.style.width=targetW+'px';
+    bodyH=body?body.offsetHeight:0;
+    targetH=Math.min(maxH,bodyH+targetW);
+  }else{
+    targetW=Math.min(430,maxW);
+    card.style.width=targetW+'px';
+    targetH=Math.min(maxH,slide.offsetHeight);
+  }
+  targetW=Math.round(targetW); targetH=Math.round(targetH);
+  viewport.style.height=targetH+'px';
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce&&startW&&startH
+     &&(Math.abs(startW-targetW)>2||Math.abs(startH-targetH)>2)){
+    card.style.width=startW+'px';
+    viewport.style.height=startH+'px';
+    void card.offsetWidth; /* settle at the old size, then grow/shrink */
+    card.classList.remove('site-ad-noanim');
+    card.style.width=targetW+'px';
+    viewport.style.height=targetH+'px';
+  }else{
+    card.style.width=targetW+'px';
+    card.classList.remove('site-ad-noanim');
+  }
+}
 function siteAdGo(i){
   if(!siteAdCount) return;
   siteAdIndex=((i%siteAdCount)+siteAdCount)%siteAdCount;
@@ -8549,6 +8622,7 @@ function siteAdGo(i){
     d.classList.toggle('active',j===siteAdIndex);
     d.setAttribute('aria-current',j===siteAdIndex?'true':'false');
   });
+  siteAdFit(); /* card reshapes to this slide's picture */
   siteAdRestartProgress();
 }
 function siteAdRestartProgress(){
@@ -8581,6 +8655,7 @@ function siteAdDropBroken(img){
   var media=img.closest('.site-ad-media');
   if(slide.querySelector('.site-ad-body')){
     if(media) media.remove();
+    siteAdFit();
     return;
   }
   slide.remove();
@@ -8593,6 +8668,7 @@ function siteAdDropBroken(img){
     var card=document.querySelector('.site-ad-card');
     if(card) card.classList.remove('has-dots');
     clearInterval(siteAdTimer); siteAdTimer=null;
+    siteAdGo(0);
   }else{
     var dotsEl=document.querySelector('.site-ad-dots');
     if(dotsEl){
@@ -8641,8 +8717,12 @@ function maybeShowSiteAds(delay){
     document.body.classList.add('ad-open');
     wrap.querySelectorAll('.site-ad-media img').forEach(function(img){
       img.addEventListener('error',function(){ siteAdDropBroken(img); });
+      /* Once the picture's real proportions are known, the card
+         takes that shape (also covers a slow-loading picture). */
+      img.addEventListener('load',function(){ siteAdFit(); });
       if(img.complete&&img.naturalWidth===0) siteAdDropBroken(img);
     });
+    siteAdFit();
     /* Last guard: if the card somehow ends up invisible, take the
        blur away instead of leaving the site stuck behind it. */
     setTimeout(function(){
@@ -8706,6 +8786,7 @@ function maybeShowSiteAds(delay){
     $('siteAdClose').focus({preventScroll:true});
   },delay||0);
 }
+window.addEventListener('resize',function(){ if($('siteAd')) siteAdFit(); });
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&$('siteAd')) closeSiteAd();
   if($('siteAd')&&siteAdCount>1){
