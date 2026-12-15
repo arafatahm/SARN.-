@@ -1182,6 +1182,26 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
  .chat-back{display:inline-flex}
  .chat-msgs{max-height:56vh}
 }
+/* Entry cascade plays only while a section is being entered
+   (.enter, added by showView/unlock and removed once it finishes).
+   Auto-refresh re-renders rebuild the same cards in place — without
+   this they replayed the rise-in every poll and the whole page
+   shook/jumped up. Sheets, drawer, toasts and chat bubbles keep
+   their own motion (they are not inside a .view). */
+.view:not(.enter) .view-head,.view:not(.enter) .view-head .btn,.view:not(.enter) .view-head select,
+.view:not(.enter) .panel,.view:not(.enter) .stat,.view:not(.enter) .pcard,.view:not(.enter) .ocard,
+.view:not(.enter) .od-sec,.view:not(.enter) .notice,.view:not(.enter) .sales-hero,
+.view:not(.enter) .list-item,.view:not(.enter) .rowline,.view:not(.enter) .sales-row,
+.view:not(.enter) .disc-row,.view:not(.enter) .od-row,.view:not(.enter) .stat .v,
+.view:not(.enter) .gc-stats .stat,.view:not(.enter) .gc-preview .gc-brand,
+.view:not(.enter) .gc-preview .gc-kind,.view:not(.enter) .gc-amounts span,
+.view:not(.enter) .gc-code,.view:not(.enter) .rv-card,.view:not(.enter) .gal-item,
+.view:not(.enter) .dist-row,.view:not(.enter) .pay-row,.view:not(.enter) .chat-row,
+.view:not(.enter) .camp-row,.view:not(.enter) .sg-bar,.view:not(.enter) .stmt-table tbody tr,
+.view:not(.enter) .qr-panel,.view:not(.enter) .custom-qr-panel,.view:not(.enter) .dist-box-body,
+.view:not(.enter) .pay-logo-thumb,.view:not(.enter) .pay-logo-prev img,.view:not(.enter) .qr-prev img,
+.view:not(.enter) .logo-prev img,.view:not(.enter) .gal-item img,.view:not(.enter) .ad-prev img,
+.view:not(.enter) .pill:not(.ok){animation:none}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -3395,6 +3415,7 @@ function unlock(){
      on top of it; the gate then fades away to reveal it. The full
      PIN dots stay lit through the animation. */
   $('app').style.display = 'block';
+  if(typeof markViewEnter === 'function') markViewEnter(currentView, 1150);
   renderAll();
   renderOrderAlerts();
   window.scrollTo(0,0);
@@ -3495,8 +3516,25 @@ function closeDrawer(){
   $('menuBtn').setAttribute('aria-expanded','false');
   document.body.style.overflow = '';
 }
+/* Entry cascade (.enter in the CSS) runs only while a section is
+   being entered, then the class comes off — so the auto-refresh
+   re-renders that rebuild the same cards every poll no longer
+   replay the rise-in and shake the page upward. */
+var viewEnterTimer = null;
+function markViewEnter(name, ms){
+  document.querySelectorAll('.view.enter').forEach(function(v){
+    v.classList.remove('enter');
+  });
+  var v = $('view-' + name);
+  if(v) v.classList.add('enter');
+  clearTimeout(viewEnterTimer);
+  viewEnterTimer = setTimeout(function(){
+    if(v) v.classList.remove('enter');
+  }, ms || 950);
+}
 function showView(name){
   if(!SECTION_TITLES[name] || !$('view-' + name)) name = 'dashboard';
+  var switchingView = name !== currentView;
   if(name === 'orders'){
     markOrdersSeen(); /* badge clears, "নতুন" pills stay this visit */
     if(typeof renderOrders === 'function') renderOrders();
@@ -3521,6 +3559,13 @@ function showView(name){
     t.classList.toggle('active', t.dataset.view === name);
   });
   document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-'+name); });
+  /* Cascade in only on a real section switch; re-showing the same
+     section (after a save / background refresh) stays still. */
+  if(switchingView) markViewEnter(name);
+  else {
+    var sameView = $('view-' + name);
+    if(sameView) sameView.classList.remove('enter');
+  }
   var sec = $('currentSection');
   sec.textContent = SECTION_TITLES[name];
   sec.style.animation = 'none'; void sec.offsetWidth; sec.style.animation = '';
@@ -3534,6 +3579,9 @@ function jumpScroll(y){
   de.style.scrollBehavior = 'auto';
   window.scrollTo(0, y);
   de.style.scrollBehavior = '';
+  /* A programmatic restore is not the admin scrolling — keep the
+     auto-hide header from reacting to it and flickering. */
+  if(typeof lastScrollY !== 'undefined') lastScrollY = y;
 }
 $('menuBtn').addEventListener('click', openDrawer);
 $('drawerClose').addEventListener('click', closeDrawer);
@@ -11217,6 +11265,13 @@ function backgroundRenderAll(){
   var y = window.scrollY;
   renderAll();
   if(y) jumpScroll(y);
+  /* Rebuilt pictures can land a frame later and change the page
+     height, clamping the scroll upward — put it back once more
+     after that frame so the page does not jump up on refresh. */
+  if(y) requestAnimationFrame(function(){
+    if(Math.abs(window.scrollY - y) > 2 && !userIsEditing())
+      jumpScroll(y);
+  });
 }
 document.addEventListener('focusout', function(){
   if(!bgRenderPending) return;
@@ -11239,6 +11294,19 @@ function startOrderPolling(){
 function stopOrderPolling(){
   if(orderPollTimer) clearInterval(orderPollTimer);
   orderPollTimer = null;
+}
+/* Order signature with sorted keys, so only real value changes
+   count as "changed" on a poll (see the compare below). */
+function stableOrderSig(v){
+  if(Array.isArray(v))
+    return '[' + v.map(stableOrderSig).join(',') + ']';
+  if(v && typeof v === 'object')
+    return '{' + Object.keys(v).filter(function(k){
+      return v[k] !== undefined;
+    }).sort().map(function(k){
+      return JSON.stringify(k) + ':' + stableOrderSig(v[k]);
+    }).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
 }
 function pullOrdersFromFirebase(fromPull){
   if(!fbHasSession()){ renderOrderAlerts(); return Promise.resolve(false); }
@@ -11278,9 +11346,13 @@ function pullOrdersFromFirebase(fromPull){
                     /* Compare the merged copy, not the raw fetched one:
                        local-only fields on the known order would
                        otherwise read as "changed" on every poll and
-                       re-render the whole admin every 30 seconds. */
-                    && JSON.stringify(Object.assign({}, byId[o.id], o))
-                       !== JSON.stringify(byId[o.id])){
+                       re-render the whole admin every 30 seconds.
+                       Key order must not count as a change either —
+                       Firestore decodes fields in its own order, so a
+                       plain JSON.stringify can differ on every poll
+                       for an order that never actually changed. */
+                    && stableOrderSig(Object.assign({}, byId[o.id], o))
+                       !== stableOrderSig(byId[o.id])){
               /* Refresh the known copy too — a status confirmed on
                  another device (or the advance payment details)
                  must show here, not the stale local copy. */
@@ -12342,7 +12414,7 @@ function renderAll(){
    website can badge the answer. Polled every 15s while unlocked. */
 var chatThreads = [], chatOpenId = '', chatStatus = '';
 var chatPulling = false, chatBaseline = true, chatKnownCount = {};
-var chatPollTimer = null, chatMsgsSig = '';
+var chatPollTimer = null, chatMsgsSig = '', chatListSig = '';
 var chatPendingPhoto = '';
 function chatDocUrl(id, fieldPaths){
   var url = 'https://firestore.googleapis.com/v1/projects/'
@@ -12415,16 +12487,32 @@ function renderChat(){
     badge.hidden = unreadThreads === 0;
   }
   renderOrderAlerts(); /* bell badge + tab title count chats too */
-  var notifyBtn = $('chatNotifyBtn');
-  if(notifyBtn){
-    var pushOn = typeof pushState !== 'undefined'
-      && pushState.status === 'saved';
-    notifyBtn.textContent = (pushOn || notificationPermission() === 'granted')
-      ? 'Notification চালু আছে' : 'Notification চালু করুন';
-  }
-  var status = $('chatStatus');
-  if(status) status.textContent = chatStatus
+  var pushOn = typeof pushState !== 'undefined'
+    && pushState.status === 'saved';
+  var notifyText = (pushOn || notificationPermission() === 'granted')
+    ? 'Notification চালু আছে' : 'Notification চালু করুন';
+  var statusText = chatStatus
     || (fbHasSession() ? '' : 'চ্যাট দেখতে Firebase সেকশনে একবার Admin login করুন।');
+  /* The 15s chat poll lands here even when nothing changed —
+     rebuilding the list/head then made the page flicker/shake on
+     every auto-refresh. Only rebuild when something visible
+     actually changed (badges above still update every time). */
+  var sig = chatOpenId + '|' + notifyText + '|' + statusText + '|'
+    + chatThreads.map(function(t){
+        var last = t.messages[t.messages.length - 1];
+        return [t.id, t.name, t.email, t.phone, t.updatedAt,
+          t.unreadAdmin ? 1 : 0, t.lastFrom, t.lastMessage,
+          t.messages.length,
+          t.messages.filter(function(m){ return m.pending; }).length,
+          last ? last.at + last.from + (last.text || '')
+            + (last.image ? 'img' : '') : ''].join(':');
+      }).join('|');
+  if(sig === chatListSig) return;
+  chatListSig = sig;
+  var notifyBtn = $('chatNotifyBtn');
+  if(notifyBtn) notifyBtn.textContent = notifyText;
+  var status = $('chatStatus');
+  if(status) status.textContent = statusText;
   var head = $('chatCount');
   if(head) head.textContent = chatThreads.length + 'টা চ্যাট'
     + (unreadThreads ? ' · ' + unreadThreads + 'টা নতুন' : '');
