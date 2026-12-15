@@ -1929,8 +1929,6 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
     <a href="#/shop?cat=Gift%20Cards" data-shop-cat="Gift Cards">Gift Cards</a>
   </div>
   <a href="#/wishlist" data-route="wishlist">Wishlist</a><a href="#/bag" data-route="bag">Bag</a><a href="#/orders" data-route="orders">Orders</a><a href="#/gift-cards" data-route="gift-cards">Gift Cards</a><a href="#/reviews" data-route="reviews">Reviews</a><a href="#/size-guide" data-route="size-guide">Size guide</a><a href="#/about" data-nav="2" data-route="about">About</a><a href="#/contact" data-nav="3" data-route="contact">Contact</a><a href="#/faq" data-nav="4" data-route="faq">FAQ</a>
-  <button type="button" id="menuPush">Offer notifications<span class="chat-menu-badge" id="menuPushBadge" style="background:#1a7f37" hidden>ON</span></button>
-  <button type="button" id="menuAiChat">AI chat</button>
   <button type="button" id="menuLiveChat">Live chat<span class="chat-menu-badge" id="menuChatBadge" hidden>0</span></button>
   <div class="menu-account" id="menuAccount"><button class="menu-login" id="menuGoogleLogin" type="button">Login with Google</button></div>
 </div>
@@ -2347,7 +2345,7 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
     </div>
     <div class="footer-links">
       <div><strong id="footDiscoverHead">DISCOVER</strong><a id="footLinkHome" href="#/">Home</a><a id="footLinkShop" href="#/shop">Shop</a><a id="footLinkWishlist" href="#/wishlist">Wishlist</a><a id="footLinkBag" href="#/bag">Bag</a></div>
-      <div><strong id="footSupportHead">SUPPORT</strong><a id="footLinkAbout" href="#/about">About SARN.</a><a id="footLinkContact" href="#/contact">Contact</a><a id="footLinkFaq" href="#/faq">FAQ · Delivery &amp; returns</a><a id="footLinkSizeGuide" href="#/size-guide">Size guide</a><a id="footLinkOrders" href="#/orders">Track your order</a><a id="footLinkPush" href="#">Offer notifications</a><a id="footLinkAiChat" href="#">AI chat</a><a id="footLinkLiveChat" href="#">Live chat</a><a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp order</a><a id="footerMail" href="#">Contact by email</a></div>
+      <div><strong id="footSupportHead">SUPPORT</strong><a id="footLinkAbout" href="#/about">About SARN.</a><a id="footLinkContact" href="#/contact">Contact</a><a id="footLinkFaq" href="#/faq">FAQ · Delivery &amp; returns</a><a id="footLinkSizeGuide" href="#/size-guide">Size guide</a><a id="footLinkOrders" href="#/orders">Track your order</a><a id="footLinkLiveChat" href="#">Live chat</a><a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp order</a><a id="footerMail" href="#">Contact by email</a></div>
       <div><strong id="footFollowHead">FOLLOW</strong><a id="socialFb" href="#" target="_blank" rel="noopener">Facebook</a><a id="socialIg" href="#" target="_blank" rel="noopener">Instagram</a><a id="socialTt" href="#" target="_blank" rel="noopener">TikTok</a></div>
     </div>
   </div>
@@ -2365,7 +2363,9 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
   </div>
 </div>
 
-<!-- Live chat: message SARN. from the site, reply comes back here -->
+<!-- Live chat: message SARN. from the site; the team replies here,
+     and if nobody replies within a minute the AI assistant answers
+     in this same thread (there is no separate AI chat) -->
 <div class="live-chat" id="liveChat">
   <section class="live-chat-panel" id="liveChatPanel" role="dialog" aria-labelledby="liveChatTitle" hidden>
     <div class="live-chat-head">
@@ -2401,32 +2401,6 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
   </section>
 </div>
 
-<!-- AI chat: instant answers about products, delivery, payment, size -->
-<div class="live-chat ai-chat" id="aiChat">
-  <section class="live-chat-panel" id="aiChatPanel" role="dialog" aria-labelledby="aiChatTitle" hidden>
-    <div class="live-chat-head">
-      <span class="live-chat-ava" aria-hidden="true">AI</span>
-      <div class="who"><b id="aiChatTitle">AI assistant</b>
-        <span class="sub"><span class="live-chat-dot" aria-hidden="true"></span><span>Instant answers</span></span></div>
-      <button class="live-chat-close" id="aiChatClose" type="button" aria-label="Close AI chat">&times;</button>
-    </div>
-    <div class="live-chat-body" id="aiChatBody" aria-live="polite"></div>
-    <div class="live-chat-quick" id="aiChatQuick">
-      <button type="button" data-ai-quick="What is the delivery charge?">Delivery charge</button>
-      <button type="button" data-ai-quick="How do I order?">How to order</button>
-      <button type="button" data-ai-quick="How can I pay?">Payment</button>
-      <button type="button" data-ai-quick="Which size should I choose?">Size help</button>
-    </div>
-    <p class="live-chat-note">AI can make mistakes &middot; <button type="button" class="ai-note-btn" id="aiToLiveChat">Talk to us</button></p>
-    <form class="live-chat-form" id="aiChatForm">
-      <textarea class="live-chat-input" id="aiChatInput" rows="1" maxlength="600"
-        placeholder="Ask anything&hellip;" aria-label="Ask the AI assistant"></textarea>
-      <button class="live-chat-send" id="aiChatSend" type="submit" aria-label="Send question">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3Z"/></svg>
-      </button>
-    </form>
-  </section>
-</div>
 
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -2660,7 +2634,8 @@ function seedState(){
          button everywhere; liveChatWelcome / liveChatTitle /
          liveChatSub customise the panel greeting when set. */
       liveChatOn:'show', liveChatWelcome:'', liveChatTitle:'', liveChatSub:'',
-      /* AI chat (free AI assistant): aiChatOn 'hide' removes it. */
+      /* AI assistant inside live chat: aiChatOn 'hide' turns the
+         one-minute AI fallback off (no separate AI chat). */
       aiChatOn:'show', aiChatModel:'openai', aiChatGreeting:'',
       aiChatInstructions:'', aiChatFallback:'',
       /* Offer push notifications: pushOn 'hide' removes the entry;
@@ -5926,7 +5901,6 @@ function applySettings(){
   });
   renderAbout(); renderContact(); renderFaq();
   if(typeof renderLiveChatVisibility==='function') renderLiveChatVisibility();
-  if(typeof renderAiVisibility==='function') renderAiVisibility();
   if(typeof renderPushVisibility==='function') renderPushVisibility();
 }
 </script>
@@ -6634,8 +6608,18 @@ function normalizeChatMessage(raw,i){
      panels still show something; it is not a real caption. */
   if(image&&text==='Photo') text='';
   var who=String(raw.from||raw.sender||raw.role||raw.by||'customer').toLowerCase();
+  var sender=String(raw.sender||'').toLowerCase();
+  var isAi=who==='ai'||sender==='ai'||raw.ai===true;
   var date=String(raw.date||raw.createdAt||raw.timestamp||raw.at||'');
-  return {id:String(raw.id||('m-'+i+'-'+date)), from:(who==='admin'||who==='store'||who==='sarn')?'admin':'customer',
+  var links=(Array.isArray(raw.links)?raw.links:[]).map(function(l){
+    if(!l||typeof l!=='object') return null;
+    var href=String(l.href||'');
+    if(href.indexOf('#/')!==0&&href.indexOf('https://wa.me/')!==0) return null;
+    return {label:String(l.label||'Open').slice(0,60),href:href};
+  }).filter(Boolean).slice(0,5);
+  return {id:String(raw.id||('m-'+i+'-'+date)),
+    from:(isAi||who==='admin'||who==='store'||who==='sarn')?'admin':'customer',
+    ai:isAi, aiFor:String(raw.aiFor||''), links:links,
     text:text, image:image, date:date, seen:raw.readByAdmin===true||raw.seenByAdmin===true, _raw:raw};
 }
 function chatUnreadCount(doc,keys){
@@ -6682,18 +6666,115 @@ function chatDayText(iso){
   if(sameDay(d,yest)) return 'Yesterday';
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 }
-/* No admin reply for a while after the customer's last message:
-   the AI assistant steps in and says no agent is available now,
-   offering the AI chat for an instant answer. The notice is
-   local only — nothing is written to the thread. */
-var CHAT_AGENT_AWAY_MS=120000;
-function chatAgentAwayId(){
-  if(!chatLoaded||!chatMessages.length) return '';
-  var last=chatMessages[chatMessages.length-1];
-  if(!last||last.from!=='customer'||last.pending||last.failed) return '';
+/* One chat only: if the team has not replied within a minute of
+   the customer's last message, the AI assistant answers right
+   here in the live-chat thread (no separate AI chat). The AI
+   reply is saved into the same thread as an admin-side message
+   flagged ai:true, so the admin panel shows what the AI said;
+   unreadAdmin stays true so the team still sees the customer's
+   message needs attention and can reply after the AI. Before
+   writing, the thread is re-read: if a human (or the AI on
+   another device) already answered, nothing is added.
+   settings.aiChatOn 'hide' turns the AI fallback off. */
+var CHAT_AI_WAIT_MS=60000;
+var chatAiBusy=false, chatAiTyping=false, chatAiTimer=null;
+var chatAiRetryAt=0;
+function chatAiSchedule(ms){
+  if(chatAiTimer) clearTimeout(chatAiTimer);
+  chatAiTimer=setTimeout(function(){ chatAiTimer=null; maybeAiReply(); },
+    Math.max(500,ms));
+}
+function maybeAiReply(){
+  if(chatAiBusy||chatSending||!chatLoaded||!currentUser) return;
+  if(!liveChatEnabled()) return;
+  if(typeof aiChatEnabled==='function'&&!aiChatEnabled()) return;
+  if(typeof aiInstantAnswer!=='function') return;
+  /* Trailing customer messages nobody has answered yet. */
+  var trailing=[];
+  for(var i=chatMessages.length-1;i>=0;i--){
+    var m=chatMessages[i];
+    if(m.from!=='customer') break;
+    if(m.pending||m.failed) return; /* not landed yet; retry after send */
+    trailing.unshift(m);
+  }
+  if(!trailing.length) return;
+  var question=trailing.map(function(m){ return m.text; })
+    .filter(Boolean).join('\n').trim();
+  if(!question) return; /* photo only: the AI cannot see it */
+  var last=trailing[trailing.length-1];
   var t=Date.parse(last.date||'');
-  if(!isFinite(t)||Date.now()-t<CHAT_AGENT_AWAY_MS) return '';
-  return last.id;
+  if(!isFinite(t)) return;
+  var wait=CHAT_AI_WAIT_MS-(Date.now()-t);
+  if(wait>0){ chatAiSchedule(wait+400); return; }
+  if(Date.now()<chatAiRetryAt){ chatAiSchedule(chatAiRetryAt-Date.now()+400); return; }
+  var uid=currentUser.uid, lastId=last.id;
+  var history=chatMessages.slice(-6).map(function(m){
+    return {role:m.from==='customer'?'user':'assistant',
+      content:String(m.text||'').slice(0,400)};
+  }).filter(function(m){ return m.content; });
+  chatAiBusy=true; chatAiTyping=true;
+  renderLiveChat(true);
+  var instant=null;
+  try{ instant=aiInstantAnswer(question.slice(0,600)); }catch(e){ instant=null; }
+  var answerP=instant
+    ? new Promise(function(resolve){ setTimeout(function(){ resolve(instant); },600); })
+    : aiAskFreeAi(question.slice(0,600),history)
+        .then(function(text){ return {text:text,links:[]}; });
+  answerP.then(function(answer){
+    if(!currentUser||currentUser.uid!==uid) return null;
+    /* Re-read: a human reply (or an AI reply from another
+       device) that landed meanwhile wins. */
+    return fetchChatDoc(uid).then(function(res){
+      if(!currentUser||currentUser.uid!==uid) return;
+      var existing=(Array.isArray(res.data.messages)?res.data.messages:[])
+        .map(normalizeChatMessage).filter(Boolean);
+      var idx=-1;
+      existing.forEach(function(m,i){ if(m.id===lastId) idx=i; });
+      if(idx<0) return;
+      for(var j=idx+1;j<existing.length;j++)
+        if(existing[j].from==='admin') return; /* already answered */
+      var now=new Date().toISOString();
+      var links=(answer.links||[]).filter(function(l){
+        return l&&(String(l.href).indexOf('#/')===0
+          ||String(l.href).indexOf('https://wa.me/')===0);
+      }).slice(0,5);
+      var rawMsg={id:'ai-'+Date.now().toString(36)+'-'
+          +Math.random().toString(36).slice(2,8),
+        from:'admin',sender:'ai',ai:true,aiFor:lastId,
+        text:String(answer.text||'').slice(0,1400),at:now,date:now,createdAt:now};
+      if(links.length) rawMsg.links=links;
+      var clean=existing.map(function(m){ return m._raw; });
+      clean.push(rawMsg);
+      if(clean.length>300) clean=clean.slice(clean.length-300);
+      while(clean.length>1&&JSON.stringify(clean).length>820000) clean.shift();
+      return patchChatDoc(uid,{
+        messages:clean,lastMessage:rawMsg.text.slice(0,300),
+        lastMessageAt:now,lastFrom:'admin',lastSender:'ai',
+        unreadAdmin:true,unreadForAdmin:true,
+        unreadCustomer:!chatOpen,unreadForCustomer:!chatOpen,
+        status:'open',updatedAt:now
+      }).then(function(){
+        chatDocExists=true;
+        chatMessages=clean.map(normalizeChatMessage).filter(Boolean)
+          .concat(chatMessages.filter(function(m){ return m.failed; }));
+        chatLastFetch=Date.now();
+        if(!chatOpen){
+          chatUnread=Math.max(chatUnread,1);
+          updateChatBadges(true);
+          toast('New message from '+(state.settings.storeName||'SARN.'));
+          if(navigator.vibrate) navigator.vibrate(60);
+        }
+      });
+    });
+  }).catch(function(){
+    /* AI busy/unreachable: stay silent, try again in a few
+       minutes if the team still has not replied. */
+    chatAiRetryAt=Date.now()+180000;
+    chatAiSchedule(180400);
+  }).then(function(){
+    chatAiBusy=false; chatAiTyping=false;
+    renderLiveChat(true);
+  });
 }
 function renderLiveChat(forceScroll){
   var body=$('liveChatBody'); if(!body) return;
@@ -6715,10 +6796,10 @@ function renderLiveChat(forceScroll){
     err:chatMessages.length?'':chatError, authErr:firebaseAuthError,
     checking:!authResolved, connecting:firebaseAuthLoading||pendingGoogleSignIn,
     welcome:chatMessages.length?'':liveChatWelcomeText(),
-    away:chatAgentAwayId(),
+    aiTyping:chatAiTyping,
     msgs:chatMessages.map(function(m){
       return [m.id,m.from,m.text,m.date,m.pending?1:0,m.failed?1:0,m.seen?1:0,
-        m.image?m.image.length:0];
+        m.ai?1:0,(m.links||[]).length,m.image?m.image.length:0];
     })
   });
   if(signature===chatSignature&&!forceScroll) return;
@@ -6762,19 +6843,21 @@ function renderLiveChat(forceScroll){
     html+='<div class="chat-msg '+m.from+(isNew?' new':'')
       +(m.pending?' pending':'')+(m.failed?' failed':'')
       +(m.image?' has-photo':'')+'">'
+      +(m.ai?'<span class="chat-ai-tag">AI assistant</span>':'')
       +(m.image?'<button type="button" class="chat-photo-btn" data-chat-photo="'
         +esc(m.id)+'" aria-label="View photo"><img src="'+esc(m.image)
         +'" alt="Photo in chat" loading="lazy"></button>':'')
       +(m.text?(m.image?'<span class="chat-caption">'+esc(m.text)+'</span>':esc(m.text)):'')
+      +(m.links&&m.links.length
+        ? '<span class="ai-links">'+m.links.map(function(l){
+            return '<a href="'+esc(l.href)+'" data-ai-link>'+esc(l.label)+'</a>';
+          }).join('')+'</span>'
+        : '')
       +(m.failed?'<button type="button" class="chat-retry" data-chat-retry="'+esc(m.id)+'">Tap to retry</button>':'')
       +(meta?'<small>'+esc(meta)+'</small>':'')+'</div>';
   });
-  if(chatAgentAwayId())
-    html+='<div class="chat-msg admin chat-agent-away">'
-      +'<span class="chat-ai-tag">AI assistant</span>'
-      +'No agent is available right now. Ask me in AI chat for an instant answer, '
-      +'or wait here — we will reply in this chat.'
-      +'<button type="button" class="chat-away-btn" data-chat-ai>Ask AI</button></div>';
+  if(chatAiTyping)
+    html+='<div class="ai-typing" aria-label="AI assistant is typing"><i></i><i></i><i></i></div>';
   body.innerHTML=html;
   chatRenderedIds={};
   chatMessages.forEach(function(m){ chatRenderedIds[m.id]=1; });
@@ -6855,6 +6938,7 @@ function fetchChat(force){
       toast('New message from '+(state.settings.storeName||'SARN.'));
       if(navigator.vibrate) navigator.vibrate(60);
     }
+    maybeAiReply();
   }).catch(function(){
     if(!currentUser||currentUser.uid!==uid) return;
     chatLoaded=true;
@@ -6999,11 +7083,11 @@ function sendChatMessage(text,image){
   }).then(function(){
     chatSending=false;
     renderLiveChat(true);
+    maybeAiReply(); /* starts the one-minute AI fallback timer */
   });
 }
 function openLiveChat(){
   if(!liveChatEnabled()) return;
-  if(typeof closeAiChat==='function') closeAiChat();
   chatOpen=true;
   document.body.classList.add('chat-open');
   var wrap=$('liveChat'), panel=$('liveChatPanel');
@@ -7036,6 +7120,8 @@ function onChatAuthChanged(){
     chatUnread=0; chatDocExists=false; chatSignature='';
     chatRenderedIds={}; chatSeenAdminCount=-1; chatLastFetch=0;
     chatPendingPhoto=''; chatPhotoBusy=false;
+    chatAiBusy=false; chatAiTyping=false; chatAiRetryAt=0;
+    if(chatAiTimer){ clearTimeout(chatAiTimer); chatAiTimer=null; }
   }
   renderLiveChatVisibility();
   renderLiveChat(chatOpen);
@@ -7063,9 +7149,8 @@ function initLiveChat(){
     e.preventDefault(); openLiveChat();
   });
   if(body) body.addEventListener('click',function(e){
-    if(e.target.closest&&e.target.closest('[data-chat-ai]')){
-      closeLiveChat(false);
-      if(typeof openAiChat==='function') openAiChat();
+    if(e.target.closest&&e.target.closest('[data-ai-link]')){
+      closeLiveChat(false); /* AI answer link: go to that page */
       return;
     }
     if(e.target.closest&&e.target.closest('#chatGoogleLogin')){ signInWithGoogle(); return; }
@@ -7157,81 +7242,28 @@ function initLiveChat(){
 }
 
 
-/* ---------- AI chat (free AI assistant) ----------
-   Instant answers about the store, no sign-in needed. Common
+/* ---------- AI assistant (inside live chat) ----------
+   There is no separate AI chat: when the team does not reply
+   in live chat within a minute, this engine answers in that
+   thread (see maybeAiReply above). Common
    factual questions (delivery, payment, price, size, order) are
    answered straight from the live site data, so they are always
    correct and instant. Open-ended questions go to the free
    Pollinations text API (no key, anonymous tier: about one reply
    per 45 seconds per network) with the store's products, prices
    and policies as context; if it is busy or unreachable, the
-   customer gets the built-in answer or a pointer to Live chat.
+   customer simply waits for the team as before.
    Only the question and store info are sent — never the
    customer's name, account or order details.
-   settings.aiChatOn 'hide' removes the menu/footer entry. */
-var aiOpen=false, aiMessages=[], aiBusy=false, aiWired=false;
+   settings.aiChatOn 'hide' turns the AI fallback off. */
 function aiChatEnabled(){
   return onOff(sPick('aiChatOn','aiAssistantOn','showAiChat','aiOn'),true);
-}
-function renderAiVisibility(){
-  var on=aiChatEnabled();
-  var wrap=$('aiChat'); if(wrap) wrap.hidden=!on;
-  var menuBtn=$('menuAiChat'); if(menuBtn) menuBtn.hidden=!on;
-  var foot=$('footLinkAiChat'); if(foot) foot.hidden=!on;
-  if(!on&&aiOpen) closeAiChat();
 }
 function aiWelcomeText(){
   var custom=String(sPick('aiChatGreeting')||'').trim();
   if(custom) return custom;
-  return 'Hello! Ask me about products, price, delivery, payment or size — '
-    +'I answer instantly. For your order, use Live chat.';
-}
-function renderAiChat(forceScroll){
-  var body=$('aiChatBody'); if(!body) return;
-  var quick=$('aiChatQuick');
-  var hasUser=aiMessages.some(function(m){ return m.from==='customer'; });
-  if(quick) quick.hidden=hasUser;
-  var nearBottom=body.scrollHeight-body.scrollTop-body.clientHeight<90;
-  var html='';
-  if(!aiMessages.length)
-    html+='<div class="chat-msg admin new">'+esc(aiWelcomeText())+'</div>';
-  aiMessages.forEach(function(m){
-    html+='<div class="chat-msg '+(m.from==='customer'?'customer':'admin')+' new">'
-      +esc(m.text)
-      +(m.links&&m.links.length
-        ? '<span class="ai-links">'+m.links.map(function(l){
-            return '<a href="'+esc(l.href)+'" data-ai-link>'+esc(l.label)+'</a>';
-          }).join('')+'</span>'
-        : '')
-      +'</div>';
-  });
-  if(aiBusy)
-    html+='<div class="ai-typing" aria-label="AI is typing"><i></i><i></i><i></i></div>';
-  body.innerHTML=html;
-  if(forceScroll||nearBottom) body.scrollTop=body.scrollHeight;
-  var send=$('aiChatSend'); if(send) send.disabled=aiBusy;
-}
-function openAiChat(){
-  if(!aiChatEnabled()) return;
-  closeLiveChat(false);
-  aiOpen=true;
-  document.body.classList.add('ai-open');
-  var panel=$('aiChatPanel');
-  if(panel){
-    panel.hidden=false;
-    panel.classList.remove('opening'); void panel.offsetWidth;
-    panel.classList.add('opening');
-  }
-  renderAiChat(true);
-  var input=$('aiChatInput');
-  if(input&&window.matchMedia&&window.matchMedia('(hover:hover)').matches)
-    setTimeout(function(){ input.focus({preventScroll:true}); },80);
-}
-function closeAiChat(){
-  aiOpen=false;
-  document.body.classList.remove('ai-open');
-  var panel=$('aiChatPanel');
-  if(panel) panel.hidden=true;
+  return 'Hello! How can we help you today? Ask about products, '
+    +'price, delivery, payment or size.';
 }
 function aiFreeDeliveryLine(){
   if(!freeDeliveryOn()) return '';
@@ -7284,9 +7316,8 @@ function aiInstantAnswer(raw){
      ||has('হ্যালো','সালাম','আসসালামু')))
     return {text:aiWelcomeText()};
   if(has('agent','human','admin','manush','মানুষ','এজেন্ট','real person','talk to'))
-    return {text:'You can message our team in Live chat (menu → Live chat) or on WhatsApp '
-      +wa+'. If no agent is available, I can answer here instantly — ask me about '
-      +'products, price, delivery, payment or size.',
+    return {text:'Our team will reply here in this chat. You can also reach us on WhatsApp '
+      +wa+'. Meanwhile I can help with products, price, delivery, payment or size.',
       links:[{label:'WhatsApp '+wa,href:'https://wa.me/'+waNumber()}]};
   if(has('free delivery','free charge','ফ্রি ডেলিভারি')){
     var line=aiFreeDeliveryLine();
@@ -7312,7 +7343,7 @@ function aiInstantAnswer(raw){
   }
   if(has('track','order status','amar order','আমার অর্ডার','order koi','order kobe','status')){
     return {text:'See your order in Orders (menu → Orders) after Google login. '
-      +'Or message us in Live chat / WhatsApp '+wa+' with your Order ID.',
+      +'Or tell us here / on WhatsApp '+wa+' with your Order ID.',
       links:[{label:'Track your order',href:'#/orders'}]};
   }
   if(has('how to order','how do i order','order kivabe','kivabe order','order korbo',
@@ -7350,7 +7381,7 @@ function aiInstantAnswer(raw){
       .map(function(c){ return c.label+': '+c.number; }).join(' · ');
     return {text:(nums||('WhatsApp: '+wa))
       +(email&&email.indexOf('example')<0?' · Email: '+email:'')
-      +'. Or message us in Live chat here.',
+      +'. Or message us here in this chat.',
       links:[{label:'WhatsApp '+wa,href:'https://wa.me/'+waNumber()},
              {label:'Contact page',href:'#/contact'}]};
   }
@@ -7430,16 +7461,16 @@ function aiSystemPrompt(){
     +'Answer in the same language and script as the customer (Bangla, Banglish or English). '
     +'Keep it short and friendly, at most about 90 words. Use only the store info below; '
     +'never invent prices, stock, offers or policies. If you do not know, or it is about '
-    +'a specific order, tell the customer to use Live chat on this site or WhatsApp. '
+    +'a specific order, tell the customer our team will reply here in this chat, or on WhatsApp. '
     +'Prices are in taka (৳). No markdown tables.'
     +(extra?'\n'+extra:'')
     +'\n\nSTORE INFO:\n'+aiStoreContext();
 }
 function aiChatHistory(){
-  return aiMessages.slice(-6).map(function(m){
+  return chatMessages.slice(-6).map(function(m){
     return {role:m.from==='customer'?'user':'assistant',
       content:String(m.text||'').slice(0,400)};
-  });
+  }).filter(function(m){ return m.content; });
 }
 function aiCleanAnswer(text){
   text=String(text||'').replace(/\*\*/g,'').replace(/`/g,'').trim().slice(0,1400);
@@ -7461,10 +7492,11 @@ function aiFetchTimeout(url,opts,ms){
    ~1 reply/45s per network) first, then LLM7's free tier.
    Only the question, recent chat lines and public store info
    are sent — never account or order details. */
-function aiAskFreeAi(question){
+function aiAskFreeAi(question,history){
   var model=String(sPick('aiChatModel')||'openai').trim().toLowerCase();
   if(model==='openai') model='openai-fast'; /* classic alias that answers */
-  var transcript=aiChatHistory().map(function(m){
+  var hist=(history&&history.length)?history:aiChatHistory();
+  var transcript=hist.map(function(m){
     return (m.role==='user'?'Customer: ':'Assistant: ')+m.content;
   }).join('\n');
   var prompt=aiSystemPrompt()+'\n\n'+transcript;
@@ -7478,7 +7510,7 @@ function aiAskFreeAi(question){
     return aiFetchTimeout('https://api.llm7.io/v1/chat/completions',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({model:'default',
-        messages:[{role:'system',content:aiSystemPrompt()}].concat(aiChatHistory())})
+        messages:[{role:'system',content:aiSystemPrompt()}].concat(hist)})
     },25000).then(function(r){
       if(!r.ok) throw new Error('ai2-'+r.status);
       return r.json();
@@ -7489,93 +7521,6 @@ function aiAskFreeAi(question){
     });
   });
 }
-function aiBusyText(question){
-  var custom=String(sPick('aiChatFallback')||'').trim();
-  if(custom) return custom;
-  if(/[\u0980-\u09FF]/.test(question))
-    return 'AI এখন ব্যস্ত আছে। একটু পরে আবার জিজ্ঞেস করুন, অথবা Live chat-এ আমাদের মেসেজ দিন।';
-  return 'AI is busy right now. Please ask again in a minute, '
-    +'or message us in Live chat.';
-}
-function askAi(text){
-  text=String(text||'').trim().slice(0,600);
-  if(!text||aiBusy) return;
-  aiMessages.push({from:'customer',text:text});
-  if(aiMessages.length>40) aiMessages=aiMessages.slice(-40);
-  aiBusy=true; renderAiChat(true);
-  var instant=aiInstantAnswer(text);
-  var done=function(answer){
-    aiBusy=false;
-    aiMessages.push({from:'ai',text:answer.text,links:answer.links||[]});
-    renderAiChat(true);
-  };
-  if(instant){
-    setTimeout(function(){ done(instant); },450);
-    return;
-  }
-  aiAskFreeAi(text).then(function(answer){
-    done({text:answer});
-  }).catch(function(){
-    done({text:aiBusyText(text)});
-  });
-}
-function aiInputGrow(){
-  var input=$('aiChatInput'); if(!input) return;
-  input.style.height='auto';
-  input.style.height=Math.min(112,input.scrollHeight)+'px';
-}
-function initAiChat(){
-  renderAiVisibility();
-  renderAiChat(false);
-  if(aiWired) return;
-  aiWired=true;
-  var closeBtn=$('aiChatClose');
-  if(closeBtn) closeBtn.addEventListener('click',closeAiChat);
-  var menuBtn=$('menuAiChat');
-  if(menuBtn) menuBtn.addEventListener('click',function(){
-    closeMobileMenu(); openAiChat();
-  });
-  var foot=$('footLinkAiChat');
-  if(foot) foot.addEventListener('click',function(e){
-    e.preventDefault(); openAiChat();
-  });
-  var toLive=$('aiToLiveChat');
-  if(toLive) toLive.addEventListener('click',function(){
-    closeAiChat(); openLiveChat();
-  });
-  var body=$('aiChatBody');
-  if(body) body.addEventListener('click',function(e){
-    if(e.target.closest&&e.target.closest('[data-ai-link]')) closeAiChat();
-  });
-  var quick=$('aiChatQuick');
-  if(quick) quick.addEventListener('click',function(e){
-    var btn=e.target.closest?e.target.closest('[data-ai-quick]'):null;
-    if(btn) askAi(btn.getAttribute('data-ai-quick'));
-  });
-  var form=$('aiChatForm'), input=$('aiChatInput');
-  if(form) form.addEventListener('submit',function(e){
-    e.preventDefault();
-    if(!input||aiBusy) return;
-    var text=input.value.trim();
-    if(!text) return;
-    input.value=''; aiInputGrow();
-    askAi(text);
-  });
-  if(input){
-    input.addEventListener('input',aiInputGrow);
-    input.addEventListener('keydown',function(e){
-      if(e.key==='Enter'&&!e.shiftKey){
-        e.preventDefault();
-        if(form) form.dispatchEvent(new Event('submit',{cancelable:true}));
-      }
-    });
-  }
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&aiOpen) closeAiChat();
-  });
-}
-
-
 /* ---------- offer push notifications ----------
    Customer taps "Offer notifications" (menu / footer) and allows
    notifications. Then:
@@ -7595,7 +7540,11 @@ function initAiChat(){
    settings.pushOn 'hide' removes the entry points. */
 var pushBusy=false, pushWired=false, pushReg=null;
 function pushEnabled(){
-  return onOff(sPick('pushOn','offerPushOn','showPush','notificationsOn'),true);
+  /* Offer notifications are off the site: offers go to customers
+     by email (newsletter subscribers), so there is no menu/footer
+     opt-in and no phone offer alerts. Forced off regardless of
+     any saved admin pushOn setting. */
+  return false;
 }
 function pushPrefOn(){
   try{ return localStorage.getItem('sarn-offer-push')==='on'; }catch(e){ return false; }
@@ -7777,7 +7726,9 @@ function toggleOfferPush(){
   });
 }
 function initOfferPush(){
+  setPushPref(false); /* anyone who had turned it on is now off */
   renderPushVisibility();
+  return;
   if(pushWired) return;
   pushWired=true;
   var menuBtn=$('menuPush');
@@ -8156,8 +8107,7 @@ route();
 maybeShowSiteAds(900); /* admin offers popup, once per visit */
 renderMenuAccount();     /* menu shows Login with Google until a session restores */
 ensureFirebaseAuth();    /* restore Google sign-in session if Firebase is connected */
-initLiveChat();          /* live-chat panel (menu / footer entry) */
-initAiChat();            /* AI chat panel (menu / footer entry) */
+initLiveChat();          /* live chat + AI fallback (menu / footer entry) */
 initOfferPush();         /* offer push notifications (menu / footer) */
 refreshFromFirebase();   /* live store data from Firestore when configured */
 /* Sections stay visible without scroll-reveal hiding, so content
