@@ -1,45 +1,131 @@
-name: Order Notify
+name: SARN Order and Chat Notifications
+
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
-concurrency:
-  group: order-notify
-  cancel-in-progress: false
+  schedule:
+    - cron: "*/5 * * * *"
+
 jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-node@v4
-        with: {node-version: 20}
-      - run: npm install firebase-admin
-      - env:
-          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          cat > n.js <<'JS'
-          const admin = require('firebase-admin');
-          admin.initializeApp({credential: admin.credential.cert(JSON.parse(process.env.SA))});
-          (async () => {
+      - name: Send order and chat push notifications
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { execSync } = require("child_process");
+            const fs = require("fs");
+            fs.writeFileSync("notify.js", String.raw`
+            const admin = require("firebase-admin");
+
+            if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+              throw new Error("Missing FIREBASE_SERVICE_ACCOUNT GitHub secret");
+            }
+
+            const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+            admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
             const db = admin.firestore();
-            // Orders store createdAt as an ISO string, so compare as a string.
-            // A 15-minute window tolerates GitHub schedule delays; notifiedAt prevents duplicates.
-            const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-            const orders = await db.collection('orders').where('createdAt', '>', since).get();
-            const pending = orders.docs.filter(d => !d.data().notifiedAt);
-            if (!pending.length) return;
-            const toks = await db.collection('adminTokens').get();
-            const tokens = [...new Set(toks.docs.map(d => d.data().token).filter(Boolean))];
-            if (!tokens.length) return;
-            for (const o of pending) {
-              const res = await admin.messaging().sendEachForMulticast({
-                tokens,
-                notification: {title: 'SARN. New Order', body: o.id},
-                android: {priority: 'high', notification: {channelId: 'sarn_orders'}}
-              });
-              if (res.successCount > 0) {
-                await o.ref.update({notifiedAt: new Date().toISOString()});
+            const messaging = admin.messaging();
+
+            const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+            async function getTokens(field) {
+              const snap = await db.collection("adminTokens").get();
+              return [...new Set(snap.docs
+                .filter(d => d.get(field) !== false)
+                .map(d => d.get("token"))
+                .filter(Boolean))];
+            }
+
+            async function sendInBatches(tokens, message) {
+              let success = 0;
+              for (let i = 0; i < tokens.length; i += 500) {
+                const result = await messaging.sendEachForMulticast({
+                  ...message,
+                  tokens: tokens.slice(i, i + 500)
+                });
+                success += result.successCount;
+              }
+              return success;
+            }
+
+            async function main() {
+              const orderTokens = await getTokens("notifyOrders");
+              const chatTokens = await getTokens("notifyChat");
+
+              const orders = await db.collection("orders")
+                .where("createdAt", ">", since).get();
+
+              for (const doc of orders.docs) {
+                const data = doc.data();
+                if (data.notifiedAt || !orderTokens.length) continue;
+
+                const sent = await sendInBatches(orderTokens, {
+                  notification: {
+                    title: "SARN. নতুন অর্ডার",
+                    body: "নতুন অর্ডার এসেছে: " + doc.id
+                  },
+                  data: { type: "order", orderId: doc.id },
+                  android: {
+                    priority: "high",
+                    notification: {
+                      channelId: "sarn_orders",
+                      sound: "default"
+                    }
+                  }
+                });
+
+                if (sent > 0) {
+                  await doc.ref.update({ notifiedAt: admin.firestore.FieldValue.serverTimestamp() });
+                }
+              }
+
+              const chats = await db.collection("chats")
+                .where("updatedAt", ">", since).get();
+
+              for (const doc of chats.docs) {
+                const data = doc.data();
+                const messages = Array.isArray(data.messages) ? data.messages : [];
+                const last = messages.length ? messages[messages.length - 1] : {};
+                const updatedAt = data.updatedAt;
+                const lastFrom = data.lastFrom || last.from;
+
+                if (!chatTokens.length || data.unreadAdmin !== true ||
+                    lastFrom !== "customer" || !updatedAt ||
+                    data.chatNotifiedAt === updatedAt) continue;
+
+                const body = data.lastMessage || last.text || "নতুন চ্যাট মেসেজ এসেছে";
+
+                const sent = await sendInBatches(chatTokens, {
+                  notification: {
+                    title: "SARN. নতুন মেসেজ",
+                    body: String(body).slice(0, 120)
+                  },
+                  data: { type: "chat", chatId: doc.id },
+                  android: {
+                    priority: "high",
+                    notification: {
+                      channelId: "sarn_chat",
+                      sound: "default"
+                    }
+                  }
+                });
+
+                if (sent > 0) {
+                  await doc.ref.update({ chatNotifiedAt: updatedAt });
+                }
               }
             }
-          })().catch(e => { console.error(e); process.exit(1); });
-          JS
-          node n.js
+
+            main().catch(err => {
+              console.error(err);
+              process.exit(1);
+            });
+            `);
+            execSync("npm init -y >/dev/null 2>&1 && npm install firebase-admin", { stdio: "inherit" });
+            execSync("node notify.js", {
+              stdio: "inherit",
+              env: { ...process.env, FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT }
+            });
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
