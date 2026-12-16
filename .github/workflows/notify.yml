@@ -9,43 +9,91 @@ jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      - name: Send order and chat push notifications
+      - name: Send order and chat push notifications and emails
         uses: actions/github-script@v7
         with:
           script: |
             const { execSync } = require("child_process");
             const fs = require("fs");
+
             fs.writeFileSync("notify.js", String.raw`
             const admin = require("firebase-admin");
+            const nodemailer = require("nodemailer");
 
             if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
               throw new Error("Missing FIREBASE_SERVICE_ACCOUNT GitHub secret");
             }
 
             const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-            admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+            admin.initializeApp({
+              credential: admin.credential.cert(serviceAccount)
+            });
+
             const db = admin.firestore();
             const messaging = admin.messaging();
 
-            const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+            const EMAIL_TO = "sarn.01.bd@gmail.com";
+            const EMAIL_FROM = "sarn.01.bd@gmail.com";
+            const emailPassword = (process.env.EMAIL_APP_PASSWORD || "").replace(/\s/g, "");
+
+            let transporter = null;
+
+            if (emailPassword) {
+              transporter = nodemailer.createTransport({
+                service: "gmail",
+                auth: {
+                  user: EMAIL_FROM,
+                  pass: emailPassword
+                }
+              });
+            } else {
+              console.log("EMAIL_APP_PASSWORD is not set; email notifications will be skipped.");
+            }
+
+            async function sendEmail(subject, text) {
+              if (!transporter) return false;
+
+              await transporter.sendMail({
+                from: '"SARN Admin" <' + EMAIL_FROM + '>',
+                to: EMAIL_TO,
+                subject,
+                text
+              });
+
+              console.log("Email sent:", subject);
+              return true;
+            }
 
             async function getTokens(field) {
               const snap = await db.collection("adminTokens").get();
-              return [...new Set(snap.docs
-                .filter(d => d.get(field) !== false)
-                .map(d => d.get("token"))
-                .filter(Boolean))];
+
+              return [...new Set(
+                snap.docs
+                  .filter(doc => doc.get(field) !== false)
+                  .map(doc => doc.get("token"))
+                  .filter(Boolean)
+              )];
             }
 
             async function sendInBatches(tokens, message) {
               let success = 0;
+
               for (let i = 0; i < tokens.length; i += 500) {
                 const result = await messaging.sendEachForMulticast({
                   ...message,
                   tokens: tokens.slice(i, i + 500)
                 });
+
                 success += result.successCount;
+                console.log(
+                  "Push batch:",
+                  result.successCount,
+                  "sent;",
+                  result.failureCount,
+                  "failed"
+                );
               }
+
               return success;
             }
 
@@ -53,35 +101,64 @@ jobs:
               const orderTokens = await getTokens("notifyOrders");
               const chatTokens = await getTokens("notifyChat");
 
+              // Keep the existing 24-hour lookback and Firestore field assumptions.
+              const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
               const orders = await db.collection("orders")
-                .where("createdAt", ">", since).get();
+                .where("createdAt", ">", since)
+                .get();
 
               for (const doc of orders.docs) {
                 const data = doc.data();
-                if (data.notifiedAt || !orderTokens.length) continue;
 
-                const sent = await sendInBatches(orderTokens, {
-                  notification: {
-                    title: "SARN. নতুন অর্ডার",
-                    body: "নতুন অর্ডার এসেছে: " + doc.id
-                  },
-                  data: { type: "order", orderId: doc.id },
-                  android: {
-                    priority: "high",
+                if (!data.notifiedAt && orderTokens.length) {
+                  const sent = await sendInBatches(orderTokens, {
                     notification: {
-                      channelId: "sarn_orders",
-                      sound: "default"
+                      title: "SARN. নতুন অর্ডার",
+                      body: "নতুন অর্ডার এসেছে: " + doc.id
+                    },
+                    data: {
+                      type: "order",
+                      orderId: doc.id
+                    },
+                    android: {
+                      priority: "high",
+                      notification: {
+                        channelId: "sarn_orders",
+                        sound: "default"
+                      }
                     }
-                  }
-                });
+                  });
 
-                if (sent > 0) {
-                  await doc.ref.update({ notifiedAt: admin.firestore.FieldValue.serverTimestamp() });
+                  if (sent > 0) {
+                    await doc.ref.update({
+                      notifiedAt: admin.firestore.FieldValue.serverTimestamp()
+                    });
+                  }
+                }
+
+                if (!data.emailNotifiedAt && transporter) {
+                  const customerName = data.customerName || data.name || "নতুন কাস্টমার";
+                  const total = data.total || data.totalAmount || data.grandTotal || "উল্লেখ নেই";
+
+                  await sendEmail(
+                    "SARN: নতুন অর্ডার এসেছে",
+                    "SARN ওয়েবসাইটে একটি নতুন অর্ডার এসেছে।\n\n" +
+                    "Order ID: " + doc.id + "\n" +
+                    "Customer: " + customerName + "\n" +
+                    "Total: " + total + "\n\n" +
+                    "Admin panel খুলে অর্ডারটি দেখুন।"
+                  );
+
+                  await doc.ref.update({
+                    emailNotifiedAt: admin.firestore.FieldValue.serverTimestamp()
+                  });
                 }
               }
 
               const chats = await db.collection("chats")
-                .where("updatedAt", ">", since).get();
+                .where("updatedAt", ">", since)
+                .get();
 
               for (const doc of chats.docs) {
                 const data = doc.data();
@@ -90,42 +167,82 @@ jobs:
                 const updatedAt = data.updatedAt;
                 const lastFrom = data.lastFrom || last.from;
 
-                if (!chatTokens.length || data.unreadAdmin !== true ||
-                    lastFrom !== "customer" || !updatedAt ||
-                    data.chatNotifiedAt === updatedAt) continue;
+                if (
+                  data.unreadAdmin !== true ||
+                  lastFrom !== "customer" ||
+                  !updatedAt
+                ) {
+                  continue;
+                }
 
                 const body = data.lastMessage || last.text || "নতুন চ্যাট মেসেজ এসেছে";
 
-                const sent = await sendInBatches(chatTokens, {
-                  notification: {
-                    title: "SARN. নতুন মেসেজ",
-                    body: String(body).slice(0, 120)
-                  },
-                  data: { type: "chat", chatId: doc.id },
-                  android: {
-                    priority: "high",
+                if (data.chatNotifiedAt !== updatedAt && chatTokens.length) {
+                  const sent = await sendInBatches(chatTokens, {
                     notification: {
-                      channelId: "sarn_chat",
-                      sound: "default"
+                      title: "SARN. নতুন মেসেজ",
+                      body: String(body).slice(0, 120)
+                    },
+                    data: {
+                      type: "chat",
+                      chatId: doc.id
+                    },
+                    android: {
+                      priority: "high",
+                      notification: {
+                        channelId: "sarn_chat",
+                        sound: "default"
+                      }
                     }
-                  }
-                });
+                  });
 
-                if (sent > 0) {
-                  await doc.ref.update({ chatNotifiedAt: updatedAt });
+                  if (sent > 0) {
+                    await doc.ref.update({
+                      chatNotifiedAt: updatedAt
+                    });
+                  }
+                }
+
+                if (data.chatEmailNotifiedAt !== updatedAt && transporter) {
+                  const customerName = data.customerName || data.name || "একজন কাস্টমার";
+
+                  await sendEmail(
+                    "SARN: নতুন কাস্টমার মেসেজ",
+                    "SARN ওয়েবসাইটে নতুন চ্যাট মেসেজ এসেছে।\n\n" +
+                    "Customer: " + customerName + "\n" +
+                    "Chat ID: " + doc.id + "\n" +
+                    "Message: " + String(body) + "\n\n" +
+                    "Admin panel খুলে রিপ্লাই দিন।"
+                  );
+
+                  await doc.ref.update({
+                    chatEmailNotifiedAt: updatedAt
+                  });
                 }
               }
+
+              console.log("SARN notification check completed.");
             }
 
-            main().catch(err => {
-              console.error(err);
+            main().catch(error => {
+              console.error(error);
               process.exit(1);
             });
             `);
-            execSync("npm init -y >/dev/null 2>&1 && npm install firebase-admin", { stdio: "inherit" });
+
+            execSync(
+              "npm init -y >/dev/null 2>&1 && npm install firebase-admin nodemailer",
+              { stdio: "inherit" }
+            );
+
             execSync("node notify.js", {
               stdio: "inherit",
-              env: { ...process.env, FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT }
+              env: {
+                ...process.env,
+                FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT,
+                EMAIL_APP_PASSWORD: process.env.EMAIL_APP_PASSWORD
+              }
             });
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
