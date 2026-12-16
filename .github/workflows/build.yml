@@ -33,7 +33,7 @@ jobs:
         run: |
           if [ -f resources/icon.png ]; then
             npm install @capacitor/assets
-            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#000000'
+            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#000000'
           else
             echo "ERROR: resources/icon.png not found"
             exit 1
