@@ -7539,7 +7539,7 @@ function chatDayText(iso){
    writing, the thread is re-read: if a human (or the AI on
    another device) already answered, nothing is added.
    settings.aiChatOn 'hide' turns the AI fallback off. */
-var CHAT_AI_WAIT_MS=60000;
+var CHAT_AI_WAIT_MS=10000;
 var chatAiBusy=false, chatAiTyping=false, chatAiTimer=null;
 var chatAiRetryAt=0;
 function chatAiSchedule(ms){
@@ -7977,7 +7977,7 @@ function sendChatMessage(text,image){
   }).then(function(){
     chatSending=false;
     renderLiveChat(true);
-    maybeAiReply(); /* starts the one-minute AI fallback timer */
+    maybeAiReply(); /* starts the 10-second AI fallback timer */
   });
 }
 /* Keep the floating panel inside the visible viewport: track the
@@ -8411,10 +8411,26 @@ function aiFetchTimeout(url,opts,ms){
    ~1 reply/45s per network) first, then LLM7's free tier.
    Only the question, recent chat lines and public store info
    are sent — never account or order details. */
+/* Set this to the deployed SARN Gemini Worker URL. Keep the API key
+   only in the Worker secret GEMINI_API_KEY, never in this public file. */
+var SARN_GEMINI_ENDPOINT='https://jolly-tree-5702.sarn-01-bd.workers.dev';
 function aiAskFreeAi(question,history){
+  var hist=(history&&history.length)?history:aiChatHistory();
+  if(SARN_GEMINI_ENDPOINT.indexOf('YOUR-SARN-GEMINI-WORKER')===-1){
+    return aiFetchTimeout(SARN_GEMINI_ENDPOINT,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:question,history:hist,system:aiSystemPrompt()})
+    },25000).then(function(r){
+      if(!r.ok) throw new Error('gemini-'+r.status);
+      return r.json();
+    }).then(function(data){
+      var answer=aiCleanAnswer(data&&data.text||'');
+      if(!answer) throw new Error('gemini-empty');
+      return answer;
+    });
+  }
   var model=String(sPick('aiChatModel')||'openai').trim().toLowerCase();
   if(model==='openai') model='openai-fast'; /* classic alias that answers */
-  var hist=(history&&history.length)?history:aiChatHistory();
   var transcript=hist.map(function(m){
     return (m.role==='user'?'Customer: ':'Assistant: ')+m.content;
   }).join('\n');
