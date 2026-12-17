@@ -8,33 +8,43 @@ on:
 jobs:
   notify:
     runs-on: ubuntu-latest
+
     steps:
       - name: Send order and chat push notifications and emails
         uses: actions/github-script@v7
+
         with:
           script: |
             const { execSync } = require("child_process");
             const fs = require("fs");
 
             fs.writeFileSync("notify.js", String.raw`
-            const admin = require("firebase-admin");
+            const { initializeApp, cert } = require("firebase-admin/app");
+            const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+            const { getMessaging } = require("firebase-admin/messaging");
             const nodemailer = require("nodemailer");
 
             if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
               throw new Error("Missing FIREBASE_SERVICE_ACCOUNT GitHub secret");
             }
 
-            const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-            admin.initializeApp({
-              credential: admin.credential.cert(serviceAccount)
+            const serviceAccount = JSON.parse(
+              process.env.FIREBASE_SERVICE_ACCOUNT
+            );
+
+            initializeApp({
+              credential: cert(serviceAccount)
             });
 
-            const db = admin.firestore();
-            const messaging = admin.messaging();
+            const db = getFirestore();
+            const messaging = getMessaging();
 
             const EMAIL_TO = "sarn.01.bd@gmail.com";
             const EMAIL_FROM = "sarn.01.bd@gmail.com";
-            const emailPassword = (process.env.EMAIL_APP_PASSWORD || "").replace(/\s/g, "");
+
+            const emailPassword = (
+              process.env.EMAIL_APP_PASSWORD || ""
+            ).replace(/\s/g, "");
 
             let transporter = null;
 
@@ -47,7 +57,9 @@ jobs:
                 }
               });
             } else {
-              console.log("EMAIL_APP_PASSWORD is not set; email notifications will be skipped.");
+              console.log(
+                "EMAIL_APP_PASSWORD is not set; email notifications will be skipped."
+              );
             }
 
             async function sendEmail(subject, text) {
@@ -85,6 +97,7 @@ jobs:
                 });
 
                 success += result.successCount;
+
                 console.log(
                   "Push batch:",
                   result.successCount,
@@ -101,8 +114,11 @@ jobs:
               const orderTokens = await getTokens("notifyOrders");
               const chatTokens = await getTokens("notifyChat");
 
-              // Keep the existing 24-hour lookback and Firestore field assumptions.
-              const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+              const since = new Date(
+                Date.now() - 24 * 60 * 60 * 1000
+              ).toISOString();
+
+              // ORDER NOTIFICATIONS
 
               const orders = await db.collection("orders")
                 .where("createdAt", ">", since)
@@ -132,18 +148,26 @@ jobs:
 
                   if (sent > 0) {
                     await doc.ref.update({
-                      notifiedAt: admin.firestore.FieldValue.serverTimestamp()
+                      notifiedAt: FieldValue.serverTimestamp()
                     });
                   }
                 }
 
                 if (!data.emailNotifiedAt && transporter) {
-                  const customerName = data.customerName || data.name || "নতুন কাস্টমার";
-                  const total = data.total || data.totalAmount || data.grandTotal || "উল্লেখ নেই";
+                  const customerName =
+                    data.customerName ||
+                    data.name ||
+                    "নতুন কাস্টমার";
+
+                  const total =
+                    data.total ||
+                    data.totalAmount ||
+                    data.grandTotal ||
+                    "উল্লেখ নেই";
 
                   await sendEmail(
                     "SARN: নতুন অর্ডার এসেছে",
-                    "SARN ওয়েবসাইটে একটি নতুন অর্ডার এসেছে।\n\n" +
+                    "SARN ওয়েবসাইটে একটি নতুন অর্ডার এসেছে.\n\n" +
                     "Order ID: " + doc.id + "\n" +
                     "Customer: " + customerName + "\n" +
                     "Total: " + total + "\n\n" +
@@ -151,10 +175,12 @@ jobs:
                   );
 
                   await doc.ref.update({
-                    emailNotifiedAt: admin.firestore.FieldValue.serverTimestamp()
+                    emailNotifiedAt: FieldValue.serverTimestamp()
                   });
                 }
               }
+
+              // CHAT NOTIFICATIONS
 
               const chats = await db.collection("chats")
                 .where("updatedAt", ">", since)
@@ -162,8 +188,15 @@ jobs:
 
               for (const doc of chats.docs) {
                 const data = doc.data();
-                const messages = Array.isArray(data.messages) ? data.messages : [];
-                const last = messages.length ? messages[messages.length - 1] : {};
+
+                const messages = Array.isArray(data.messages)
+                  ? data.messages
+                  : [];
+
+                const last = messages.length
+                  ? messages[messages.length - 1]
+                  : {};
+
                 const updatedAt = data.updatedAt;
                 const lastFrom = data.lastFrom || last.from;
 
@@ -175,9 +208,15 @@ jobs:
                   continue;
                 }
 
-                const body = data.lastMessage || last.text || "নতুন চ্যাট মেসেজ এসেছে";
+                const body =
+                  data.lastMessage ||
+                  last.text ||
+                  "নতুন চ্যাট মেসেজ এসেছে";
 
-                if (data.chatNotifiedAt !== updatedAt && chatTokens.length) {
+                if (
+                  data.chatNotifiedAt !== updatedAt &&
+                  chatTokens.length
+                ) {
                   const sent = await sendInBatches(chatTokens, {
                     notification: {
                       title: "SARN. নতুন মেসেজ",
@@ -203,8 +242,14 @@ jobs:
                   }
                 }
 
-                if (data.chatEmailNotifiedAt !== updatedAt && transporter) {
-                  const customerName = data.customerName || data.name || "একজন কাস্টমার";
+                if (
+                  data.chatEmailNotifiedAt !== updatedAt &&
+                  transporter
+                ) {
+                  const customerName =
+                    data.customerName ||
+                    data.name ||
+                    "একজন কাস্টমার";
 
                   await sendEmail(
                     "SARN: নতুন কাস্টমার মেসেজ",
@@ -221,7 +266,9 @@ jobs:
                 }
               }
 
-              console.log("SARN notification check completed.");
+              console.log(
+                "SARN notification check completed."
+              );
             }
 
             main().catch(error => {
@@ -239,10 +286,13 @@ jobs:
               stdio: "inherit",
               env: {
                 ...process.env,
-                FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT,
-                EMAIL_APP_PASSWORD: process.env.EMAIL_APP_PASSWORD
+                FIREBASE_SERVICE_ACCOUNT:
+                  process.env.FIREBASE_SERVICE_ACCOUNT,
+                EMAIL_APP_PASSWORD:
+                  process.env.EMAIL_APP_PASSWORD
               }
             });
+
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
