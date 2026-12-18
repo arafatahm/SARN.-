@@ -4070,6 +4070,36 @@ function animateBagIcon(){
   clearTimeout(animateBagIcon._t);
   animateBagIcon._t=setTimeout(function(){btn.classList.remove('bag-pop');},600);
 }
+/* Flying-to-bag: a copy of the product photo flies to the bag icon. */
+function flyToBag(p){
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var bag=$('bagBtn'); if(!bag) return;
+    var src=document.querySelector('.pd-visual img, .quick-visual img')
+      || document.querySelector('[data-product="'+p.id+'"] img');
+    var imgs=(typeof productImages==='function')?productImages(p):[];
+    var url=src?src.currentSrc||src.src:(imgs[0]||p.img||'');
+    if(!url) return;
+    var r=src?src.getBoundingClientRect():null;
+    var start=r&&r.width?r:{left:innerWidth/2-60,top:innerHeight/2-75,width:120,height:150};
+    var b=bag.getBoundingClientRect();
+    var el=document.createElement('img');
+    el.src=url; el.alt='';
+    el.style.cssText='position:fixed;z-index:9999;pointer-events:none;object-fit:cover;border-radius:14px;'
+      +'left:'+start.left+'px;top:'+start.top+'px;width:'+start.width+'px;height:'+start.height+'px;'
+      +'box-shadow:0 18px 40px rgba(0,0,0,.35);will-change:transform,opacity';
+    document.body.appendChild(el);
+    var dx=(b.left+b.width/2)-(start.left+start.width/2);
+    var dy=(b.top+b.height/2)-(start.top+start.height/2);
+    var anim=el.animate([
+      {transform:'translate(0,0) scale(1)',opacity:1,borderRadius:'14px'},
+      {transform:'translate('+(dx*0.55)+'px,'+(dy*0.75-40)+'px) scale(.45)',opacity:.95,offset:.6},
+      {transform:'translate('+dx+'px,'+dy+'px) scale(.08)',opacity:.25,borderRadius:'50%'}
+    ],{duration:820,easing:'cubic-bezier(.22,.9,.28,1)'});
+    anim.onfinish=function(){ el.remove(); animateBagIcon(); };
+    setTimeout(function(){ if(el.parentNode) el.remove(); },1100);
+  }catch(e){}
+}
 function addToBag(id,size,colour,qty){
   var p=productById(id); if(!p||totalStock(p)<=0){ toast('This piece is sold out'); return false; }
   id=p.id;
@@ -4081,7 +4111,7 @@ function addToBag(id,size,colour,qty){
   var inBag=state.cart.filter(function(x){return x.id===id&&String(x.size)===size;}).reduce(function(s,x){return s+x.qty;},0);
   if(inBag+qty>stockForSize(p,size)){ toast('No more of size '+size+' available'); return false; }
   if(line) line.qty+=qty; else state.cart.push({key:key,id:id,size:size,colour:colour,qty:qty});
-  saveState(); updateBadges(); renderCart(); animateBagIcon();
+  saveState(); updateBadges(); renderCart(); flyToBag(p);
   toast(isGiftCardProduct(p)?p.name+' added to bag':p.name+' ('+size+') added to bag');
   return true;
 }
@@ -7615,7 +7645,7 @@ function chatDayText(iso){
    writing, the thread is re-read: if a human (or the AI on
    another device) already answered, nothing is added.
    settings.aiChatOn 'hide' turns the AI fallback off. */
-var CHAT_AI_WAIT_MS=10000;
+var CHAT_AI_WAIT_MS=1500;
 var chatAiBusy=false, chatAiTyping=false, chatAiTimer=null;
 var chatAiRetryAt=0;
 function chatAiSchedule(ms){
