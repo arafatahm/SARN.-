@@ -2087,6 +2087,18 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
 }
 </style>
     <meta name="google-site-verification" content="p0pQIRZ6JGT0IeRZ4BLCTttSGD8rGgEa3RPxN9Ae7U8" />
+<style id="sarn-design-settings">
+/* Admin Colours & Fonts (settings.themeInk / themePaper /
+   themeAccent / headingFont / bodyFont), applied at runtime by
+   applyDesignSettings(). Defaults match the shipped look. */
+:root{--font-body:Arial,Helvetica,sans-serif;--font-heading:Arial,Helvetica,sans-serif}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink)}
+h1,h2,h3,.brand,.hero h1,.section h2,.product-title,.footer-logo,.brand-note h2{font-family:var(--font-heading)}
+.announce{background:var(--ink)}
+.nav{background:color-mix(in srgb,var(--paper) 82%,transparent)}
+.count{color:var(--ink)}
+:focus-visible{outline-color:var(--brass)}
+</style>
 </head>
 <body>
 <noscript><div style="padding:24px;font-family:Arial,sans-serif;line-height:1.7"><h1>SARN. — Online Fashion Store in Bangladesh</h1><p>SARN. sells t-shirts, shirts, bottoms, shoes, perfume and accessories online in Bangladesh, with cash on delivery across the country. To order, message us on WhatsApp: <a href="https://wa.me/8801560102843">01560102843</a>.</p></div></noscript>
@@ -2188,7 +2200,14 @@ body.ai-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(-
       </div>
     </section>
 
-    <section class="section featured-section">
+    <section class="section featured-section" id="newProductSection" hidden>
+      <div class="section-head">
+        <div><h2>New Product</h2></div>
+      </div>
+      <div class="products" id="newProductProducts"></div>
+    </section>
+
+    <section class="section featured-section" id="featuredSection">
       <div class="section-head">
         <div><span class="eyebrow" id="featuredEyebrow">New in</span><h2 id="featuredHeading">Featured pieces</h2></div>
         <a class="subtle-link" id="featuredLink" href="#/shop">View all pieces</a>
@@ -3233,7 +3252,8 @@ function normalizeProduct(p){
     sizes: productSizes(p),
     sizeStock: parseSizeStock(p) || undefined,
     stock: totalStock(p), tone: String(p.tone || 'dark'),
-    img: img, images: images, desc: String(p.desc || p.description || '')
+    img: img, images: images, desc: String(p.desc || p.description || ''),
+    visible: !(p.visible===false || p.visible==='hide' || p.visible==='off')
   };
 }
 /* Apply store data fetched from Firestore. The customer's own bag,
@@ -3763,7 +3783,7 @@ function updateProductSchema(){
   try{
     if(!window.__sarnLiveProducts) return;
     var items=(state.products||[]).filter(function(p){
-      return p&&p.name&&Number(p.price)>0&&!isGiftCardProduct(p);
+      return p&&p.visible!==false&&p.name&&Number(p.price)>0&&!isGiftCardProduct(p);
     }).slice(0,100).map(function(p,i){
       var item={
         '@type':'ListItem','position':i+1,
@@ -3931,8 +3951,10 @@ function searchMatches(p,q){
   var hay=(p.name+' '+p.brand+' '+p.category+' '+p.colour+' '+(p.colours||[]).join(' ')).toLowerCase();
   return q.split(/\s+/).every(function(term){ return hay.indexOf(term)>-1; });
 }
+function isShownProduct(p){ return p && p.visible!==false; }
 function visibleProducts(){
   var list=state.products.filter(function(p){
+    if(!isShownProduct(p)) return false;
     var okFilter = shopFilter==='All' || (shopFilter==='SARN.'&&p.brand==='SARN.') ||
       (shopFilter==='Selected'&&p.brand!=='SARN.') ||
       String(shopFilter).split(',').some(function(c){ return categoryKeyName(p.category)===categoryKeyName(c); });
@@ -3958,21 +3980,50 @@ function productCardHTML(p){
     +'<div class="product-line"><span class="product-price">'+priceHTML(p)+'</span>'
     +'<button type="button" class="add" data-add="'+esc(p.id)+'"'+(totalStock(p)<=0?' disabled':'')+'>'+(totalStock(p)<=0?'Sold out':'Add +')+'</button></div></div></article>';
 }
+/* New Product section (admin: Products tab, settings.newProductSection
+   {on:'show'/'hide', productIds:[...]}). When ON with at least one
+   selected product still in the catalogue, it shows those products
+   in the admin's chosen order and takes the Featured section's
+   place, so the home page never carries two product sections.
+   OFF, or nothing selected, hides it completely and Featured
+   shows as before. */
+function newProductList(){
+  var cfg=(state.settings||{}).newProductSection;
+  if(!cfg || typeof cfg!=='object') return [];
+  if(!(cfg.on===true || cfg.on==='show' || cfg.on==='on')) return [];
+  var ids=Array.isArray(cfg.productIds) ? cfg.productIds : [];
+  var seen={}, list=[];
+  ids.forEach(function(id){
+    var p=productById(id);
+    if(p && isShownProduct(p) && !seen[String(p.id)]){ seen[String(p.id)]=1; list.push(p); }
+  });
+  return list;
+}
+function renderNewProducts(){
+  var sec=$('newProductSection'), box=$('newProductProducts');
+  var list=newProductList();
+  if(sec) sec.hidden=!list.length;
+  if(box) box.innerHTML=list.map(productCardHTML).join('');
+  var feat=$('featuredSection');
+  if(feat) feat.hidden=!!list.length;
+  return list.length;
+}
 function renderFeatured(){
   var box=$('featuredProducts'); if(!box) return;
-  box.innerHTML=state.products.filter(function(p){return !isGiftCardProduct(p);}).slice(0,4).map(productCardHTML).join('');
+  renderNewProducts();
+  box.innerHTML=state.products.filter(function(p){return isShownProduct(p)&&!isGiftCardProduct(p);}).slice(0,4).map(productCardHTML).join('');
 }
 function renderRelated(){
   var box=$('relatedProducts'); if(!box||currentProductId===null) return;
   var cur=productById(currentProductId); if(!cur){ box.innerHTML=''; return; }
-  var same=state.products.filter(function(p){return p.id!==cur.id&&p.category===cur.category;});
-  var rest=state.products.filter(function(p){return p.id!==cur.id&&p.category!==cur.category;});
+  var same=state.products.filter(function(p){return isShownProduct(p)&&p.id!==cur.id&&p.category===cur.category;});
+  var rest=state.products.filter(function(p){return isShownProduct(p)&&p.id!==cur.id&&p.category!==cur.category;});
   box.innerHTML=same.concat(rest).slice(0,4).map(productCardHTML).join('');
 }
 function renderProducts(){
   renderFilters(); renderFeatured(); renderRelated();
   var list=visibleProducts();
-  $('resultLine').innerHTML='Showing <b>'+list.length+'</b> of '+state.products.length+' pieces'+
+  $('resultLine').innerHTML='Showing <b>'+list.length+'</b> of '+state.products.filter(isShownProduct).length+' pieces'+
     (shopFilter!=='All'?' · '+esc(filterLabel(shopFilter)):'')+(shopSearch?' · “'+esc(shopSearch)+'”':'');
   /* Keep the one-line live results under the search box in step,
      including when fresh products arrive while search is open. */
@@ -6712,8 +6763,33 @@ function renderFaq(){
   }).join('');
   $('faqWaLink').href='https://wa.me/'+waNumber()+'?text='+encodeURIComponent('Hello '+(s.storeName||'SARN.')+', I have a question about my order.');
 }
+/* Admin Colours & Fonts: the admin panel has always saved
+   settings.themeInk / themePaper / themeAccent / headingFont /
+   bodyFont to Firebase, but the site never read them, so the
+   controls appeared broken. Apply them here — applySettings()
+   runs on first load and after every live sync, so a Save in
+   admin visibly changes the site. Only plain hex colours and
+   the four known font styles are accepted. */
+function applyDesignSettings(){
+  var s=state.settings||{};
+  var r=document.documentElement.style;
+  var hex=function(v){ v=String(v||'').trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : ''; };
+  var ink=hex(s.themeInk), paper=hex(s.themePaper), accent=hex(s.themeAccent);
+  if(ink){ r.setProperty('--ink',ink); r.setProperty('--ink2',ink); }
+  if(paper) r.setProperty('--paper',paper);
+  if(accent){ r.setProperty('--brass',accent); r.setProperty('--brass2',accent); r.setProperty('accent-color',accent); }
+  var fonts={
+    'default':'Arial,Helvetica,sans-serif',
+    serif:"Georgia,'Times New Roman',Times,serif",
+    rounded:"'Arial Rounded MT Bold','Helvetica Rounded',Arial,Helvetica,sans-serif",
+    mono:"'Courier New',Courier,monospace"
+  };
+  r.setProperty('--font-heading',fonts[s.headingFont]||fonts['default']);
+  r.setProperty('--font-body',fonts[s.bodyFont]||fonts['default']);
+}
 function applySettings(){
   var s=state.settings;
+  applyDesignSettings();
   /* Announcement bar link (admin: settings.announcementLink, synced
      via Firebase). With a link set the whole bar is one tap target:
      external links (https://..., www...., facebook.com/...) open in
@@ -7025,7 +7101,7 @@ function renderSearchLive(){
   if(!q||!$('topSearch').classList.contains('open')){
     box.hidden=true; box.innerHTML=''; return;
   }
-  var list=state.products.filter(function(p){ return searchMatches(p,q); });
+  var list=state.products.filter(function(p){ return isShownProduct(p)&&searchMatches(p,q); });
   /* Name matches first, then the rest in shop order. */
   var ql=q.toLowerCase();
   list.sort(function(a,b){
